@@ -11,6 +11,7 @@ A failed check includes the reason in the plan or write outcome.
 
 A secondary work needs author evidence for its own contents entry.
 MARC 100 supplies the author only for the matching main title.
+The canonical work URI check uses the same contents author rule.
 An unauthored work without a verified public QID remains scoped to its source record.
 An exact title alone cannot merge it with a work from another record.
 

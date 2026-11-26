@@ -3185,7 +3185,7 @@ def _corroborated_work_uri_sources(
             if not isinstance(content, dict) or content.get("rejected") is True:
                 continue
             attribution = structured_work_attribution(content)
-            pairs.append((attribution.title, _content_author(record, attribution, content) or ""))
+            pairs.append((attribution.title, _content_author(record, attribution) or ""))
         for title, name in pairs:
             sanitized = sanitize_work_title(title) or title
             shortened = shorten_isbd_label(sanitized)

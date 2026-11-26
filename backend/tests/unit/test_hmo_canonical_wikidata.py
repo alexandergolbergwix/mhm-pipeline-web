@@ -423,6 +423,26 @@ def test_full_canonical_build_does_not_restore_a_secondary_work_author() -> None
     assert not [s for s in supplement["statements"] if s["property"] in {"P50", "P2093"}]
 
 
+@pytest.mark.parametrize("attributed,expected", [(False, []), (True, ["Author name"])])
+def test_author_qualified_work_uri_requires_the_contents_author(attributed, expected) -> None:
+    from app.pipeline.hmo_canonical_wikidata import CanonicalStudioContext, _corroborated_work_uri_sources
+    from converter.transformer.uri_generator import UriGenerator
+
+    cn, title, author = "990000802880205171", "Secondary treatise", "Author name"
+    work = normalize_live_entity({
+        "local_id": "Work_supplement", "source_uri": str(UriGenerator().work_uri(title, author)),
+        "wikibase_id": "Q6104", "entity_type": "F1_Work",
+        "labels": {"en": title}, "control_numbers": [cn],
+    })
+    entry = {"title": title}
+    if attributed:
+        entry["author"] = author
+    context = CanonicalStudioContext(marc_by_cn={cn: {
+        "title": "Main treatise", "authors": [{"name": author}], "contents": [entry],
+    }})
+    assert [name for _, _, name in _corroborated_work_uri_sources(work, context)] == expected
+
+
 def test_full_canonical_build_keeps_the_audited_cantarini_author() -> None:
     from converter.wikidata.item_builder import WikidataItemBuilder
 
