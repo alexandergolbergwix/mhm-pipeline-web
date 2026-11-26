@@ -1,4 +1,4 @@
-import {useCallback, useEffect, useState} from "react";
+import {useCallback, useEffect, useRef, useState} from "react";
 import {useLocation} from "react-router-dom";
 
 import {ApiError} from "@/api/client";
@@ -143,8 +143,9 @@ function downloadJson(data: unknown, name: string) {
 function ContentsCoverage({coverage, before}: {
   coverage: ContentsPassageCoverage; before?: ContentsPassageCoverage | null;
 }) {
-  return <section className="rounded-xl border border-soft p-4" aria-label="MARC contents coverage">
-    <h3 className="font-medium">MARC contents coverage</h3>
+  const title = before ? "MARC contents coverage for this repair job" : "MARC contents coverage";
+  return <section className="rounded-xl border border-soft p-4" aria-label={title}>
+    <h3 className="font-medium">{title}</h3>
     <p className="text-sm muted">This passage count is separate from the requirement 6 score.</p>
     {(["740", "505"] as const).map(tag => {
       const row = coverage[tag];
@@ -605,6 +606,7 @@ export default function AdminGilaRepairs() {
   }>({point: null, initialFilter: "", selection: 0});
   const {point, initialFilter, selection} = caseView;
   const [poll, setPoll] = useState(0);
+  const autoRefreshFor = useRef<string>();
   const [referenceScope, setReferenceScope] = useState<ReferenceScope>("remaining");
   const [referencesOpen, setReferencesOpen] = useState(false);
   useEffect(() => {
@@ -655,7 +657,8 @@ export default function AdminGilaRepairs() {
   const automaticActive = automatic?.status === "queued" || automatic?.status === "running";
   const automaticResult = automatic?.result;
   const report = state?.report;
-  const publishedSinceAudit = Boolean(report && lastPublication > Date.parse(report.finished_at));
+  const publishedSinceAudit = Boolean(state?.latest_change_after_audit
+    || report && lastPublication > Date.parse(report.finished_at));
   const needsRecheck = publishedSinceAudit || Boolean(report && [queue, originalQueue.state].some(
     status => status?.job?.status === "succeeded" && status.job.finished_at
       && Date.parse(status.job.finished_at) > Date.parse(report.finished_at),
@@ -667,6 +670,20 @@ export default function AdminGilaRepairs() {
   ));
   const processed = job?.progress.processed ?? 0;
   const total = job?.progress.total ?? 0;
+  const staleReportId = state?.latest_change_after_audit ? report?.id : undefined;
+  const canRefreshAudit = job?.status === "succeeded" && !automaticActive && !startingAutomatic
+    && !starting && !preparing && !rebuildRequired && !refreshError;
+
+  useEffect(() => {
+    if (!staleReportId || !canRefreshAudit || autoRefreshFor.current === staleReportId) return;
+    autoRefreshFor.current = staleReportId;
+    setStarting(true);
+    setActionError("");
+    void GilaRepairs.start(staleReportId).then(nextJob => {
+      setState(current => current && {...current, job: nextJob});
+      setPoll(value => value + 1);
+    }).catch(failure => setActionError(failureText(failure))).finally(() => setStarting(false));
+  }, [staleReportId, canRefreshAudit]);
 
   function focusSection(id: string) {
     window.requestAnimationFrame(() => document.getElementById(id)?.focus());
@@ -937,6 +954,11 @@ export default function AdminGilaRepairs() {
     {state && report && <>
       <Glass as="section" contentClassName="space-y-3">
         <h2 className="text-lg font-semibold">Manuscript audit checks</h2>
+        <p className="text-sm muted">
+          Last verified <time dateTime={report.finished_at}>{new Date(report.finished_at).toLocaleString()}</time>.
+          {active || starting ? " A fresh audit is in progress."
+            : needsRecheck ? " A fresh audit is due." : ""}
+        </p>
         <p className="text-sm muted">{report.public_read.toLocaleString()} public items read</p>
         {report.people_coverage && <section className="rounded-xl border border-soft p-4" aria-label="People, roles, and authority links">
           <h3 className="text-base font-semibold">People, roles, and authority links</h3>
@@ -949,8 +971,7 @@ export default function AdminGilaRepairs() {
             {" "}{report.people_coverage.uncertainty_preserved.toLocaleString()} retain uncertainty from the source.
           </p>
         </section>}
-        {report.contents_passage_coverage && !automaticResult?.contents_passage_comparison?.after
-          && <ContentsCoverage coverage={report.contents_passage_coverage} />}
+        {report.contents_passage_coverage && <ContentsCoverage coverage={report.contents_passage_coverage} />}
         {report.requirement_coverage.model_decision && <p className="text-sm muted">{report.requirement_coverage.model_decision}</p>}
         <ul className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
           {report.email_points.map(row => {

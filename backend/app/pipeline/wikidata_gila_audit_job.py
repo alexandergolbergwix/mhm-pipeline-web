@@ -21,6 +21,7 @@ from app.db import session_scope
 from app.models.project import Membership, Project
 from app.models.run_job import JOB_KIND_WIKIDATA_GILA_AUDIT, JOB_KIND_WIKIDATA_GILA_REPAIR, RunJob
 from app.models.user import User
+from app.models.wikibase_cloud_write import WikibaseCloudWrite
 from app.pipeline.hmo_canonical_wikidata import filter_public_wikidata_items
 from app.pipeline.marc_verify_context import canonical_control_number, load_run_marc_records
 from app.pipeline.run_job_service import finish_job, is_cancel_requested, update_job_progress
@@ -45,6 +46,32 @@ from converter.wikidata.reference_retrieval import current_reference_indices
 logger = logging.getLogger(__name__)
 KIND = JOB_KIND_WIKIDATA_GILA_AUDIT
 _QID = re.compile(r"Q[1-9][0-9]*\Z")
+
+
+def verified_scope_writes(run_id: uuid.UUID):
+    return select(WikibaseCloudWrite).where(
+        WikibaseCloudWrite.run_id == run_id,
+        WikibaseCloudWrite.channel == "wikidata_repair",
+        WikibaseCloudWrite.operation == "scope_verified",
+        WikibaseCloudWrite.target_kind == "item",
+    )
+
+
+async def _scope_repair_receipts(db, run_id: uuid.UUID) -> list[dict]:
+    receipts: dict[str, dict] = {}
+    writes = await db.scalars(verified_scope_writes(run_id).order_by(WikibaseCloudWrite.created_at.desc()))
+    for write in writes:
+        qid = write.wikibase_id
+        if not _live_qid(qid) or qid in receipts:
+            continue
+        try:
+            outcome = json.loads(write.outcome_message)
+        except json.JSONDecodeError:
+            continue
+        if isinstance(outcome, dict) and outcome.get("qid") == qid and outcome.get("status") == "verified":
+            receipts[qid] = {"qid": qid, "status": "verified", "corrected": True,
+                             "after_revision": outcome.get("after_revision")}
+    return list(receipts.values())
 
 
 class AuditCancelledError(Exception):
@@ -539,16 +566,20 @@ async def _run_audit(job_id: uuid.UUID, entities: PublicAuditSnapshot) -> None:
             proof_authority = await load_authority_evidence(db, run_id)
             fingerprint = gila_record_fingerprint(records)
             cache = None
-            repair_receipts = []
+            repair_receipts = await _scope_repair_receipts(db, run_id)
             parent_id = job.params.get("_gila_cycle_parent")
             parent = await db.get(RunJob, uuid.UUID(parent_id)) if parent_id else None
             if parent and parent.run_id == run_id and parent.kind == JOB_KIND_WIKIDATA_GILA_REPAIR:
                 if job.params.get("_gila_cycle_step") == "verify":
-                    repair_receipts = [
+                    parent_receipts = [
                         {"qid": qid, "status": "verified", "corrected": True,
                          "after_revision": receipt.get("after_revision")}
                         for qid, receipt in (parent.params.get("_gila_people_receipts") or {}).items()
                         if receipt.get("state") == "verified"
+                    ]
+                    parent_qids = {receipt["qid"] for receipt in parent_receipts}
+                    repair_receipts = parent_receipts + [
+                        receipt for receipt in repair_receipts if receipt["qid"] not in parent_qids
                     ]
                 if job.params.get("_gila_reuse_authority"):
                     stored = parent.params.get(CACHE_KEY)

@@ -210,50 +210,15 @@ def _record_author(record: dict[str, object]) -> str | None:
 
 
 def _content_author(
-    record: dict[str, object],
-    attribution: StructuredWorkAttribution,
-    entry: dict[str, object],
+    record: dict[str, object], attribution: StructuredWorkAttribution,
 ) -> str | None:
-    """Use a record author only when it identifies one unambiguous work."""
+    """Use the record author only for the main title."""
     if attribution.author_name:
         return attribution.author_name
-    content_entries = [
-        content if isinstance(content, dict) else {"title": content}
-        for content in record.get("contents") or []
-        if _structured_text(
-            content.get("title") if isinstance(content, dict) else content
-        )
-    ]
-    source_field = str(entry.get("source_field") or "505").strip().upper()
-    if (len(content_entries) == 1 and source_field == "505") or (
-        _work_title_key(attribution.title)
-        and _work_title_key(attribution.title) == _work_title_key(record.get("title"))
-    ):
+    title = _work_title_key(attribution.title)
+    if title and title == _work_title_key(record.get("title")):
         return _record_author(record)
     return None
-
-
-def _record_projects_main_work(record: dict[str, object]) -> bool:
-    """True when the 100/245 main-work gate in ``_add_contents`` passes.
-
-    Mirror of that gate without its ``seen_works`` bookkeeping. A
-    secondary content work must not inherit the record author (W-296:
-    the Etz Chayim selection must not inherit Bagi), so the NER author
-    fallback below applies only when the record projects no main work
-    and the NER work is its sole content work.
-    """
-    title = _clean_work_title(str(record.get("title") or ""))
-    author_name = _record_author(record) or ""
-    if not title or not author_name or _is_noise_work_title(title, allow_latin=True):
-        return False
-    decision = assess_work_candidate(
-        title,
-        source_field="100/245",
-        approved=True,
-        candidate_kind="marc_title_author",
-        source_text=f"{title} — {author_name}",
-    )
-    return bool(decision.accepted and decision.title)
 
 
 def _entry_work_qid(entry: dict[str, object]) -> str | None:
@@ -394,7 +359,7 @@ class ContentProjectionMixin:
             entry = content if isinstance(content, dict) else {"title": str(content)}
             attribution = structured_work_attribution(entry)
             if _work_title_key(attribution.title) == target:
-                author = _content_author(record, attribution, entry)
+                author = _content_author(record, attribution)
                 if author:
                     authors.add(author)
         if authors:
@@ -423,7 +388,6 @@ class ContentProjectionMixin:
         ref: list[dict[str, str]],
     ) -> None:
         """Add P1574 only for source-backed, identifiable contained works."""
-        seen_works: set[str] = set()
         seen_occurrences: set[tuple[str, str, str]] = set()
 
         def remember_evidence(target: WikidataItem, evidence: dict[str, object]) -> None:
@@ -435,7 +399,7 @@ class ContentProjectionMixin:
             raw_title = _structured_text(entry.get("title"))
             attribution = structured_work_attribution(entry)
             candidate_title = attribution.title
-            embedded_author = _content_author(record, attribution, entry)
+            embedded_author = _content_author(record, attribution)
             cleaned = _clean_work_title(candidate_title)
             work_qid = (
                 _entry_work_qid(entry)
@@ -459,7 +423,10 @@ class ContentProjectionMixin:
             genre_qid = _work_genre_qid(entry)
             if genre_qid:
                 evidence.update({"genre_qid": genre_qid, "scope": "contained_work"})
-            if entry.get("identity_scope") == "record":
+            source_scoped = entry.get("identity_scope") == "record" or (
+                not embedded_author and not work_qid and bool(record.get("_control_number"))
+            )
+            if source_scoped:
                 evidence["identity_scope"] = "record"
             if attribution.author_name:
                 evidence["author_name"] = attribution.author_name
@@ -473,7 +440,6 @@ class ContentProjectionMixin:
             if not decision.accepted or not work_title or occurrence in seen_occurrences:
                 continue
             seen_occurrences.add(occurrence)
-            seen_works.add(key)
 
             named_as = source_work_title(entry) or work_title or cleaned or raw_title
             if work_qid:
@@ -500,7 +466,7 @@ class ContentProjectionMixin:
             if embedded_author or approved or len(work_title) >= 8:
                 work_item = self._get_or_create_work(
                     work_title, embedded_author, record,
-                    source_scoped=entry.get("identity_scope") == "record",
+                    source_scoped=source_scoped,
                 )
                 remember_evidence(work_item, evidence)
                 if genre_qid and not any(
@@ -607,11 +573,6 @@ class ContentProjectionMixin:
                 continue
             if not author_name and (
                 _work_title_key(decision.title) == _work_title_key(record.get("title"))
-                or (
-                    len(works) == 1
-                    and not seen_works - {key}
-                    and not _record_projects_main_work(record)
-                )
             ):
                 author_name = _record_author(record)
             work_qid = refine_exemplar_work_qid(
@@ -622,7 +583,6 @@ class ContentProjectionMixin:
             if occurrence in seen_occurrences:
                 continue
             seen_occurrences.add(occurrence)
-            seen_works.add(key)
             named_as = decision.title or work_title or raw
             if work_qid:
                 local_work = self._find_work_for_title(decision.title, author_name, record)
@@ -642,7 +602,12 @@ class ContentProjectionMixin:
                 )
                 continue
 
-            work_item = self._get_or_create_work(decision.title, author_name, record)
+            source_scoped = not author_name and bool(record.get("_control_number"))
+            if source_scoped:
+                evidence["identity_scope"] = "record"
+            work_item = self._get_or_create_work(
+                decision.title, author_name, record, source_scoped=source_scoped,
+            )
             remember_evidence(work_item, evidence)
             item.statements.append(
                 WikidataStatement(
@@ -681,7 +646,6 @@ class ContentProjectionMixin:
                 evidence.update({"accepted": False, "reason": "catalogue_noise_title"})
             remember_evidence(item, evidence)
             if evidence["accepted"] and decision.title:
-                seen_works.add(decision.title.casefold())
                 work_item = self._get_or_create_work(
                     decision.title, author_name, record
                 )

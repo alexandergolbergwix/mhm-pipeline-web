@@ -406,6 +406,10 @@ async def test_worker_streams_the_canonical_source_and_saves_read_only_report(
 
 @pytest.mark.asyncio
 async def test_admin_audit_start_progress_and_case_pagination(sample_run, db_session, monkeypatch):
+    from datetime import datetime, timedelta, timezone
+
+    from app.models.wikibase_cloud_write import WikibaseCloudWrite
+
     client = sample_run["client"]
     run_id = sample_run["run_id"]
     user = await db_session.get(User, sample_run["user_id"])
@@ -425,6 +429,8 @@ async def test_admin_audit_start_progress_and_case_pagination(sample_run, db_ses
     spawn.assert_called_once()
     job = await db_session.get(RunJob, spawn.call_args.args[0])
     job.status = "succeeded"
+    job.started_at = datetime.now(timezone.utc) - timedelta(minutes=2)
+    job.finished_at = datetime.now(timezone.utc) - timedelta(minutes=1)
     job.result = {
         "case_count": 4,
         "email_points": [{"point": 1, "status": "manual_review"}],
@@ -459,8 +465,20 @@ async def test_admin_audit_start_progress_and_case_pagination(sample_run, db_ses
         },
     ))
     await db_session.commit()
+    assert (await client.get(base)).json()["latest_change_after_audit"] is None
+    db_session.add(WikibaseCloudWrite(
+        actor_user_id=user.id, project_id=sample_run["project_id"], run_id=run_id,
+        channel="wikidata_repair", operation="scope_verified", target_kind="item",
+        target_key="author:Q42", wikibase_id="Q42", created_at=datetime.now(timezone.utc),
+        outcome_message=json.dumps({"status": "verified", "qid": "Q42", "after_revision": 42}),
+    ))
+    await db_session.commit()
     status = await client.get(base)
     assert status.json()["report"]["case_count"] == 4
+    assert status.json()["latest_change_after_audit"]
+    assert await worker._scope_repair_receipts(db_session, run_id) == [
+        {"qid": "Q42", "status": "verified", "corrected": True, "after_revision": 42},
+    ]
     assert "_gila_cases" not in status.text
     response = await client.get(
         base + "/cases",
@@ -485,6 +503,11 @@ async def test_admin_audit_start_progress_and_case_pagination(sample_run, db_ses
         json={"audit_id": str(job.id), "case_id": "b", "qid": "Q999"},
     )
     assert injected.status_code == 422
+    next_job = await client.post(base + "/start", params={"after_audit": str(job.id)})
+    repeat = await client.post(base + "/start", params={"after_audit": str(job.id)})
+    assert next_job.json()["id"] != str(job.id)
+    assert repeat.json()["id"] == next_job.json()["id"]
+    assert spawn.call_count == 2
     user.role = "editor"
     await db_session.commit()
     assert (await client.get(f"/api/runs/{run_id}/jobs/{job.id}")).status_code == 403

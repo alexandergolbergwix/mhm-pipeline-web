@@ -1433,3 +1433,9 @@ Verify jobs pass `source` (`legacy`|`canonical`) and `approved_only` with
 
 243. **R243 — Compare current holding labels in Unicode NFC (W-386).** Compare the source and live labels in NFC. An equivalent label requires no edit.
 244. **R244 — Keep reviewed authority proof during VIAF outages (W-387).** Require the exact MARC role, citation, and live authority IDs. A fresh VIAF response takes precedence.
+
+245. **R245 — Require exact author scope and review for public Studio CREATE (W-388).**
+     Use the MARC main author only for the matching main title. Keep unauthored works with their records. Require a reviewed Publication and repeat the CREATE checks before the write.
+
+246. **R246 — Refresh audit counts after verified repairs (W-389).**
+     The page requests a new live audit when the server finds a verified write after the last audit began. Display counts from the latest completed report.

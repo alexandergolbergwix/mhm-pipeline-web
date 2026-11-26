@@ -725,8 +725,8 @@ class CurrentWikidataBoundary:
                     outcomes.append(ReconcileOutcome(item.local_id, "", item.entity_type, None, "error", str(exc)))
         else:
             outcomes = _reconcile_sync(items) if items else []
-        for (index, entity), outcome in zip(
-            generic_entities, outcomes, strict=True,
+        for (index, entity), item, outcome in zip(
+            generic_entities, items, outcomes, strict=True,
         ):
             if outcome.method == "error":
                 observations[index] = TargetObservation.unknown(entity.entity_key, outcome.message)
@@ -737,6 +737,15 @@ class CurrentWikidataBoundary:
                         entity.entity_key, "The source-scoped work did not receive a duplicate check",
                     )
                     continue
+                if not self._uploader._is_test and not fresh:
+                    from app.pipeline.wikidata_creation_safety import creation_errors
+
+                    errors = creation_errors(item)
+                    if errors:
+                        observations[index] = TargetObservation.unknown(
+                            entity.entity_key, "Public CREATE blocked: " + "; ".join(errors),
+                        )
+                        continue
                 observations[index] = TargetObservation.absent(
                     entity.entity_key,
                     method=outcome.method,
@@ -848,6 +857,12 @@ class CurrentWikidataBoundary:
         # Historical plans can carry foreign approval; creator ownership is mandatory.
         self._assert_publication_modifiable(mutation)
         item = self._native_item_from_mutation(mutation)
+        if mutation.action == "create" and not self._uploader._is_test:
+            from app.pipeline.wikidata_creation_safety import creation_errors
+
+            errors = creation_errors(item)
+            if errors:
+                raise WikidataPermanentError("Public CREATE blocked: " + "; ".join(errors))
         self._register_test_target(item, mutation)
         # Test Wikidata requires remapped claims and refuses incompatible snaks.
         if self._uploader._is_test:

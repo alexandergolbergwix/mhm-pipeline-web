@@ -1781,6 +1781,14 @@ def _upload_sync(
                 added_properties=[], ownership=p.ownership,
             ))
             continue
+        if not is_test and not p.existing_qid:
+            out.append(UploadOutcome(
+                local_id=p.local_id, label=p.label, entity_type=p.entity_type,
+                qid=None, status="blocked",
+                message="Public CREATE requires a reviewed Wikidata Publication release and dry-run.",
+                added_properties=[], ownership=p.ownership,
+            ))
+            continue
         if p.existing_qid and p.ownership != "own":
             out.append(UploadOutcome(
                 local_id=p.local_id, label=p.label, entity_type=p.entity_type,

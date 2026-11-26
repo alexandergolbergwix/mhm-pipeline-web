@@ -203,6 +203,49 @@ test("the audit shows work left and opens the scoped repair controls", async ({p
   await expect(page).toHaveURL(/wikidata-gila-repairs$/);
 });
 
+test("the audit refreshes the counts after a verified write", async ({page}) => {
+  await installStudioMocks(page, makeBuildResponse());
+  await page.route("**/api/auth/me", route => route.fulfill({json: {
+    id: "admin", role: "admin", name: "Admin", email: "admin@example.com",
+  }}));
+  await page.route("**/api/admin/stats", route => route.fulfill({json: {pending_access_requests: 0}}));
+  const previous = {
+    id: "11111111-1111-4111-8111-111111111111", finished_at: "2026-11-26T07:00:00Z",
+    record_count: 897, public_read: 3235, reference_blocks: 0, case_count: 3,
+    all_requirements_verified: false,
+    requirement_coverage: {public_reads: 896, verified_claims: 10, unchecked_passages: 3,
+      verified_repair_receipts: 0},
+    email_points: [{point: 9, title: "Complete corpus report and correction receipts", status: "manual_review"}],
+  };
+  const next = {...previous, id: "audit-next", finished_at: "2026-11-26T07:02:00Z",
+    public_read: 3236, requirement_coverage: {...previous.requirement_coverage, verified_repair_receipts: 7}};
+  let started = 0;
+  let complete = false;
+  await page.route("**/api/admin/wikidata-gila-repairs", route => route.fulfill({json: {
+    run_id: TEST_RUN_ID, report: complete ? next : previous,
+    latest_change_after_audit: complete ? null : "2026-11-26T07:01:00Z",
+    job: {id: started ? next.id : previous.id,
+      status: started && !complete ? "running" : "succeeded", progress: {phase: "public_items"}},
+  }}));
+  await page.route("**/api/admin/wikidata-gila-repairs/start?*", route => {
+    expect(new URL(route.request().url()).searchParams.get("after_audit")).toBe(previous.id);
+    started++;
+    return route.fulfill({json: {id: next.id, status: "running", progress: {phase: "public_items"}}});
+  });
+  await page.route("**/api/admin/wikidata-gila-repairs/cases?*", route =>
+    route.fulfill({json: {items: [], total: 0}}));
+  await page.route("**/api/admin/wikidata-gila-repairs/preparations?*", route =>
+    route.fulfill({json: {items: [], more: false}}));
+  await page.goto("/admin/wikidata-gila-repairs");
+  const panel = page.locator("section").filter({has: page.getByRole("heading", {name: "Manuscript audit checks"})}).last();
+  await expect(panel.getByText("A fresh audit is in progress.", {exact: false})).toBeVisible();
+  await expect(panel.getByText("3,235 public items read")).toBeVisible();
+  complete = true;
+  await expect(panel.getByText("3,236 public items read")).toBeVisible();
+  await expect(panel.getByText("7 repair receipts verified in this audit")).toBeVisible();
+  expect(started).toBe(1);
+});
+
 test("the audit asks for verification after reference repairs and exports evidence", async ({page}) => {
   await installStudioMocks(page, makeBuildResponse());
   await page.route("**/api/auth/me", route => route.fulfill({json: {

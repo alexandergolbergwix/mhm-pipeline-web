@@ -226,6 +226,20 @@ def _entity(index: int = 1) -> PublicationEntity:
     )
 
 
+def _valid_create_entity() -> PublicationEntity:
+    from dataclasses import replace
+
+    return replace(_entity(), document={
+        "labels": {"en": "Library manuscript Ms. 12"},
+        "descriptions": {"en": "Hebrew manuscript in a library collection"},
+        "statements": [
+            {"property": "P31", "value": "Q87167", "value_type": "item"},
+            {"property": "P3959", "value": "990001255910205171", "value_type": "external-id"},
+            {"property": "P217", "value": "Ms. 12", "value_type": "string"},
+        ],
+    })
+
+
 def _gateway(boundary: _Boundary) -> WikidataGatewayAdapter:
     target = TargetRef(site="www.wikidata.org", environment="production")
     material = CredentialMaterial(
@@ -627,7 +641,8 @@ async def test_real_wbi_sends_only_once_after_ambiguous_response(
     monkeypatch.setattr(boundary, "reconcile_fresh_batch", fresh)
     monkeypatch.setattr(boundary, "fetch_entity", fetch)
     session = _SafeWikidataGatewaySession(boundary)
-    mutation = await session.compile_mutation(_entity(), action="create" if action == "create" else "update",
+    mutation = await session.compile_mutation(_valid_create_entity() if action == "create" else _entity(),
+        action="create" if action == "create" else "update",
         target_qid="Q9001" if action != "create" else None,
         expected_revision=17 if action != "create" else None,
         allow_foreign_update=action == "foreign-update")
@@ -697,7 +712,7 @@ async def test_real_wbi_does_not_follow_a_write_redirect(monkeypatch) -> None:
         return tuple(TargetObservation.absent(entity.entity_key) for entity in entities)
     monkeypatch.setattr(boundary, "reconcile_fresh_batch", fresh)
     session = _SafeWikidataGatewaySession(boundary)
-    mutation = await session.compile_mutation(_entity(), action="create", target_qid=None)
+    mutation = await session.compile_mutation(_valid_create_entity(), action="create", target_qid=None)
     outcome = await session.write(GatewayWriteRequest(
         intent_id="intent", request_key="request", mutation=mutation, authorize_send=_authorize_send,
     ))
@@ -1548,6 +1563,35 @@ async def test_reconcile_rejects_invalid_or_conflicting_sealed_qids(document, as
 
 
 @pytest.mark.asyncio
+async def test_invalid_live_create_is_blocked_at_dry_run_and_send(monkeypatch) -> None:
+    import app.pipeline.wikidata_upload as wikidata_upload
+
+    monkeypatch.setattr(wikidata_upload, "_reconcile_sync", lambda items: [
+        SimpleNamespace(method="none", existing_qid=None, message="absent") for item in items
+    ])
+    uploader = _ReadbackUploader()
+
+    def unexpected_write(*args, **kwargs):
+        pytest.fail("An invalid live CREATE reached the item builder")
+
+    monkeypatch.setattr(uploader, "_build_wbi_item", unexpected_write)
+    boundary = CurrentWikidataBoundary(uploader=uploader)
+    session = _SafeWikidataGatewaySession(boundary)
+    entity = _entity()
+
+    observation = (await session.reconcile_batch((entity,)))[0]
+    assert observation.status == "unknown"
+    assert "CREATE_SHELFMARK" in observation.detail
+
+    mutation = await session.compile_mutation(entity, action="create", target_qid=None)
+    request = GatewayWriteRequest(intent_id="intent", request_key="request", mutation=mutation)
+    from app.publication.wikidata_gateway import WikidataPermanentError
+
+    with pytest.raises(WikidataPermanentError, match="CREATE_SHELFMARK"):
+        boundary._write_authorized_sync(request, lambda: None)
+
+
+@pytest.mark.asyncio
 async def test_final_create_check_does_not_use_shared_absence_cache(monkeypatch) -> None:
     import app.pipeline.wikidata_upload as wikidata_upload
     import converter.wikidata.reconciler as reconciler_module
@@ -1567,8 +1611,7 @@ async def test_final_create_check_does_not_use_shared_absence_cache(monkeypatch)
     monkeypatch.setattr(wikidata_upload, "_reconcile_for_upload", fresh_lookup)
     boundary = CurrentWikidataBoundary(uploader=_ReadbackUploader())
     session = _SafeWikidataGatewaySession(boundary)
-    from dataclasses import replace
-    entity = replace(_entity(), document={"statements": [{"property": "P3959", "value": "123"}]})
+    entity = _valid_create_entity()
     assert (await session.reconcile_batch((entity,)))[0].status == "absent"
     mutation = await session.compile_mutation(entity, action="create", target_qid=None)
     outcome = await session.write(GatewayWriteRequest(

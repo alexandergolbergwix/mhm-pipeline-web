@@ -80,7 +80,43 @@ def test_record_author_not_inferred_across_conflicting_content_authors() -> None
         {"title": "ספר הדרושים", "source_field": "505"},
     ]
     record = {"authors": [{"name": "מחבר ראשון"}], "contents": entries}
-    assert _content_author(record, structured_work_attribution(entries[1]), entries[1]) is None
+    assert _content_author(record, structured_work_attribution(entries[1])) is None
+
+
+@pytest.mark.parametrize("contents_source", ["505", "contents_ner"])
+def test_a_single_component_does_not_inherit_the_record_author(contents_source: str) -> None:
+    from converter.wikidata.item_builder import WikidataItemBuilder
+
+    record = {
+        **_fake_marc_record(),
+        "title": "קובץ",
+        "authors": [{"name": "מחבר הרשומה"}],
+    }
+    if contents_source == "505":
+        record["contents"] = [{"title": "פירוש המשנה", "source_field": "505"}]
+    else:
+        record["entities"] = [_fake_work_entity("פירוש המשנה")]
+
+    work = next(
+        item for item in WikidataItemBuilder().build_all([record])
+        if item.entity_type == "work" and item.labels.get("he") == "פירוש המשנה"
+    )
+
+    assert not any(statement.property_id in {"P50", "P2093"} for statement in work.statements)
+
+
+def test_unauthored_works_with_the_same_title_keep_separate_marc_sources() -> None:
+    from converter.wikidata.item_builder import WikidataItemBuilder
+
+    records = [
+        {
+            **_fake_marc_record(control_number),
+            "contents": [{"title": "פירוש המשנה", "source_field": "505"}],
+        }
+        for control_number in ("1", "2")
+    ]
+    works = [item for item in WikidataItemBuilder().build_all(records) if item.entity_type == "work"]
+    assert {tuple(item.records) for item in works} == {("1",), ("2",)}
 
 
 class TestEntitiesByCnDrivesWorkCreation:
@@ -227,9 +263,9 @@ class TestEntitiesByCnDrivesWorkCreation:
     async def test_same_title_with_different_authors_stays_separate(self) -> None:
         title = "אותו חיבור"
         records = [
-            {**_fake_marc_record("1"), "contents": [{"title": title}],
+            {**_fake_marc_record("1"), "title": title, "contents": [{"title": title}],
              "authors": [{"name": "מחבר ראשון"}]},
-            {**_fake_marc_record("2"), "contents": [{"title": title}],
+            {**_fake_marc_record("2"), "title": title, "contents": [{"title": title}],
              "authors": [{"name": "מחבר שני"}]},
         ]
         matches = [
@@ -318,6 +354,7 @@ class TestSourceRecordAssociation:
     async def test_every_built_item_retains_its_own_marc_records(self) -> None:
         first = _fake_marc_record(control_number="990000000000000001")
         second = _fake_marc_record(control_number="990000000000000002")
+        first["title"] = second["title"] = "חיבור משותף"
         result = await wikidata_studio.build_items_for_run(
             marc_records=[first, second],
             approved_matches=[
@@ -600,6 +637,7 @@ async def test_structured_500_hibbur_attribution_is_work_author() -> None:
 async def test_primary_marc_author_outranks_attributed_author() -> None:
     rec = {
         **_fake_marc_record(),
+        "title": "חזוק אמונה",
         "authors": [
             {"name": "מולכו, שלמה", "role": "attributed author"},
             {"name": "יצחק בן אברהם", "role": "author"},
@@ -723,7 +761,8 @@ async def test_work_uses_exact_approved_author_qid_before_person_pass() -> None:
     rec = {
         **_fake_marc_record(),
         "contents": [{
-            "title": "ספר היראה ליונה בן אברהם גרונדי",
+            "title": "ספר היראה",
+            "author": "יונה בן אברהם גרונדי",
             "source_field": "505",
             "candidate_kind": "named_work",
         }],
@@ -750,7 +789,7 @@ async def test_work_uses_exact_approved_author_qid_before_person_pass() -> None:
 
 
 @pytest.mark.asyncio
-async def test_reused_work_gains_author_claim_from_later_source() -> None:
+async def test_author_from_a_later_source_stays_with_that_source() -> None:
     title = "מנחת יהודה : פרוש על שמואל, מלכים וישעיהו"
     first = {
         **_fake_marc_record(control_number="1"),
@@ -782,7 +821,10 @@ async def test_reused_work_gains_author_claim_from_later_source() -> None:
         entities_by_cn={},
         return_native=False,
     )
-    work = next(item for item in result["items"] if item["entity_type"] == "work")
+    works = {tuple(item["records"]): item for item in result["items"] if item["entity_type"] == "work"}
+    assert set(works) == {("1",), ("2",)}
+    assert not any(stmt["property_id"] in {"P50", "P2093"} for stmt in works[("1",)]["statements"])
+    work = works[("2",)]
     author = next(
         stmt for stmt in work["statements"]
         if stmt["property_id"] == "P50"
@@ -795,7 +837,7 @@ async def test_reused_work_gains_author_claim_from_later_source() -> None:
 
 
 @pytest.mark.asyncio
-async def test_approved_work_qid_keeps_author_on_existing_local_work() -> None:
+async def test_approved_work_qid_does_not_add_an_author_to_another_record() -> None:
     title = "מנחת יהודה : פרוש על שמואל, מלכים וישעיהו"
     first = {
         **_fake_marc_record(control_number="1"),
@@ -838,11 +880,14 @@ async def test_approved_work_qid_keeps_author_on_existing_local_work() -> None:
         return_native=False,
     )
     work = next(item for item in result["items"] if item["entity_type"] == "work")
-    author = next(
-        stmt for stmt in work["statements"]
-        if stmt["property_id"] == "P50"
+    assert work["records"] == ["1"]
+    assert not any(stmt["property_id"] in {"P50", "P2093"} for stmt in work["statements"])
+    other = next(
+        item for item in result["items"] if item["entity_type"] == "manuscript" and item["records"] == ["2"]
     )
-    assert author["value"] == "Q118186113"
+    assert any(
+        stmt["property_id"] == "P1574" and stmt["value"] == "Q141175558" for stmt in other["statements"]
+    )
 
 
 def test_known_work_title_aliases_are_exact_and_not_fuzzy() -> None:

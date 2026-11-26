@@ -102,6 +102,7 @@ export interface GilaStatus {
   run_id: string;
   job: AuditJob | null;
   automatic_repair?: AutomaticRepairJob | null;
+  latest_change_after_audit?: string | null;
   report: GilaReport | null;
 }
 
@@ -175,7 +176,9 @@ export type AuditExportKind = "verified" | "proven-claim-errors";
 const endpoint = "/admin/wikidata-gila-repairs";
 export const GilaRepairs = {
   status: () => api.get<GilaStatus>(endpoint),
-  start: () => api.post<AuditJob>(endpoint + "/start", {}),
+  start: (afterAudit?: string) => api.post<AuditJob>(
+    endpoint + "/start" + (afterAudit ? "?" + new URLSearchParams({after_audit: afterAudit}) : ""), {},
+  ),
   repairAll: (scope: RepairScope = "all_requirements") =>
     api.post<RunJobSnapshot>(endpoint + "/repair-all", {scope}),
   preflight: (params: URLSearchParams) =>

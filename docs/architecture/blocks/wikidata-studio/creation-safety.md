@@ -1,8 +1,18 @@
 # Public CREATE guards
 
-> Up: [Wikidata Studio](README.md) · W-335–W-337, W-382–W-384 · R185–R187, R239–R241
+> Up: [Wikidata Studio](README.md) · W-335–W-337, W-382–W-384, W-388 · R185–R187, R239–R241, R245
 
 ## Final boundary
+
+The Studio builder creates new live items through a reviewed Publication release and a dry-run receipt.
+The legacy upload reports a blocked CREATE and continues with eligible owned updates.
+Publication checks each proposed live CREATE at dry run and repeats the semantic checks at the final write.
+A failed check includes the reason in the plan or write outcome.
+
+A secondary work needs author evidence for its own contents entry.
+MARC 100 supplies the author only for the matching main title.
+An unauthored work without a verified public QID remains scoped to its source record.
+An exact title alone cannot merge it with a work from another record.
 
 `WikidataUploader.upload_item` checks each new live item after local references resolve and before login.
 `wikidata_creation_safety.creation_errors` reuses every hard error from the shared export-quality gate.
@@ -53,7 +63,7 @@ The canonical projection also removes a stale HMO P217 and withholds that design
 Both paths retain raw MARC and source review evidence.
 A scoped, reviewed source choice can supply the proven current value.
 The final CREATE check blocks a new manuscript until it has a current P217.
-Current versions: `source-aware-works-v26` and `hmo-wikidata-v29`.
+Current versions: `source-aware-works-v27` and `hmo-wikidata-v30`.
 Deploy the same commit on Heroku and Modal before a new build.
 
 ## Nine-point prevention matrix
@@ -86,8 +96,8 @@ The duplicate check accepts safe URL queries and fragments. It checks at most 64
 - `backend/tests/unit/test_wikidata_creation_safety.py`: direct semantic bypass, valid CREATE, fresh duplicate and failure, exact person names, deprecated identity, person conflicts, current shelfmark, and exact scholarly entries with duplicate and service failure checks.
 - `backend/tests/unit/test_wikidata_reconciler_prewarm.py`: multilingual labels and aliases, and invalid name lookup results.
 - `backend/tests/unit/test_hmo_canonical_wikidata.py`: final canonical payload cannot restore a microfilm P217, label, or named role-list description.
-- `backend/tests/unit/test_wikidata_upload_guards.py`: person conflicts require review; safe identity remains valid.
-- `backend/tests/unit/test_wikidata_publication_gateway.py`: shared fresh Publication checks.
+- `backend/tests/unit/test_wikidata_upload_guards.py`: person conflicts and legacy public CREATE require review. Eligible owned updates and test uploads remain valid.
+- `backend/tests/unit/test_wikidata_publication_gateway.py`: shared fresh Publication checks and a semantic rejection at dry run and send.
 - `backend/tests/unit/test_wikidata_uploader_ownership_policy.py`: creator, retry, and uncertain-outcome guards with valid CREATE fixtures.
 - `backend/tests/unit/test_wikidata_test_wiki_compat.py`: live payload retention with a valid CREATE fixture.
 - `backend/tests/unit/test_wikidata_upload_claim_complete_w191.py`: complete claim and one-attempt error behavior with valid CREATE fixtures.

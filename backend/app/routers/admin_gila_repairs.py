@@ -27,8 +27,9 @@ from app.models.run_job import (
     JOB_KIND_WIKIDATA_PUBLICATION_PREPARE,
     RunJob,
 )
+from app.models.wikibase_cloud_write import WikibaseCloudWrite
 from app.pipeline.run_job_service import ActiveJobError, create_job, serialise_job
-from app.pipeline.wikidata_gila_audit_job import KIND, gila_audit_export, gila_cases, gila_people_marc
+from app.pipeline.wikidata_gila_audit_job import KIND, gila_audit_export, gila_cases, gila_people_marc, verified_scope_writes
 from app.pipeline.wikidata_gila_case_review import reviewable
 from app.pipeline.wikidata_publication_prepare_job import audited_batch_params
 from app.pipeline.wikidata_reference_reader import ReferenceItemReader
@@ -108,10 +109,31 @@ async def status(auth: Admin, db: Database):
     repair = await db.scalar(select(RunJob).options(defer(RunJob.params)).where(
         RunJob.run_id == run.id, RunJob.kind == JOB_KIND_WIKIDATA_GILA_REPAIR,
     ).order_by(RunJob.created_at.desc(), RunJob.id.desc()).limit(1))
+    audited_from = (report.started_at or report.finished_at) if report else None
+    latest_change = None
+    if audited_from is not None:
+        publication_change = await db.scalar(select(PublicationWriteReceipt.created_at)
+            .join(PublicationWriteIntent, PublicationWriteIntent.id == PublicationWriteReceipt.intent_id)
+            .join(PublicationExecution, PublicationExecution.id == PublicationWriteIntent.execution_id)
+            .join(Publication, Publication.id == PublicationExecution.publication_id)
+            .where(
+                Publication.run_id == run.id,
+                Publication.target_site == "www.wikidata.org",
+                Publication.target_environment == "production",
+                PublicationWriteIntent.action.in_(("create", "update")),
+                PublicationWriteReceipt.status == "succeeded",
+                PublicationWriteReceipt.created_at > audited_from,
+            ).order_by(PublicationWriteReceipt.created_at.desc()).limit(1))
+        scope_change = await db.scalar(verified_scope_writes(run.id)
+            .with_only_columns(WikibaseCloudWrite.created_at)
+            .where(WikibaseCloudWrite.created_at > audited_from)
+            .order_by(WikibaseCloudWrite.created_at.desc()).limit(1))
+        latest_change = max(filter(None, (publication_change, scope_change)), default=None)
     return {
         "run_id": str(run.id),
         "job": _job_summary(job),
         "automatic_repair": {**_job_summary(repair), "result": repair.result} if repair else None,
+        "latest_change_after_audit": latest_change,
         "report": {"id": str(report.id), "finished_at": report.finished_at, **report.result}
         if report
         else None,
@@ -198,8 +220,12 @@ async def corpus_preflight(
 
 
 @router.post("/start")
-async def start(auth: Admin, db: Database):
+async def start(auth: Admin, db: Database, after_audit: uuid.UUID | None = None):
     run = await _lookup_run_with_access(db, _run_id(), auth)
+    if after_audit is not None:
+        job = await _latest(db, run.id, thin=True)
+        if job and (job.id != after_audit or job.status != "succeeded"):
+            return _job_summary(job)
     try:
         job = await create_job(
             db,

@@ -341,7 +341,8 @@ def test_source_scoped_absence_never_creates_on_live(monkeypatch, is_test, has_b
         assert work.existing_qid is None
 
 
-def test_non_scoped_work_with_completed_absence_check_can_create(monkeypatch) -> None:
+@pytest.mark.parametrize("is_test", [False, True])
+def test_legacy_upload_requires_a_release_for_live_creation(monkeypatch, is_test) -> None:
     work = WikidataItem(
         entity_type="work", local_id="work:ordinary", labels={"en": "A work"},
         statements=[WikidataStatement("P50", "Q42", "item")],
@@ -356,10 +357,12 @@ def test_non_scoped_work_with_completed_absence_check_can_create(monkeypatch) ->
         upload_item=lambda item, **kw: writes.append(item) or _FakeResult("Q123", "success", "ok"),
     )
     outcome = wu._upload_sync(
-        [work], "", False, {}, "wikidata", is_test=False, allow_live=True, uploader=uploader,
+        [work], "", False, {}, "wikidata", is_test=is_test, allow_live=True, uploader=uploader,
     )[0]
-    assert outcome.status == "created"
-    assert writes == [work]
+    assert outcome.status == ("created" if is_test else "blocked")
+    assert writes == ([work] if is_test else [])
+    if not is_test:
+        assert "reviewed Wikidata Publication release" in outcome.message
 
 
 @pytest.mark.parametrize("path", ["bridge", "prebuilt", "ledger"])
@@ -1017,7 +1020,7 @@ async def test_live_foreign_write_rechecks_persisted_approval_after_prepare(
 
 
 @pytest.mark.parametrize("status,owns", [("updated", True), ("exists", True), ("updated", False)])
-def test_created_candidate_adopted_as_owned_is_eligible_for_pass2(
+def test_test_candidate_adopted_as_owned_is_eligible_for_pass2(
     monkeypatch, status, owns,
 ) -> None:
     monkeypatch.setattr(wu, "_make_reconciler", lambda: _FakeReconciler())
@@ -1031,7 +1034,7 @@ def test_created_candidate_adopted_as_owned_is_eligible_for_pass2(
         upload_item=lambda item, **kw: _FakeResult("Q123", status, "adopted"),
     )
     outcome = wu._upload_sync(
-        [item], "", False, {}, "wikidata", is_test=False, allow_live=True, uploader=uploader,
+        [item], "", False, {}, "wikidata", is_test=True, allow_live=True, uploader=uploader,
     )[0]
     assert outcome.ownership == ("own" if owns else "foreign")
     assert outcome.status == ("adopted" if owns and status == "updated" else status)
@@ -1607,12 +1610,16 @@ def test_resolve_upload_mode_test_and_live():
     assert live.moratorium_lifted is True
 
 
-def test_ui_live_target_bypasses_env_moratorium(monkeypatch):
+def test_ui_live_target_allows_an_owned_update(monkeypatch):
     monkeypatch.delenv("MORATORIUM_LIFTED", raising=False)
     monkeypatch.delenv("WIKIDATA_TEST_MODE", raising=False)
     monkeypatch.setattr(wu, "_make_reconciler", lambda: _FakeReconciler(
-        ms_map={"990000001": None},
+        ms_map={"990000001": "Q77"},
     ))
+    monkeypatch.setattr(
+        "app.pipeline.wikidata_existence.confirm_qid_alive",
+        lambda qid, **kwargs: True,
+    )
     written: list = []
 
     class _FakeUploader:
@@ -1621,9 +1628,12 @@ def test_ui_live_target_bypasses_env_moratorium(monkeypatch):
             assert kwargs.get("allow_live") is True
             self._is_our_item_cache = {}
 
+        def _is_our_item(self, qid, **kwargs):
+            return True
+
         def upload_item(self, item, **kwargs):
             written.append(item)
-            return _FakeResult(qid="Q77", status="success", message="Created Q77")
+            return _FakeResult(qid="Q77", status="success", message="Updated Q77")
 
     monkeypatch.setattr("converter.wikidata.uploader.WikidataUploader", _FakeUploader)
     outcomes = wu._upload_sync(
@@ -1636,6 +1646,7 @@ def test_ui_live_target_bypasses_env_moratorium(monkeypatch):
         allow_live=True,
     )
     assert len(written) == 1
+    assert outcomes[0].status in {"updated", "adopted"}
 
 
 def test_upload_sync_aborts_on_permissiondenied(monkeypatch):

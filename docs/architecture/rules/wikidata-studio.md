@@ -3976,7 +3976,7 @@ Do not use the field 090 or stale HMO value in the public designation.
 Retain the raw source and review evidence.
 A reviewed source choice can supply a proven value through the existing scoped path.
 The final CREATE guard requires that value before it permits a new manuscript.
-Use `source-aware-works-v25` and `hmo-wikidata-v29` to invalidate older derived payloads.
+Use `source-aware-works-v25` and `hmo-wikidata-v30` to invalidate older derived payloads.
 Tests: `test_wikidata_creation_safety.py` and `test_hmo_canonical_wikidata.py`.
 
 ### Rule W-337 — Stale statement edits cannot publish QIDs as catalogue codes (2026-11-14)
@@ -4290,7 +4290,7 @@ Withhold the matched edit even if the statement order changes again.
 Keep the stored edit available for source review.
 Report `STALE_CATALOGUE_EDIT` in Studio and in the manual review cases for audit point 6.
 Keep `CATALOG_CODE_IS_QID` as a hard error for any invalid catalogue code that reaches validation.
-Use `source-aware-works-v26` to invalidate old projections.
+Use `source-aware-works-v27` to invalidate old projections.
 
 See the [six creation review cases](../blocks/wikidata-studio/creation-review-cases.md).
 
@@ -4594,3 +4594,20 @@ Use an independent reviewed authority record when VIAF is unavailable.
 Require the exact MARC role, source reference, and current Wikidata identifiers.
 A fresh VIAF response with no matching proof keeps the case open.
 See [Reviewed evidence when VIAF fails](../blocks/wikidata-studio/gila-authority-and-label-repair.md#reviewed-evidence-when-viaf-fails).
+
+## Rule W-388 — Require exact author scope and reviewed public Studio CREATE
+
+An individual contents entry can describe a different work from the main title.
+Use the catalogue main author only for the matching main title.
+Keep unauthored work candidates scoped to the source record until the evidence confirms a public identity.
+Block public CREATE on the legacy upload path.
+Publication checks creation safety at dry run and again before the public write.
+See [Public CREATE guards](../blocks/wikidata-studio/creation-safety.md).
+
+## Rule W-389 — Refresh the manuscript audit counts after verified edits
+
+The audit page polls for the latest completed report and the date of the latest verified public write.
+The page requests one fresh live audit if a verified write follows the previous audit start.
+Keep the old counts and show their date until a fresh audit completes.
+Count a receipt only when the new public read confirms the saved revision.
+See [Manuscript repair workspace](../blocks/wikidata-studio/manuscript-repair-workspace.md).

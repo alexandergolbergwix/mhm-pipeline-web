@@ -383,7 +383,7 @@ def canonical_wikidata_fingerprint(
     # fails: 62-claim spam drowned P31 in the judge prompt).
     # v17 — sole-content-work author fallback and colophon label stripping
     # (Rule W-300); canonical rows built before them must not revalidate.
-    salt = "hmo-wikidata-v29:"  # Reject microfilm fallback when the current 942 is unresolved.
+    salt = "hmo-wikidata-v30:"  # Require title-scoped evidence for a record author.
     if enrichment_fingerprint:
         salt = f"{salt}enrich={enrichment_fingerprint}:"
     return hashlib.sha256((salt + payload).encode()).hexdigest()
@@ -1148,7 +1148,7 @@ def _context_work_author_evidence(
             entry = content if isinstance(content, Mapping) else {"title": content}
             attribution = structured_work_attribution(entry)
             if title_matches(attribution.title):
-                add_name(_content_author(record, attribution, dict(entry)), source_cn)
+                add_name(_content_author(record, attribution), source_cn)
             if not title_matches(content_title):
                 continue
             if isinstance(content, Mapping):

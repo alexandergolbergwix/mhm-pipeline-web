@@ -25,13 +25,13 @@
 | Diagnose repeated citations with different retrieval dates | [retrieval rule](blocks/wikidata-studio/reference-retrievals.md) + Rule W-323 |
 | Diagnose canonical author gaps or source contamination | [canonical source identity](blocks/wikidata-studio/canonical-source-identity.md) + [immutable context](blocks/eval-agent/source-context.md) + W-308 |
 | Apply authorized exact historical repairs | [historical repairs](blocks/wikidata-studio/historical-repairs.md) + Rule W-307 |
-| Prevent invalid new public items | [CREATE guards](blocks/wikidata-studio/creation-safety.md) + W-335/W-336; never infer absence from a conflict |
+| Prevent invalid new public items | [CREATE guards](blocks/wikidata-studio/creation-safety.md) + W-335/W-336/W-388; never infer absence from a conflict |
 | Audit Gila source facts or prepare historical repair proposals | [Gila source fidelity](blocks/wikidata-studio/gila-source-fidelity.md) + Rule W-305; canonical measurement is read-only |
 | Preflight and repair requirements 5 and 8 | [Corpus preflight](blocks/wikidata-studio/gila-corpus-repair.md) |
 | Add proof for catalogue citations, scans, genres, and inscriptions | [Add source evidence for requirement 8](blocks/wikidata-studio/gila-corpus-repair.md#add-source-evidence-for-requirement-8) |
 | Download verified manuscript data or proven claim errors | [Manuscript audit exports](blocks/wikidata-studio/gila-audit-exports.md) |
 | Audit the nine manuscript requirements and prepare a scoped repair | [Wikidata Manuscript Audit and Repair](blocks/wikidata-studio/admin-gila-repairs.md) |
-| Run all eligible manuscript repairs and verify the result | [Manuscript repair workspace](blocks/wikidata-studio/manuscript-repair-workspace.md) |
+| Run all eligible manuscript repairs and verify the result | [Manuscript repair workspace](blocks/wikidata-studio/manuscript-repair-workspace.md) + W-389 |
 | Export all nine Gila acceptance points and current correction receipts | [Gila completion packet](blocks/wikidata-studio/gila-completion-packet.md); no network or public write |
 | Align projection with WikiProject Manuscripts | [docs/wikidata-manuscripts-data-model.md](../wikidata-manuscripts-data-model.md) + studio R36 / Rule W-98 |
 | Change MARC 500/505 work candidates or Studio item counts | [extraction ingest](blocks/extraction/ingest.md) + [Wikidata Studio R22](blocks/wikidata-studio/rules.md) |

@@ -24,6 +24,10 @@ An earlier uncertain edit requires evidence. The exact Troki repair can proceed 
 The plan for that retry uses the same base revision.
 The read-back checks the new claims and creator against the current public revision (W-362).
 The results show verified edits, reference corrections, exclusions, and the new audit.
+The audit checks show the date of the latest completed live audit.
+The open page requests one fresh audit when the server reports a verified write after the audit began.
+The page keeps the last completed counts until the new audit succeeds.
+The receipt count requires the saved repair revision to match the public revision.
 The evidence download includes verified Publication receipts from automatic repairs.
 The completed repair shows before and after case counts for all nine requirements.
 The preparation worker binds each audited claim to the public revision it checked.

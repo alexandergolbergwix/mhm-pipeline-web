@@ -1,5 +1,7 @@
 from unittest.mock import patch
 
+import pytest
+
 from app.pipeline.hmo_canonical import normalize_live_entity
 from app.pipeline.hmo_canonical_wikidata import (
     PUBLIC_WIKIDATA_ENTITY_TYPES,
@@ -487,7 +489,8 @@ def test_full_canonical_build_does_not_restore_a_rejected_author_qid() -> None:
     assert [s["value"] for s in projected["statements"] if s["property"] == "P2093"] == ["אהרן בן יצחק"]
 
 
-def test_full_canonical_build_retains_a_safe_local_author_for_one_505_work() -> None:
+@pytest.mark.parametrize("main_title", ["ספר תפילות", "קובץ"])
+def test_full_canonical_build_scopes_the_record_author_to_the_main_title(main_title) -> None:
     from converter.wikidata.item_builder import WikidataItemBuilder
 
     work = normalize_live_entity({
@@ -497,7 +500,7 @@ def test_full_canonical_build_retains_a_safe_local_author_for_one_505_work() -> 
     })
     context = canonical_studio_context(
         marc_records=[{
-            "001": "990001", "245$a": "קובץ", "100$a": "אהרן בן יצחק", "505$a": "ספר תפילות",
+            "001": "990001", "245$a": main_title, "100$a": "אהרן בן יצחק", "505$a": "ספר תפילות",
         }], approved_matches=[{
             "control_number": "990001", "entity_text": "אהרן בן יצחק",
             "entity_kind": "person", "role": "author", "approved": True,
@@ -510,7 +513,10 @@ def test_full_canonical_build_retains_a_safe_local_author_for_one_505_work() -> 
     )
     projected = next(item for item in result["items"] if item["entity_type"] == "work")
     authors = [s for s in projected["statements"] if s["property"] == "P50"]
-    assert len(authors) == 1 and authors[0]["value"].startswith("__LOCAL:")
+    if main_title == "ספר תפילות":
+        assert len(authors) == 1 and authors[0]["value"].startswith("__LOCAL:")
+    else:
+        assert not authors
     assert not [s for s in projected["statements"] if s["property"] == "P2093"]
 
 
