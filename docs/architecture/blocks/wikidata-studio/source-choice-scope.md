@@ -1,6 +1,6 @@
 # Exact scope for source choices
 
-> Up: [Wikidata Studio](README.md) · Rules W-331 and W-332
+> Up: [Wikidata Studio](README.md) · Rules W-331, W-332, and W-390
 
 `wikidata_source_choices.py` applies a local choice to its exact source evidence.
 A title and folio identify the work claim scope; P3959 identifies the source record.
@@ -13,6 +13,11 @@ A shared claim or unproven record scope requires review.
 An unchanged target can retain other complete source blocks and accept the selected source.
 Conflicting decisions for one title/folio scope stop before any claim change.
 The code never chooses a public target from a title alone.
+
+A reviewed choice can join a legacy draft and its source-scoped draft for the same MARC occurrence.
+Both claims must cite only the selected MARC record. Their ranks and qualifiers must match.
+Studio preserves their complete reference blocks and uses the reviewed public work on the resulting claim.
+Competing targets, different qualifiers, and shared source scope still require review.
 
 ## Bibliographic choices
 

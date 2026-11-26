@@ -1439,3 +1439,6 @@ Verify jobs pass `source` (`legacy`|`canonical`) and `approved_only` with
 
 246. **R246 — Refresh audit counts after verified repairs (W-389).**
      The page requests a new live audit when the server finds a verified write after the last audit began. Display counts from the latest completed report.
+
+247. **R247 — Combine duplicate drafts for a reviewed work occurrence (W-390).**
+     Require the corresponding legacy and source-scoped IDs, one source record, and equal ranks and qualifiers. Keep both sets of references.

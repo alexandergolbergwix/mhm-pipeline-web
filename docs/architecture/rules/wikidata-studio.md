@@ -4611,3 +4611,11 @@ The page requests one fresh live audit if a verified write follows the previous 
 Keep the old counts and show their date until a fresh audit completes.
 Count a receipt only when the new public read confirms the saved revision.
 See [Manuscript repair workspace](../blocks/wikidata-studio/manuscript-repair-workspace.md).
+
+## Rule W-390 — Combine duplicate drafts for one reviewed work occurrence
+
+A Studio rebuild can produce a legacy work draft and a source-scoped draft for the same occurrence.
+A reviewed source choice can combine that pair when both claims cite the selected record.
+Require equal ranks and qualifiers. Preserve each complete reference block.
+Use the reviewed public work for the single result. Other competing claims require review.
+See [Exact scope for source choices](../blocks/wikidata-studio/source-choice-scope.md).

@@ -449,6 +449,61 @@ def test_a_work_choice_cannot_retarget_another_records_shared_claim(decision, sc
     assert not item.authority_evidence
 
 
+@pytest.mark.parametrize("difference", ["none", "rank", "qualifier", "record", "target", "public"])
+def test_reviewed_work_choice_merges_only_the_same_record_draft_pair(difference):
+    from converter.wikidata.item_models import WikidataStatement
+    from converter.wikidata.property_mapping import nli_reference
+
+    raw = work_record()
+    proof = choice(raw, candidates(raw)[0], work_target())
+    scope = [
+        {"property": "P1932", "value": "עץ חיים", "type": "string"},
+        {"property": "P958", "value": "21ב–22ב", "type": "string"},
+    ]
+    qualifiers = deepcopy(scope)
+    if difference == "qualifier":
+        qualifiers.append({"property": "P1480", "value": "Q18122778", "type": "item"})
+    source = "990002" if difference == "record" else "990001"
+    scoped_reference = [*nli_reference(source), {"property": "P304", "value": "12", "type": "string"}]
+    legacy = WikidataStatement(
+        "P1574", "__LOCAL:work:etz", "item",
+        qualifiers=scope, references=nli_reference("990001"),
+    )
+    scoped = WikidataStatement(
+        "P1574", {"target": "__LOCAL:work:another:source:990001", "public": "Q123"}.get(
+            difference, "__LOCAL:work:etz:source:990001",
+        ),
+        "item", qualifiers=qualifiers,
+        rank="preferred" if difference == "rank" else "normal",
+        references=scoped_reference, reference_blocks=[scoped_reference],
+    )
+    other_folio = WikidataStatement(
+        "P1574", "__LOCAL:work:etz", "item",
+        qualifiers=[scope[0], {"property": "P958", "value": "31ב–32ב", "type": "string"}],
+        references=nli_reference("990001"),
+    )
+    item = WikidataItem(
+        local_id="ms:1", entity_type="manuscript", records=["990001"],
+        statements=[scoped, other_folio, legacy],
+    )
+    before = deepcopy(item.statements)
+    if difference != "none":
+        with pytest.raises(ValueError, match="matches multiple claims"):
+            apply_choices(item, [proof], {"990001": raw})
+        assert item.statements == before
+        assert not item.authority_evidence
+        return
+
+    apply_choices(item, [proof], {"990001": raw})
+    apply_choices(item, [proof], {"990001": raw})
+    assert item.statements == [scoped, other_folio]
+    assert scoped.value == "Q123"
+    assert scoped.qualifiers == scope
+    assert scoped.reference_blocks == before[0].reference_blocks + before[2].reference_blocks
+    assert other_folio == before[1]
+    assert len(item.authority_evidence) == 1
+
+
 def test_a_rejected_citation_preserves_other_page_ranges():
     from converter.wikidata.item_models import WikidataStatement
     from converter.wikidata.property_mapping import nli_reference

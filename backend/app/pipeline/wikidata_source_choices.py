@@ -14,6 +14,12 @@ import requests
 
 from app.pipeline import marc_occurrences
 from app.pipeline.marc_ingest import prepare_record_for_pipeline
+from converter.wikidata.item_models import (
+    WikidataItem,
+    WikidataStatement,
+    matching_qualifiers,
+    merge_statement_references,
+)
 
 KINDS = frozenset({"holding", "work_occurrence", "catalog_reference", "passage"})
 SOURCE = "wikidata_source_review_choice"
@@ -477,6 +483,30 @@ def _require_exact_record_scope(item, statement, control_number: str) -> None:
         raise ValueError("The claim has another or unproven source-record scope. Review it first.")
 
 
+def _merge_reviewed_work_pair(
+    item: WikidataItem, statements: list[WikidataStatement], control_number: str,
+) -> WikidataStatement:
+    error = "The source occurrence matches multiple claims. Review their scope."
+    if len(statements) != 2 or any(
+        statement.value_type != "item"
+        or not isinstance(statement.value, str)
+        or not statement.value.startswith("__LOCAL:work:")
+        or _claim_record_ids(statement) != {control_number}
+        for statement in statements
+    ):
+        raise ValueError(error)
+    legacy, scoped = sorted(statements, key=lambda statement: len(str(statement.value)))
+    if (
+        ":source:" in str(legacy.value)
+        or scoped.value != f"{legacy.value}:source:{control_number}"
+        or not matching_qualifiers(legacy, scoped)
+    ):
+        raise ValueError(error)
+    merge_statement_references(scoped, legacy)
+    item.statements = [statement for statement in item.statements if statement is not legacy]
+    return scoped
+
+
 def _citation_qualifiers(candidate) -> list[dict[str, object]]:
     return (
         [{"property": "P304", "value": candidate["pages"], "type": "string"}]
@@ -487,7 +517,6 @@ def _citation_qualifiers(candidate) -> list[dict[str, object]]:
 
 def apply_choices(item, choices: object, records: Mapping[str, Mapping[str, object]]) -> None:
     from converter.wikidata.item_builder import WikidataItemBuilder
-    from converter.wikidata.item_models import WikidataStatement, merge_statement_references
     from converter.wikidata.property_mapping import (
         P_DESCRIBED_BY_SOURCE,
         nli_reference,
@@ -617,28 +646,23 @@ def apply_choices(item, choices: object, records: Mapping[str, Mapping[str, obje
                 )
             matching = _work_occurrence_claims(item, candidate)
             if matching:
-                if len(matching) != 1:
-                    raise ValueError(
-                        "The source occurrence matches multiple claims. Review their scope."
+                statement = matching[0] if len(matching) == 1 else _merge_reviewed_work_pair(item, matching, cn)
+                if statement.value != proof["target_qid"]:
+                    _require_exact_record_scope(item, statement, cn)
+                statement.value = proof["target_qid"]
+                statement.value_type = "item"
+                blocks = statement.reference_blocks or [statement.references]
+                if not any(
+                    snak.get("property") == "P3959" and snak.get("value") == cn
+                    for block in blocks
+                    for snak in block
+                ):
+                    merge_statement_references(
+                        statement,
+                        WikidataStatement(
+                            "P1574", proof["target_qid"], "item", references=nli_reference(cn)
+                        ),
                     )
-                for statement in matching:
-                    if statement.value != proof["target_qid"]:
-                        _require_exact_record_scope(item, statement, cn)
-                for statement in matching:
-                    statement.value = proof["target_qid"]
-                    statement.value_type = "item"
-                    blocks = statement.reference_blocks or [statement.references]
-                    if not any(
-                        snak.get("property") == "P3959" and snak.get("value") == cn
-                        for block in blocks
-                        for snak in block
-                    ):
-                        merge_statement_references(
-                            statement,
-                            WikidataStatement(
-                                "P1574", proof["target_qid"], "item", references=nli_reference(cn)
-                            ),
-                        )
             else:
                 item.statements.append(
                     WikidataStatement(

@@ -35,6 +35,7 @@
 | Export all nine Gila acceptance points and current correction receipts | [Gila completion packet](blocks/wikidata-studio/gila-completion-packet.md); no network or public write |
 | Align projection with WikiProject Manuscripts | [docs/wikidata-manuscripts-data-model.md](../wikidata-manuscripts-data-model.md) + studio R36 / Rule W-98 |
 | Change MARC 500/505 work candidates or Studio item counts | [extraction ingest](blocks/extraction/ingest.md) + [Wikidata Studio R22](blocks/wikidata-studio/rules.md) |
+| Resolve duplicate draft claims for a reviewed work | [Exact scope for source choices](blocks/wikidata-studio/source-choice-scope.md) + W-390 |
 | Touch Wikibase Cloud items/schema | [hmo-wikibase-studio](blocks/hmo-wikibase-studio/README.md) — schema AI verify: eval-agent [R17](blocks/eval-agent/rules.md), Rule W-47 |
 | Enforce four HMO pillars (Wikibase root / WD map / ontology 1:1 / enrichment) | [hmo-wikibase-studio](blocks/hmo-wikibase-studio/README.md) R45 + Rule W-102 |
 | Choose Wikidata upload target (dry-run / test / live) | [wikidata-studio](blocks/wikidata-studio/README.md) R6 + Rule W-103; test remaps live P/Q (exact label + datatype, adopt-on-conflict W-187 / W-189) then refuses leftover snaks (Rules W-182 / W-183 / W-186) |

@@ -98,5 +98,6 @@ The normal release phase must apply it before the source-review API serves reque
 Deploy the same committed backend to Heroku and Modal before a new build.
 Expected build versions are `source-aware-works-v27` and `hmo-wikidata-v30`.
 The [CREATE guards](../wikidata-studio/creation-safety.md) require both services to use the same release before a new public CREATE.
+Deploy the same release to both services before you rebuild [reviewed work choices](../wikidata-studio/source-choice-scope.md) (W-390).
 
 For the [administrator reference job](../wikidata-studio/admin-reference-repairs.md), stop the local queue before the seed transfer. Deploy Heroku, then enable `GILA_REFERENCE_CLOUD_ENABLED`. Modal does not execute this job kind.
