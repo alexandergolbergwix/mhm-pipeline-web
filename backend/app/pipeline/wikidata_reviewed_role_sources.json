@@ -1,0 +1,266 @@
+{
+  "990000553740205171": [
+    {
+      "field": "700:1",
+      "name": "Borromeo, Carlo Federico",
+      "field_digest": "91e1d66d32f17a78aa81802c92e1daf7ebbd7dc3043ffb0995b5009b03319b31",
+      "note_field": "561:1",
+      "note_digest": "6a5a0e75d27d63cb492f6f9a207978f3fc539e2b77cc5278bc77d54cf1289061",
+      "property_id": "P3342",
+      "person_qid": "Q469171",
+      "legacy_digest": "83cca76a7d143014dd2ca2bd7dc59e077178597a49f53e5805227ea552a927be",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://nli.alma.exlibrisgroup.com/view/sru/972NNL_INST?version=1.2&operation=searchRetrieve&query=alma.mms_id%3D990000553740205171&recordSchema=marcxml",
+        "https://www.academia.edu/120932357/La_passione_orientalistica_di_Federico_Borromeo",
+        "https://www.ambrosiana.it/il-progetto-culturale-di-federico-borromeo-tra-passato-e-presente/",
+        "https://d-nb.info/gnd/119139170"
+      ]
+    }
+  ],
+  "990000641890205171": [
+    {
+      "field": "700:1",
+      "name": "ברכיאל",
+      "field_digest": "44e15c76eb240fd067a5e737b9b83607a18ae165d15ddbd059d358351bbd8f60",
+      "note_field": "957:1",
+      "note_digest": "6021c5107ecf0e7c266f6a01b491d8daac8377fff286a074f8c3988141d01270",
+      "property_id": "P11603",
+      "person_qid": null,
+      "legacy_digest": "5cb82e171c0b516ec4031a01af84da0e35ef78982d6b461c19bc7c69424ca73f"
+    }
+  ],
+  "990000825080205171": [
+    {
+      "field": "700:1",
+      "name": "אשנבי, יוסף בן שמואל",
+      "field_digest": "15bcac79a990200e75ef3f076498264d41ecd01c137623a8018206e91b489c00",
+      "note_field": "561:1",
+      "note_digest": "0af3354964a220b9ea4ab4671f1bbb48751937303504b3fe32b46a4b70c04a1b",
+      "property_id": "P3342",
+      "person_qid": "Q141953248",
+      "legacy_digest": "0e06033401567b7d7f2b8175ac2e20a0a84e5ddf559a2c6955fd98f6b82eebc3",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://nli.alma.exlibrisgroup.com/view/sru/972NNL_INST?version=1.2&operation=searchRetrieve&query=alma.mms_id%3D990000825080205171&recordSchema=marcxml",
+        "https://iiif.nli.org.il/IIIFv21/FL56373713/full/1050,/0/default.jpg"
+      ],
+      "folio": "383r"
+    }
+  ],
+  "990000834140205171": [
+    {
+      "field": "700:2",
+      "name": "שמואל בן משה מפראג",
+      "field_digest": "5c462e3ccba58eb8a8090826ed9b9681adafe1813237dc36e979fa23354800e4",
+      "note_field": "957:1",
+      "note_digest": "53e1314d81b6b9b97814460b7080158adaf09d8ed6d67e55c6ca7c9bd546fb62",
+      "property_id": "P11603",
+      "person_qid": null,
+      "legacy_digest": "53acf48144d5a6f02a24dd7505aad52076bcf7bf249a0b291f6037e12bd7cb4f",
+      "replaces_scribe": "דלקרוט, מתתיה בן שלמה"
+    }
+  ],
+  "990000892070205171": [
+    {
+      "field": "700:3",
+      "name": "אופנהיים, דוד בן אברהם",
+      "field_digest": "3957dc14969222e3f7b2e516222f46086b3a838b1452aa65c53bf660b33ca073",
+      "note_field": "500:4",
+      "note_digest": "825ccefaeb83f8c8a70f5ba4512255b93686595164f47283095c3fc2b857f513",
+      "property_id": "P3342",
+      "person_qid": "Q1175973",
+      "legacy_digest": "50892432a53ebd035eef365415222dd0fa3110bda8ea931c2d4e1e06cf77917a",
+      "role_qid": "Q28008314",
+      "urls": [
+        "https://www.nli.org.il/he/a-topic/987007288310205171"
+      ]
+    }
+  ],
+  "990000913260205171": [
+    {
+      "field": "700:1",
+      "name": "יהודה ליב בן יעקב נתן",
+      "field_digest": "f0544a283bd2e7a276be18717478c2b1e285e2d696fcd4d215296d05f90f01f0",
+      "note_field": "957:1",
+      "note_digest": "5737d5fdcc8ed3b666fffb1382c93bc3f3fd2fabaff2e56ac7eeefe4ce0bca2d",
+      "property_id": "P11603",
+      "person_qid": null,
+      "legacy_digest": "c8fe0eabee449c388fbf4ec722e370b6ac365ad5bf16428074df6bb733112b16",
+      "replaces_scribe": "הלר, יום טוב ליפמן בן נתן"
+    }
+  ],
+  "990000987120205171": [
+    {
+      "field": "700:3",
+      "name": "Borromeo, Carlo Federico",
+      "field_digest": "91e1d66d32f17a78aa81802c92e1daf7ebbd7dc3043ffb0995b5009b03319b31",
+      "note_field": "957:2",
+      "note_digest": "204ae66ea2cdad408e4a8657faa9cbd85c839caaa7b3c125c363c8df6495bde1",
+      "property_id": "P3342",
+      "person_qid": "Q469171",
+      "legacy_digest": "254aaebe4b6b8503f8be1af658a2f08be6ddd29c7f5ebbadd9f377c36f531486",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://nli.alma.exlibrisgroup.com/view/sru/972NNL_INST?version=1.2&operation=searchRetrieve&query=alma.mms_id%3D990000987120205171&recordSchema=marcxml",
+        "https://www.academia.edu/120932357/La_passione_orientalistica_di_Federico_Borromeo",
+        "https://www.ambrosiana.it/il-progetto-culturale-di-federico-borromeo-tra-passato-e-presente/",
+        "https://d-nb.info/gnd/119139170"
+      ]
+    }
+  ],
+  "990001132180205171": [
+    {
+      "field": "700:3",
+      "name": "Borromeo, Carlo Federico",
+      "field_digest": "91e1d66d32f17a78aa81802c92e1daf7ebbd7dc3043ffb0995b5009b03319b31",
+      "note_field": "957:2",
+      "note_digest": "e955f32ed34305b9ce3f8f72cab976d2bc8c79b2bbebc502c327ea25c2c2c2a6",
+      "property_id": "P3342",
+      "person_qid": "Q469171",
+      "legacy_digest": "285b7625b6f623c2dbe867f5780f3267356016c0a174f9a1ddc6360a365270f8",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://nli.alma.exlibrisgroup.com/view/sru/972NNL_INST?version=1.2&operation=searchRetrieve&query=alma.mms_id%3D990001132180205171&recordSchema=marcxml",
+        "https://www.academia.edu/120932357/La_passione_orientalistica_di_Federico_Borromeo",
+        "https://www.ambrosiana.it/il-progetto-culturale-di-federico-borromeo-tra-passato-e-presente/",
+        "https://d-nb.info/gnd/119139170"
+      ]
+    }
+  ],
+  "990001350000205171": [
+    {
+      "field": "700:1",
+      "name": "יחיא, תם בן גדליה אבן",
+      "field_digest": "142fe12ac1b8107e8f6dc0b373db4342d72e442f38d03ab03cdffbfb89e16107",
+      "note_field": "500:2",
+      "note_digest": "5a036fc3891dd785c16d88c10aaa28c1f9bee3b97663d84ffd61affa04adcb3c",
+      "property_id": "P11105",
+      "person_qid": "Q142259367",
+      "legacy_digest": "b69e4d05dda3330764294e51adde467f70021ca3c677a17bfbf6b85cd1646379",
+      "urls": [
+        "https://www.jewishencyclopedia.com/articles/15051-yahya#anchor25"
+      ]
+    }
+  ],
+  "990001399490205171": [
+    {
+      "field": "700:2",
+      "name": "Myers, Asher",
+      "field_digest": "df7512364047b6287dd899746827a6531ca448ebe45edc3066cd71eaf59fbbb5",
+      "note_field": "561:1",
+      "note_digest": "9c3dbad1dc1343ebbe12670d3fca0013cf443946e5a2044201cdcd7a1ad2868c",
+      "property_id": "P3342",
+      "person_qid": "Q105620390",
+      "legacy_digest": "f93bd9df5c1761d35310d919f3705a5c4e5d98004b8f8307fe92ea36a7ada14b",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://nli.alma.exlibrisgroup.com/view/sru/972NNL_INST?version=1.2&operation=searchRetrieve&query=alma.mms_id%3D990001399490205171&recordSchema=marcxml",
+        "https://www.jewishencyclopedia.com/articles/11248-myers-asher-isaac"
+      ]
+    }
+  ],
+  "990001730720205171": [
+    {
+      "field": "700:1",
+      "name": "בוקסטורף, יוהנס יקוב",
+      "field_digest": "e3e7e703197ef4081b30c1a19600ff868a46332e1ec5586a853e7682206a73a9",
+      "note_field": "500:1",
+      "note_digest": "4e32773d9a892a9c8de35d1169b64f1d63795a25f2f576d91bc3e15e4c8ec67e",
+      "property_id": "P3342",
+      "person_qid": "Q120234",
+      "legacy_digest": "c006f6875b2410976969b0c9ba766189c44ed1d131c0978b3c59f800143d618f",
+      "role_qid": "Q28008314",
+      "urls": [
+        "https://dikon.izea.uni-halle.de/gnd/124949886/"
+      ]
+    }
+  ],
+  "990001737540205171": [
+    {
+      "field": "700:1",
+      "name": "ווסרוס, קספר",
+      "field_digest": "e551461c482f8cbd890dc3951c539645078f8e777d229b03e1782fd0135c65d9",
+      "note_field": "500:3",
+      "note_digest": "522a18d672c7978da13a87ccca496bd8f46651f70b42d048ef567ae167345fec",
+      "property_id": "P3342",
+      "person_qid": "Q1573641",
+      "legacy_digest": "a53314a7f8b7b5433a54bd753364c796fe9dbedad24f72e7a76692a127363c85",
+      "role_qid": "Q28008314",
+      "urls": [
+        "https://goethe.klassik-stiftung.de/de/objekt/gnd/117146080/"
+      ]
+    }
+  ],
+  "990001820030205171": [
+    {
+      "field": "700:1",
+      "name": "בראון, יוהנס",
+      "field_digest": "dfd123f91e2175c13b619ae1dd721a10e0592ad6bbd16a07a39f295eb9017273",
+      "note_field": "500:1",
+      "note_digest": "09651799aaa137666adeba863980796e6138dfe212e8870d2d3100ecac90dc7b",
+      "property_id": "P3342",
+      "person_qid": "Q3180722",
+      "legacy_digest": "e840fd63c034d6bb4a24bf87e92061c8f744e88e902a4e7e63865f214ef1501d",
+      "role_qid": "Q28008314",
+      "urls": [
+        "https://d-nb.info/gnd/130109363",
+        "https://www.dbnl.org/auteurs/auteur.php?id=brau009"
+      ]
+    }
+  ],
+  "990025903200205171": [
+    {
+      "field": "700:3",
+      "name": "נאוהים, זיגמונד",
+      "field_digest": "fe0b39f2523be1ef23ade1e88b2e16e456fc13e4b31047afb27fd601f5f83ac0",
+      "note_field": "561:2",
+      "note_digest": "c3725c6ad8f83c276c70de69073314554d6b88b0e35dc1d015b8bb44aebb3b63",
+      "property_id": "P3342",
+      "person_qid": "Q94872132",
+      "legacy_digest": "3bddadd1b81093a379409df03b215b193c95e5aa8c55eb770a773f94ddfad9bd",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://nli.alma.exlibrisgroup.com/view/sru/972NNL_INST?version=1.2&operation=searchRetrieve&query=alma.mms_id%3D990025903200205171&recordSchema=marcxml",
+        "https://www.jmberlin.de/raub-und-restitution/de/nauheim10.php",
+        "https://www.medaon.de/pdf/medaon_27_mampieri.pdf#page=7",
+        "https://d-nb.info/gnd/140142916"
+      ]
+    }
+  ],
+  "990025916320205171": [
+    {
+      "field": "700:2",
+      "name": "נאוהים, זיגמונד",
+      "field_digest": "fe0b39f2523be1ef23ade1e88b2e16e456fc13e4b31047afb27fd601f5f83ac0",
+      "note_field": "561:2",
+      "note_digest": "c3725c6ad8f83c276c70de69073314554d6b88b0e35dc1d015b8bb44aebb3b63",
+      "property_id": "P3342",
+      "person_qid": "Q94872132",
+      "legacy_digest": "4b33bd3e3c2ab8d3c6c8aa48ed6ef814cea402453ed38e6ea139ba70a5e2e48e",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://nli.alma.exlibrisgroup.com/view/sru/972NNL_INST?version=1.2&operation=searchRetrieve&query=alma.mms_id%3D990025916320205171&recordSchema=marcxml",
+        "https://www.jmberlin.de/raub-und-restitution/de/nauheim10.php",
+        "https://www.medaon.de/pdf/medaon_27_mampieri.pdf#page=7",
+        "https://d-nb.info/gnd/140142916"
+      ]
+    }
+  ],
+  "990034232700205171": [
+    {
+      "field": "700:4",
+      "name": "גבריאל, חיא",
+      "field_digest": "5aebff93536afcbd97ef7d3e39faf5987fd88825127763422d8664ff5e79ee09",
+      "note_field": "500:2",
+      "note_digest": "7836497653bf2c91c1e63b7cc5a0ef3c67299fc61359fc6544b40939a8cc1fe9",
+      "property_id": "P1891",
+      "person_qid": "Q141175704",
+      "legacy_digest": "2fc7fc7a1d7cdbbda5f485e0b512ac17356f649a62f64fb56d287e41e83ef444",
+      "urls": [
+        "https://www.nli.org.il/he/a-topic/987007504558605171",
+        "https://www.nli.org.il/en/discover/manuscripts/hebrew-manuscripts/viewerpage?vid=NNL_ALEPH990000633940205171"
+      ]
+    }
+  ]
+}

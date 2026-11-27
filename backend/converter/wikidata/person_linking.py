@@ -40,6 +40,9 @@ _SIGNIFICANT_PERSON_ROLE_QIDS: dict[str, str] = {
 }
 
 
+_AMBIGUOUS_SENDER_ROLES = {"copied from", "(ממנו)", "ממנו"}
+
+
 def _public_person_qid_ok(marc_name: str, person_item: WikidataItem) -> bool:
     """True when a resolved public QID may be attached to this MARC agent."""
     if getattr(person_item, "heading_mismatch", None):
@@ -149,7 +152,7 @@ class PersonLinkingMixin:
                     if clean_name in str(entry.get("source_text") or entry.get("title") or "")
                     and entry.get("folio_range")
                 ]
-                if letters and len(scopes) != 1:
+                if len(scopes) != 1 and (letters or role_norm in _AMBIGUOUS_SENDER_ROLES):
                     item.work_candidate_evidence.append(
                         {
                             "accepted": False,

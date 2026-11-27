@@ -130,3 +130,13 @@ See the [catalogue evidence](../../../audits/2026-11-23-yemenite-scribe-authorit
 The second scribe review reuses existing person items and exact signed copies.
 It records the folio or page range when a manuscript has work by more than one scribe.
 See the [second scribe authority review](../../../audits/2026-11-23-scribe-authority-followup.md).
+
+### Reviewed manuscript roles
+
+The builder and audit share [the reviewed role records](../../../../backend/app/pipeline/wikidata_reviewed_role_sources.json).
+The [role projector](../../../../backend/app/pipeline/wikidata_reviewed_person_roles.py) checks the exact person and note fields.
+For older imports, it checks the digest of the flat source that the review compared with the complete MARC record.
+
+The regression tests cover the legacy build, source changes, duplicate claims,
+and the distinction between a source of text and a sender.
+See [the role tests](../../../../backend/tests/unit/test_wikidata_reviewed_person_roles.py).

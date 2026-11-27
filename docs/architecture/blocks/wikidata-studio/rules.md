@@ -1442,3 +1442,7 @@ Verify jobs pass `source` (`legacy`|`canonical`) and `approved_only` with
 
 247. **R247 — Combine duplicate drafts for a reviewed work occurrence (W-390).**
      Require the corresponding legacy and source-scoped IDs, one source record, and equal ranks and qualifiers. Keep both sets of references.
+
+248. **R248 — Use the same reviewed MARC roles in the build and audit (W-391).**
+     Match the source record and evidence before the builder adds the role.
+     Require a matching letter occurrence for an ambiguous sender role.

@@ -39,7 +39,10 @@ from app.pipeline.wikidata_source_choices import _claim_values
 from converter.authority.mazal_index import MazalIndex
 from converter.wikidata.content_projection import _work_title_key
 from converter.wikidata.item_models import WikidataStatement, merge_statement_references
-from converter.wikidata.property_mapping import P_FOLIO, Q_ADDRESSEE_ROLE, Q_FORMER_OWNER_ROLE, Q_SENDER_ROLE, nli_reference
+from app.pipeline.wikidata_reviewed_person_roles import reviewed_roles
+from converter.wikidata.property_mapping import (
+    P_FOLIO, Q_ADDRESSEE_ROLE, Q_FORMER_OWNER_ROLE, Q_SENDER_ROLE, nli_catalog_url, nli_reference,
+)
 
 logger = logging.getLogger(__name__)
 _MARC_NS = "{http://www.loc.gov/MARC21/slim}"
@@ -677,6 +680,10 @@ def people_role_cases(
     manuscript = manuscript or {}
     entities = live_entities or {}
     exact_manuscript = set(_claim_values(manuscript, "P3959")) == {cn}
+    reviewed_claims = {
+        (proof.field, proof.property_id, proof.role_qid): proof
+        for proof in reviewed_roles(cn, record) if proof.person_qid
+    } if exact_manuscript else {}
     cases = []
     occurrences = _person_occurrences(record)
     for row, variants in occurrences:
@@ -779,6 +786,19 @@ def people_role_cases(
                         and owner.matches(entities.get(claim["value"], {}))
                         and has_linked_source(claim, cn, reviewed_former_owner_url(cn), owner.person.url)
                     )
+            pid = ROLE_PROPERTIES.get(role)
+            role_qid = _ROLE_QUALIFIERS.get(role)
+            verified_source = reviewed_claims.get((occurrence, pid, role_qid))
+            if verified_source and not uncertain:
+                urls = (nli_catalog_url(cn), *verified_source.urls)
+                linked_proven.update(
+                    claim["value"] for claim in _live_claims(target, verified_source.property_id)
+                    if claim["value"] == verified_source.person_qid
+                    and "Q5" in _links(entities.get(claim["value"], {}), "P31")
+                    and _qualifier_values(claim, "P3831") == ([role_qid] if role_qid else [])
+                    and _qualifier_values(claim, "P1932") == [verified_source.name]
+                    and has_linked_source(claim, cn, *urls)
+                )
             authority_proven = set(linked_proven)
             if role in _DATED_AUTHORITY_ROLES and not uncertain and not source_ids and not source_qids:
                 pid = "P50" if role == "author" else "P11603" if role == "scribe" else "P3342"

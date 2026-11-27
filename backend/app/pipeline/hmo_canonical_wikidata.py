@@ -383,7 +383,7 @@ def canonical_wikidata_fingerprint(
     # fails: 62-claim spam drowned P31 in the judge prompt).
     # v17 — sole-content-work author fallback and colophon label stripping
     # (Rule W-300); canonical rows built before them must not revalidate.
-    salt = "hmo-wikidata-v30:"  # Require title-scoped evidence for a record author.
+    salt = "hmo-wikidata-v31:"  # Keep reviewed manuscript roles and exact references.
     if enrichment_fingerprint:
         salt = f"{salt}enrich={enrichment_fingerprint}:"
     return hashlib.sha256((salt + payload).encode()).hexdigest()
@@ -1833,6 +1833,10 @@ def build_canonical_studio_result(
     native_items, coalesced_persons = coalesce_person_items_by_strong_identity(native_items)
 
     _sanitize_canonical_claims(native_items, context)
+    if context is not None:
+        from app.pipeline.wikidata_reviewed_person_roles import apply_reviewed_person_roles
+
+        apply_reviewed_person_roles(native_items, context.marc_by_cn)
     _align_person_p1559_to_hebrew_label(native_items)
     _scrub_person_aliases(native_items)
     from converter.wikidata.work_author_claims import (
@@ -2488,6 +2492,11 @@ def _sanitize_canonical_claims(
             if pid == "P217" and record is not None and current_shelfmark_requires_review(record):
                 continue
             if pid == "P528" and value in replaced_catalog_values:
+                continue
+            if (
+                record is not None and not letter_occurrences and pid == "P3342"
+                and any(q.get("property") == "P3831" and q.get("value") == "Q10359183" for q in statement.qualifiers)
+            ):
                 continue
             if letter_occurrences:
                 if pid == "P136" and value == "Q133492":

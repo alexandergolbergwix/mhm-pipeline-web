@@ -4619,3 +4619,24 @@ A reviewed source choice can combine that pair when both claims cite the selecte
 Require equal ranks and qualifiers. Preserve each complete reference block.
 Use the reviewed public work for the single result. Other competing claims require review.
 See [Exact scope for source choices](../blocks/wikidata-studio/source-choice-scope.md).
+
+## Rule W-391 — Reproduce reviewed manuscript roles from exact MARC evidence
+
+The former-owner audit found supported roles that the builder omitted. It also found
+scribe names that the flat MARC import assigned to another person.
+
+The legacy and canonical Studio builds use the same reviewed role records.
+Each review identifies the MARC control number, the person field, and the
+provenance or colophon field. The builder checks both field digests when the
+original MARC fields exist. For an older import, the builder checks the digest
+of the exact flat source that the review compared with the full MARC record.
+A changed source requires a new review.
+
+The builder adds the exact catalogue and authority references. It keeps the
+stated name and records the folio in the reference when the review proves it.
+A reviewed scribe can retain a named `somevalue` claim. The audit keeps that
+identity open. A reviewed link to an existing person requires the same role,
+person, and citations on the public claim before the audit verifies it.
+
+The builder requires a matching letter occurrence before it can interpret
+`ממנו` as a sender role. The evidence list retains ambiguous source roles.
