@@ -137,6 +137,11 @@ The builder and audit share [the reviewed role records](../../../../backend/app/
 The [role projector](../../../../backend/app/pipeline/wikidata_reviewed_person_roles.py) checks the exact person and note fields.
 For older imports, it checks the digest of the flat source that the review compared with the complete MARC record.
 
+The Lampronti review requires the live NLI authority ID and the citation to folio 1r.
+The date note for Ms. 4002 excludes Saadia Gaon from its former-owner role.
+The builder removes the active false link after it applies the local source choices.
+The audit keeps the later owner case open. The repair plans reject the excluded identity.
+
 The regression tests cover the legacy build, source changes, duplicate claims,
-and the distinction between a source of text and a sender.
+the evidence for the folio, and the rejection of a false authority match.
 See [the role tests](../../../../backend/tests/unit/test_wikidata_reviewed_person_roles.py).

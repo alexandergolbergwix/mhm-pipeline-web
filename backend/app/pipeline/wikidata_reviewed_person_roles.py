@@ -5,11 +5,12 @@ from __future__ import annotations
 import hashlib
 import json
 import re
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
 from app.pipeline import marc_occurrences as marc
+from app.pipeline.wikidata_local_refs import LOCAL_PREFIX
 from converter.wikidata.item_models import (
     WikidataItem,
     WikidataStatement,
@@ -32,8 +33,12 @@ class ReviewedPersonRole:
     urls: tuple[str, ...] = ()
     replaces_scribe: str | None = None
     folio: str | None = None
+    authority_id: str | None = None
+    excluded_qid: str | None = None
 
     def statement(self, control: str) -> WikidataStatement:
+        if self.excluded_qid:
+            raise ValueError("A reviewed exclusion cannot create a statement.")
         reference = [
             {"property": "P248", "value": Q_KTIV, "type": "item", "value_namespace": "wikidata"},
             {"property": "P3959", "value": control, "type": "external-id"},
@@ -121,6 +126,17 @@ def _qualifier_values(statement: WikidataStatement, property_id: str) -> list[ob
     return [row.get("value") for row in statement.qualifiers if row.get("property") == property_id]
 
 
+def reviewed_role_excludes(
+    control: str, record: Mapping[str, object], field: str, property_id: str,
+    role_qid: str | None, candidate_qid: object,
+) -> bool:
+    return any(
+        proof.excluded_qid and proof.excluded_qid == candidate_qid
+        and (proof.field, proof.property_id, proof.role_qid) == (field, property_id, role_qid)
+        for proof in reviewed_roles(control, record)
+    )
+
+
 def _apply_role(item: WikidataItem, control: str, proof: ReviewedPersonRole) -> None:
     reviewed = proof.statement(control)
     candidate_names = {_heading(proof.name), _heading(proof.replaces_scribe)} - {""}
@@ -159,11 +175,10 @@ def _apply_role(item: WikidataItem, control: str, proof: ReviewedPersonRole) -> 
     item.statements = retained
 
 
-def apply_reviewed_person_roles(
+def _item_reviews(
     items: list[WikidataItem],
     records: Mapping[str, Mapping[str, object]],
-) -> None:
-    """Attach sourced roles to the manuscript projection for the exact record."""
+) -> Iterator[tuple[WikidataItem, str, ReviewedPersonRole]]:
     for item in items:
         if item.entity_type != "manuscript":
             continue
@@ -171,7 +186,39 @@ def apply_reviewed_person_roles(
         if len(controls) != 1:
             continue
         control = next(iter(controls))
-        if control not in _REVIEWED or control not in records:
-            continue
-        for proof in reviewed_roles(control, records[control]):
+        if control in _REVIEWED and control in records:
+            for proof in reviewed_roles(control, records[control]):
+                yield item, control, proof
+
+
+def apply_reviewed_person_roles(
+    items: list[WikidataItem],
+    records: Mapping[str, Mapping[str, object]],
+) -> None:
+    """Attach sourced roles to the manuscript projection for the exact record."""
+    for item, control, proof in _item_reviews(items, records):
+        if not proof.excluded_qid:
             _apply_role(item, control, proof)
+
+
+def exclude_reviewed_person_roles(
+    items: list[WikidataItem],
+    records: Mapping[str, Mapping[str, object]],
+) -> None:
+    """Suppress reviewed false links after the builder applies source choices."""
+    local_qids = {
+        f"{LOCAL_PREFIX}{item.local_id}": item.existing_qid
+        for item in items if item.entity_type == "person" and item.existing_qid
+    }
+    for item, _, proof in _item_reviews(items, records):
+        if not proof.excluded_qid:
+            continue
+        item.statements = [
+            statement for statement in item.statements
+            if not (
+                statement.property_id == proof.property_id
+                and statement.rank != "deprecated"
+                and proof.role_qid in _qualifier_values(statement, "P3831")
+                and local_qids.get(str(statement.value), statement.value) == proof.excluded_qid
+            )
+        ]

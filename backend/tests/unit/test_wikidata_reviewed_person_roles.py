@@ -1,11 +1,14 @@
 from copy import deepcopy
+from dataclasses import replace
 
 import pytest
 
 from app.pipeline import marc_occurrences as marc
 from app.pipeline import wikidata_reviewed_person_roles as reviewed
 from app.pipeline.marc_ingest import prepare_record_for_pipeline
-from app.pipeline.wikidata_gila_people import people_role_cases
+from app.pipeline.wikidata_gila_authority_reads import MazalPersonAuthority
+from app.pipeline.wikidata_gila_catalogue_authority import catalogue_authority_url
+from app.pipeline.wikidata_gila_people import people_role_cases, plan_person_role_repair
 from app.pipeline.wikidata_gila_people_batch import repair_claim_builder
 from app.pipeline.wikidata_studio import build_items_for_run
 from converter.wikidata.item_builder import WikidataItemBuilder
@@ -15,6 +18,7 @@ from converter.wikidata.property_mapping import Q_FORMER_OWNER_ROLE
 CONTROL = "990000000010205171"
 NAME = "יוסף בן שמואל"
 PERSON = "Q98765"
+AUTHORITY = "987007264276405171"
 REFERENCE = "https://example.org/ownership/383r"
 
 
@@ -64,6 +68,7 @@ def owner_review(monkeypatch):
         role_qid=Q_FORMER_OWNER_ROLE,
         urls=(REFERENCE,),
         folio="383r",
+        authority_id=AUTHORITY,
     )
     monkeypatch.setitem(reviewed._REVIEWED, CONTROL, (proof,))
     return record, legacy, proof
@@ -180,13 +185,74 @@ def test_live_audit_accepts_exact_reviewed_role_and_its_source(owner_review):
     role = build(proof.statement(CONTROL))
     target = {"id": "Q123", "lastrevid": 5, "claims": {"P3959": [control], "P3342": [role]}}
     role["id"] = "Q123$owner"
-    entity = {"id": PERSON, "claims": {"P31": [build(WikidataStatement("P31", "Q5", "item"))]}}
+    entity = {"id": PERSON, "claims": {
+        "P31": [build(WikidataStatement("P31", "Q5", "item"))],
+        "P8189": [build(WikidataStatement("P8189", AUTHORITY, "external-id"))],
+    }}
     (case,) = people_role_cases(record, target, {PERSON: entity})
     assert case["verified"]
+    wrong_authority = deepcopy(entity)
+    wrong_authority["claims"]["P8189"] = [build(WikidataStatement("P8189", "987000000000005171", "external-id"))]
+    (case,) = people_role_cases(record, target, {PERSON: wrong_authority})
+    assert not case["verified"]
     without_scan = deepcopy(target)
     del without_scan["claims"]["P3342"][0]["references"][0]["snaks"]["P854"]
     (case,) = people_role_cases(record, without_scan, {PERSON: entity})
     assert not case["verified"]
+    without_folio = deepcopy(target)
+    del without_folio["claims"]["P3342"][0]["references"][0]["snaks"]["P304"]
+    (case,) = people_role_cases(record, without_folio, {PERSON: entity})
+    assert not case["verified"]
+
+
+def test_exclusion_preserves_other_roles_and_rejects_local_alias(owner_review, monkeypatch):
+    record, _, proof = owner_review
+    monkeypatch.setitem(reviewed._REVIEWED, CONTROL, (replace(proof, person_qid=None, excluded_qid=PERSON),))
+    false_claim = proof.statement(CONTROL)
+    local_false_claim = replace(false_claim, value="__LOCAL:known-person")
+    historic_claim = replace(false_claim, rank="deprecated")
+    separate_role = replace(false_claim, qualifiers=[])
+    different_person = replace(false_claim, value="Q5678")
+    manuscript = _item(false_claim, local_false_claim, historic_claim, separate_role, different_person)
+    person = WikidataItem(local_id="known-person", entity_type="person", existing_qid=PERSON)
+    changed = deepcopy(record)
+    changed["marc_occurrences"][1]["subfields"][0]["value"] = "Changed note"
+    reviewed.exclude_reviewed_person_roles([manuscript, person], {CONTROL: changed})
+    assert false_claim in manuscript.statements and local_false_claim in manuscript.statements
+    reviewed.apply_reviewed_person_roles([manuscript, person], {CONTROL: record})
+    reviewed.exclude_reviewed_person_roles([manuscript, person], {CONTROL: record})
+    assert manuscript.statements[1:] == [historic_claim, separate_role, different_person]
+
+
+def test_exclusion_blocks_catalogue_match_and_repair(owner_review, monkeypatch):
+    record, _, proof = owner_review
+    person = {"id": PERSON, "claims": {}}
+    build = repair_claim_builder()
+    person["claims"]["P31"] = [build(WikidataStatement("P31", "Q5", "item"))]
+    person["claims"]["P8189"] = [build(WikidataStatement("P8189", AUTHORITY, "external-id"))]
+    catalogue = catalogue_authority_url(CONTROL, AUTHORITY)
+    claim = build(replace(proof, urls=(catalogue,)).statement(CONTROL))
+    claim["id"] = "Q123$owner"
+    manuscript = {
+        "id": "Q123", "lastrevid": 5,
+        "claims": {"P3959": [build(WikidataStatement("P3959", CONTROL, "external-id"))], "P3342": [claim]},
+    }
+    sources = {
+        "mazal_people": {AUTHORITY: MazalPersonAuthority(frozenset({NAME}), "")},
+        "catalogue_records": {(CONTROL, AUTHORITY): record},
+    }
+    monkeypatch.delitem(reviewed._REVIEWED, CONTROL)
+    case, = people_role_cases(record, manuscript, {PERSON: person}, **sources)
+    assert case["verified"]
+    monkeypatch.setitem(reviewed._REVIEWED, CONTROL, (replace(proof, person_qid=None, excluded_qid=PERSON),))
+    case, = people_role_cases(record, manuscript, {PERSON: person}, **sources)
+    assert not case["verified"] and not case["role_verified"]
+    assert case["reason"] == "person_role_needs_evidence"
+    request = {**case, "qid": manuscript["id"], "control_number": CONTROL}
+    target = {**manuscript, "claims": {"P3959": manuscript["claims"]["P3959"]}}
+    assert plan_person_role_repair(record, request, target, {}, person, {}, **sources) is None
+    monkeypatch.delitem(reviewed._REVIEWED, CONTROL)
+    assert plan_person_role_repair(record, request, target, {}, person, {}, **sources)
 
 
 def test_source_of_an_excerpt_does_not_become_a_letter_sender():

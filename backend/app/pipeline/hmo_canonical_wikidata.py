@@ -383,7 +383,7 @@ def canonical_wikidata_fingerprint(
     # fails: 62-claim spam drowned P31 in the judge prompt).
     # v17 — sole-content-work author fallback and colophon label stripping
     # (Rule W-300); canonical rows built before them must not revalidate.
-    salt = "hmo-wikidata-v31:"  # Keep reviewed manuscript roles and exact references.
+    salt = "hmo-wikidata-v32:"  # Preserve reviewed owner evidence and exclusions.
     if enrichment_fingerprint:
         salt = f"{salt}enrich={enrichment_fingerprint}:"
     return hashlib.sha256((salt + payload).encode()).hexdigest()
@@ -1834,7 +1834,9 @@ def build_canonical_studio_result(
 
     _sanitize_canonical_claims(native_items, context)
     if context is not None:
-        from app.pipeline.wikidata_reviewed_person_roles import apply_reviewed_person_roles
+        from app.pipeline.wikidata_reviewed_person_roles import (
+            apply_reviewed_person_roles, exclude_reviewed_person_roles,
+        )
 
         apply_reviewed_person_roles(native_items, context.marc_by_cn)
     _align_person_p1559_to_hebrew_label(native_items)
@@ -1894,6 +1896,8 @@ def build_canonical_studio_result(
                         if override.get("person_identity_choice") and key in entities_by_local_id}
     if expected_choices != applied_choices:
         raise ValueError("A reviewed person identity disappeared from the canonical projection.")
+    if context is not None:
+        exclude_reviewed_person_roles(native_items, context.marc_by_cn)
     validate_incoming_scope([wikidata_studio.native_item_payload(item) for item in native_items])
 
     local_ref_stats = resolve_local_references(

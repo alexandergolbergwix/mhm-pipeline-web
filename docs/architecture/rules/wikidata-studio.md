@@ -4640,3 +4640,17 @@ person, and citations on the public claim before the audit verifies it.
 
 The builder requires a matching letter occurrence before it can interpret
 `ממנו` as a sender role. The evidence list retains ambiguous source roles.
+
+## Rule W-392 — Preserve reviewed former-owner evidence and reject a known wrong identity
+
+The public statement for Isaac Lampronti cites folio 1r of British Library Or. 10616.
+The audit previously left the case open because the NLI record lacked an exact authority link for the role.
+The reviewed role binds the ownership note to the person field.
+The audit checks the active NLI authority ID and the folio in the same reference block as the reviewed sources.
+
+The NLI record for Ms. 4002 named Saadia Gaon as a former owner.
+He died in 942. The manuscript dates to 1689.
+The reviewed exclusion binds the former-owner field to the date note.
+Both build paths suppress the active link for that role.
+The audit and automatic repairs reject the same person for the same MARC occurrence.
+The audit keeps the case open until evidence identifies the later owner.

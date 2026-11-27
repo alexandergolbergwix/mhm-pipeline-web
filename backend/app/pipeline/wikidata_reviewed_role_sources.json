@@ -128,6 +128,26 @@
       ]
     }
   ],
+  "990001252810205171": [
+    {
+      "field": "700:1",
+      "name": "למפרונטי, יצחק",
+      "field_digest": "3a58f4b529a5126d243b755e19c5b55af90801f7d3afa4b158303ffa2344c82d",
+      "note_field": "561:2",
+      "note_digest": "194e981ed402e26b20685a4ff4e64d2c6fcaec6d95bd4c2212f38494bc598e3c",
+      "property_id": "P3342",
+      "person_qid": "Q1171152",
+      "legacy_digest": "f0d4e6c432050ab6d78ebcc3be89f8e2001bcaaa247be48a23d79209b2c60e6f",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://searcharchives.bl.uk/catalog/032-003472545",
+        "https://www.nli.org.il/en/a-topic/987007264276405171",
+        "https://iiif.nli.org.il/IIIFv21/FL65853022/full/1350,/0/default.jpg"
+      ],
+      "folio": "1r",
+      "authority_id": "987007264276405171"
+    }
+  ],
   "990001350000205171": [
     {
       "field": "700:1",
@@ -207,6 +227,20 @@
         "https://d-nb.info/gnd/130109363",
         "https://www.dbnl.org/auteurs/auteur.php?id=brau009"
       ]
+    }
+  ],
+  "990001922610205171": [
+    {
+      "field": "700:1",
+      "name": "סעדיה בן יוסף",
+      "field_digest": "a46eaca194a0527675a1376b49eb4e32828abcf0c00988411d808e9381543827",
+      "note_field": "500:4",
+      "note_digest": "5de981ba9a94ad3acd60db32ade70d6a75adc734256819c8a692e71d896b1e5e",
+      "property_id": "P3342",
+      "person_qid": null,
+      "legacy_digest": "0061e340f683defeec30ac52448284d4a14829684d2fadffefd7960aa90c4ed8",
+      "role_qid": "Q136357543",
+      "excluded_qid": "Q328748"
     }
   ],
   "990025903200205171": [

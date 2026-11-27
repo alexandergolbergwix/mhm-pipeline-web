@@ -1446,3 +1446,7 @@ Verify jobs pass `source` (`legacy`|`canonical`) and `approved_only` with
 248. **R248 — Use the same reviewed MARC roles in the build and audit (W-391).**
      Match the source record and evidence before the builder adds the role.
      Require a matching letter occurrence for an ambiguous sender role.
+
+249. **R249 — Preserve reviewed former-owner evidence and reject a known wrong identity (W-392).**
+     Check the reviewed authority ID and folio on the public statement.
+     Apply the same scoped exclusion in both builds, the audit, and the repair plans.

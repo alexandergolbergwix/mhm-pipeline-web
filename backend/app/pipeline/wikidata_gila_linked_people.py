@@ -210,13 +210,16 @@ def role_authority(cn, row, variants, occurrences, role, *, record, bibs, frames
     return (exact, frame_url(cn)) if exact else None
 
 
-def has_linked_source(claim, cn, *urls):
+def has_linked_source(claim, cn, *urls, folio=None):
     """Check that one reference block contains the source ID and all required URLs."""
     expected = set(urls or (bib_url(cn),))
     return any(
         expected <= {
             _snak_value(snak) for snak in reference.get("snaks", {}).get("P854", [])
         }
+        and (folio is None or [
+            _snak_value(snak) for snak in reference.get("snaks", {}).get("P304", [])
+        ] == [folio])
         and _reference_status([{"references": [reference]}], cn, live=True) == "source_bound"
         for reference in claim["references"]
     )

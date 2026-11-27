@@ -35,11 +35,11 @@ from app.pipeline.wikidata_gila_scribe_colophons import (
     MILHAUD_COLUMBIA, MILHAUD_DS_ID, MILHAUD_HEADING, MILHAUD_QID, MISATTRIBUTION,
     reviewed_colophon_urls, reviewed_scribe_exclusion, reviewed_scribe_note, reviewed_scribe_source,
 )
+from app.pipeline.wikidata_reviewed_person_roles import reviewed_role_excludes, reviewed_roles
 from app.pipeline.wikidata_source_choices import _claim_values
 from converter.authority.mazal_index import MazalIndex
 from converter.wikidata.content_projection import _work_title_key
 from converter.wikidata.item_models import WikidataStatement, merge_statement_references
-from app.pipeline.wikidata_reviewed_person_roles import reviewed_roles
 from converter.wikidata.property_mapping import (
     P_FOLIO, Q_ADDRESSEE_ROLE, Q_FORMER_OWNER_ROLE, Q_SENDER_ROLE, nli_catalog_url, nli_reference,
 )
@@ -566,6 +566,8 @@ def plan_person_role_repair(
     if not display or display != case["source_value"]:
         return None
     occurrence = marc.source_key(row)
+    if reviewed_role_excludes(cn, record, occurrence, pid, _ROLE_QUALIFIERS.get(role), candidate.get("id")):
+        return None
     if role == "scribe" and reviewed_scribe_exclusion(record, cn, occurrence, display):
         return None
     reviewed_source = reviewed_scribe_source(record, cn, occurrence, display) if role == "scribe" else None
@@ -682,7 +684,7 @@ def people_role_cases(
     exact_manuscript = set(_claim_values(manuscript, "P3959")) == {cn}
     reviewed_claims = {
         (proof.field, proof.property_id, proof.role_qid): proof
-        for proof in reviewed_roles(cn, record) if proof.person_qid
+        for proof in reviewed_roles(cn, record)
     } if exact_manuscript else {}
     cases = []
     occurrences = _person_occurrences(record)
@@ -789,15 +791,18 @@ def people_role_cases(
             pid = ROLE_PROPERTIES.get(role)
             role_qid = _ROLE_QUALIFIERS.get(role)
             verified_source = reviewed_claims.get((occurrence, pid, role_qid))
-            if verified_source and not uncertain:
+            excluded_qid = verified_source.excluded_qid if verified_source else None
+            if verified_source and verified_source.person_qid and not uncertain:
                 urls = (nli_catalog_url(cn), *verified_source.urls)
                 linked_proven.update(
                     claim["value"] for claim in _live_claims(target, verified_source.property_id)
                     if claim["value"] == verified_source.person_qid
                     and "Q5" in _links(entities.get(claim["value"], {}), "P31")
+                    and (verified_source.authority_id is None
+                         or mazal_identifier(entities[claim["value"]]) == verified_source.authority_id)
                     and _qualifier_values(claim, "P3831") == ([role_qid] if role_qid else [])
                     and _qualifier_values(claim, "P1932") == [verified_source.name]
-                    and has_linked_source(claim, cn, *urls)
+                    and has_linked_source(claim, cn, *urls, folio=verified_source.folio)
                 )
             authority_proven = set(linked_proven)
             if role in _DATED_AUTHORITY_ROLES and not uncertain and not source_ids and not source_qids:
@@ -825,7 +830,9 @@ def people_role_cases(
             matches = [
                 (claim, candidate) for claim, candidate in
                 _matching_role_claims(role, names, source_qid, target, entities, authority_proven)
-                if _reference_status([claim], cn, live=True) == "source_bound" or claim["value"] in linked_proven
+                if claim["value"] != excluded_qid and (
+                    _reference_status([claim], cn, live=True) == "source_bound" or claim["value"] in linked_proven
+                )
             ]
             concrete = [pair for pair in matches if pair[0]["value"] not in {"somevalue", "novalue"}]
             if concrete and not uncertain:

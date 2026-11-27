@@ -45,6 +45,7 @@ from app.pipeline.wikidata_gila_scribe_colophons import (
     ReviewedScribeNote, reviewed_scribe_exclusion, reviewed_scribe_source,
 )
 from app.pipeline.wikidata_reference_reader import ReferenceItemReader
+from app.pipeline.wikidata_reviewed_person_roles import reviewed_role_excludes
 from app.pipeline.wikidata_source_choices import _claim_values
 from app.publication.reviewed_reference_scope import GILA_CREATOR_NAME, GILA_CREATOR_UID
 from app.publication.wikidata_gateway import CurrentWikidataBoundaryFactory
@@ -185,10 +186,12 @@ def scoped_claim(case, person, target, build_claim):
     """Return a single claim patch or a reason the source cannot change it."""
     pid = ROLE_PROPERTIES[case.role]
     qid = person["id"]
-    if target["id"] == qid:
+    expected_role = _ROLE_QUALIFIERS.get(case.role)
+    if target["id"] == qid or reviewed_role_excludes(
+        case.control, case.record, marc.source_key(case.field), pid, expected_role, qid,
+    ):
         return None, "identity_or_scope"
     matches = []
-    expected_role = _ROLE_QUALIFIERS.get(case.role)
     names = {_heading(value) for variant in case.variants for value in marc.values(variant, "a")}
     if case.role == "author":
         names.update(_heading(" ".join(
