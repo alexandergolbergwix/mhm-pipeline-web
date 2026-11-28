@@ -49,6 +49,9 @@ from converter.wikidata.property_mapping import (
 )
 
 from app.pipeline.hmo_canonical import CanonicalHmoEntity, assert_canonical_entities
+from app.pipeline.wikidata_person_authority_proof import (
+    PersonProofs, strip_unproved_person_ids, strip_unproved_person_roles,
+)
 from app.pipeline.marc_verify_context import (
     canonical_control_number,
     primary_control_number_for,
@@ -221,6 +224,7 @@ class CanonicalStudioContext:
     """Optional MARC + authority context for production-grade descriptions."""
 
     marc_by_cn: dict[str, dict[str, Any]] = field(default_factory=dict)
+    person_proofs: PersonProofs | None = None
     matches_by_viaf: dict[str, dict[str, Any]] = field(default_factory=dict)
     matches_by_mazal: dict[str, dict[str, Any]] = field(default_factory=dict)
     matches_by_qid: dict[str, dict[str, Any]] = field(default_factory=dict)
@@ -231,6 +235,7 @@ def canonical_studio_context(
     marc_records: Iterable[Mapping[str, Any]] | None = None,
     approved_matches: Iterable[Mapping[str, Any]] | None = None,
     entities_by_cn: Mapping[str, Iterable[Mapping[str, Any]]] | None = None,
+    person_proofs: PersonProofs | None = None,
 ) -> CanonicalStudioContext:
     """Build MARC context and attach approved authority and NER evidence."""
     from converter.rdf.rdf_helpers import sanitize_work_title  # noqa: PLC0415
@@ -309,6 +314,7 @@ def canonical_studio_context(
                 matches_by_name[sanitized] = match
     return CanonicalStudioContext(
         marc_by_cn=marc_by_cn,
+        person_proofs=person_proofs,
         matches_by_viaf=matches_by_viaf,
         matches_by_mazal=matches_by_mazal,
         matches_by_qid=matches_by_qid,
@@ -383,7 +389,7 @@ def canonical_wikidata_fingerprint(
     # fails: 62-claim spam drowned P31 in the judge prompt).
     # v17 — sole-content-work author fallback and colophon label stripping
     # (Rule W-300); canonical rows built before them must not revalidate.
-    salt = "hmo-wikidata-v32:"  # Preserve reviewed owner evidence and exclusions.
+    salt = "hmo-wikidata-v33:"  # Require proof for person authorities and roles.
     if enrichment_fingerprint:
         salt = f"{salt}enrich={enrichment_fingerprint}:"
     return hashlib.sha256((salt + payload).encode()).hexdigest()
@@ -1830,6 +1836,13 @@ def build_canonical_studio_result(
             )
         ]
 
+    person_proofs = context.person_proofs if context is not None else None
+    if person_proofs is not None:
+        reviewed_choices = {
+            key for key, override in (overrides or {}).items()
+            if override.get("person_identity_choice") and override.get("approved") is True
+        }
+        native_items = strip_unproved_person_ids(native_items, person_proofs, retain_for_review=reviewed_choices)
     native_items, coalesced_persons = coalesce_person_items_by_strong_identity(native_items)
 
     _sanitize_canonical_claims(native_items, context)
@@ -1898,6 +1911,9 @@ def build_canonical_studio_result(
         raise ValueError("A reviewed person identity disappeared from the canonical projection.")
     if context is not None:
         exclude_reviewed_person_roles(native_items, context.marc_by_cn)
+        if person_proofs is not None:
+            native_items = strip_unproved_person_ids(native_items, person_proofs)
+            strip_unproved_person_roles(native_items, context.marc_by_cn, person_proofs)
     validate_incoming_scope([wikidata_studio.native_item_payload(item) for item in native_items])
 
     local_ref_stats = resolve_local_references(

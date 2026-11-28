@@ -1342,6 +1342,8 @@ async def _execute_studio_build(
     ):
         return cached
 
+    from app.pipeline.wikidata_person_authority_proof import read_person_proofs
+
     if source == "canonical":
         entities_by_cn = _group_entity_rows(entity_rows, approved_only=True)
         overrides = {
@@ -1361,10 +1363,12 @@ async def _execute_studio_build(
         approved_matches = [
             match_to_build_payload(m) for m in (m for m in all_matches if m.approved)
         ]
+        person_proofs = await read_person_proofs(db, run_id, marc_records, approved_matches)
         context = canonical_studio_context(
             marc_records=marc_records,
             approved_matches=approved_matches,
             entities_by_cn=entities_by_cn,
+            person_proofs=person_proofs,
         )
         from starlette.concurrency import run_in_threadpool  # noqa: PLC0415
 
@@ -1404,6 +1408,7 @@ async def _execute_studio_build(
                     hmo_instance_qids=hmo_instance_qids,
                     progress_cb=progress_cb,
                     should_cancel=sync_cancel,
+                    person_proofs=person_proofs,
                 )
             finally:
                 hebrew_translit.set_sync_network_disabled(False)
@@ -1467,6 +1472,7 @@ async def _execute_studio_build(
     matches = [m for m in all_matches if m.approved] if approved_only else list(all_matches)
 
     approved_matches = [match_to_build_payload(m) for m in matches]
+    person_proofs = await read_person_proofs(db, run_id, marc_records, approved_matches)
 
     overrides = {
         r.local_id: {
@@ -1504,6 +1510,7 @@ async def _execute_studio_build(
             hmo_instance_qids=hmo_instance_qids,
             progress_cb=progress_cb,
             should_cancel=sync_cancel,
+            person_proofs=person_proofs,
         )
     finally:
         hebrew_translit.set_sync_network_disabled(False)
@@ -2083,6 +2090,12 @@ async def rebuild_selected_wikidata_items(
         for r in override_rows
     }
 
+    from app.pipeline.wikidata_person_authority_proof import read_person_proofs
+
+    person_proofs = await read_person_proofs(
+        db, run_id, slice_inputs["marc_records"], slice_inputs["approved_matches"],
+    )
+
     if source == "canonical":
         from sqlalchemy import or_  # noqa: PLC0415
 
@@ -2122,6 +2135,7 @@ async def rebuild_selected_wikidata_items(
             marc_records=slice_inputs["marc_records"],
             approved_matches=slice_inputs["approved_matches"],
             entities_by_cn=slice_inputs["entities_by_cn"],
+            person_proofs=person_proofs,
         )
         # Overrides apply once, in build_canonical_studio_result. Index-based
         # edits applied to the legacy stage would repeat in the canonical stage.
@@ -2129,6 +2143,7 @@ async def rebuild_selected_wikidata_items(
             marc_records=slice_inputs["marc_records"],
             approved_matches=slice_inputs["approved_matches"],
             entities_by_cn=slice_inputs["entities_by_cn"],
+            person_proofs=person_proofs,
             return_native=True,
             hmo_instance_qids=hmo_instance_qids,
         )
@@ -2159,6 +2174,7 @@ async def rebuild_selected_wikidata_items(
             marc_records=slice_inputs["marc_records"],
             approved_matches=slice_inputs["approved_matches"],
             entities_by_cn=slice_inputs["entities_by_cn"],
+            person_proofs=person_proofs,
             overrides=overrides,
             return_native=True,
             hmo_instance_qids=hmo_instance_qids,

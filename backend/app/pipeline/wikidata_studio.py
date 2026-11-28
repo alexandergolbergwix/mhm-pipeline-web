@@ -40,6 +40,7 @@ if TYPE_CHECKING:
     from sqlalchemy.ext.asyncio import AsyncSession
 
     from app.models.extraction_approval import ExtractionApproval
+    from app.pipeline.wikidata_person_authority_proof import PersonProofs
     from app.models.item_override import WikidataItemOverride
     from app.models.run import AuthorityMatch, RunRecord
 
@@ -61,7 +62,7 @@ logger = logging.getLogger(__name__)
 # v14: colophon field labels (957/590/500) stripped at ingest and the
 # record-author fallback limited to the main or sole content work
 # (Rule W-300) — cached rows built before those fixes must not upload.
-WIKIDATA_STUDIO_BUILD_SCHEMA = "source-aware-works-v29"
+WIKIDATA_STUDIO_BUILD_SCHEMA = "source-aware-works-v30"
 
 
 def _fingerprint_hash(value: Any) -> str:
@@ -297,6 +298,7 @@ async def build_items_for_run(
     hmo_instance_qids: dict[str, str] | None = None,
     progress_cb: Callable[[int, int], None] | None = None,
     should_cancel: Callable[[], None] | None = None,
+    person_proofs: PersonProofs | None = None,
 ) -> dict[str, Any]:
     """Build Wikidata items + QuickStatements for *marc_records* enriched
     with *approved_matches* and Stage-2 NER *entities*.
@@ -330,7 +332,7 @@ async def build_items_for_run(
     )
     return await run_in_threadpool(
         _build_sync, enriched, return_native, overrides or {}, hmo_instance_qids or {},
-        progress_cb, should_cancel,
+        progress_cb, should_cancel, person_proofs,
     )
 
 
@@ -402,6 +404,7 @@ def _build_native_sync(
     hmo_instance_qids: dict[str, str] | None = None,
     progress_cb: Callable[[int, int], None] | None = None,
     should_cancel: Callable[[], None] | None = None,
+    person_proofs: PersonProofs | None = None,
 ) -> list[Any]:
     """Run the desktop builder over *records* and apply curator overrides.
 
@@ -445,6 +448,14 @@ def _build_native_sync(
                         str(record.get("_control_number") or record.get("001") or ""): record for record in records
                     })
     exclude_reviewed_person_roles(items, records_by_cn)
+    if person_proofs is not None:
+        from app.pipeline.wikidata_person_authority_proof import (
+            strip_unproved_person_ids, strip_unproved_person_roles,
+        )
+
+        # Keep a trusted local target until all role claims have checked it.
+        items = strip_unproved_person_ids(items, person_proofs)
+        strip_unproved_person_roles(items, records_by_cn, person_proofs)
     return items
 
 
@@ -526,9 +537,10 @@ def _build_sync(
     hmo_instance_qids: dict[str, str] | None = None,
     progress_cb: Callable[[int, int], None] | None = None,
     should_cancel: Callable[[], None] | None = None,
+    person_proofs: PersonProofs | None = None,
 ) -> dict[str, Any]:
     items = _build_native_sync(
-        records, overrides, hmo_instance_qids, progress_cb, should_cancel,
+        records, overrides, hmo_instance_qids, progress_cb, should_cancel, person_proofs,
     )
     result = finish_native_items(items)
     result["native_items"] = items if return_native else None
@@ -847,6 +859,7 @@ async def build_shard_items(
     overrides: dict[str, dict[str, Any]] | None = None,
     hmo_instance_qids: dict[str, str] | None = None,
     progress_cb: Callable[[int, int], None] | None = None,
+    person_proofs: PersonProofs | None = None,
 ) -> list[dict[str, Any]]:
     """Build one shard's native items and return lossless payloads.
 
@@ -859,7 +872,7 @@ async def build_shard_items(
     )
     items = await run_in_threadpool(
         _build_native_sync, enriched, overrides or {}, hmo_instance_qids or {},
-        progress_cb,
+        progress_cb, None, person_proofs,
     )
     return [native_item_payload(it) for it in items]
 

@@ -1,0 +1,103 @@
+"""Source proof for projected Wikidata person identifiers and role claims."""
+
+from app.pipeline.wikidata_gila_authority_reads import MazalPersonAuthority
+from app.pipeline.wikidata_person_authority_proof import (
+    collect_person_proofs,
+    strip_unproved_person_ids,
+    strip_unproved_person_roles,
+)
+from converter.wikidata.item_models import WikidataItem, WikidataStatement
+from converter.wikidata.property_mapping import Q_FORMER_OWNER_ROLE, Q_SENDER_ROLE
+
+
+CONTROL = "990001205840205171"
+ALTERNATE = "990001922610205171"
+ALTIRI = "אלטירי, חיים בן יחיא"
+HAGER_ID = "987007392804105171"
+HAGER_VIAF = "61151963608200310750"
+OWNER_ID = "987007000001105171"
+
+
+def field(tag, occurrence, subfields, indicators=(" ", " ")):
+    return {"tag": tag, "occurrence": occurrence, "indicators": list(indicators),
+            "subfields": [{"code": code, "value": value} for code, value in subfields]}
+
+
+def record(name=ALTIRI, aid=HAGER_ID, *, role="former owner", public_note=True, year="1689"):
+    return {"title": "Test work", "marc_occurrences": [
+        field("700", 1, [("a", name), ("e", role), ("0", f"(NNL){aid}")]),
+        field("561", 1, [("a", f"Former owner: {name}")], ("1" if public_note else "0", " ")),
+        field("260", 1, [("c", year)]),
+    ]}
+
+
+def identity(name, aid, *, qid=None):
+    return WikidataItem(entity_type="person", local_id="person", existing_qid=qid,
+        labels={"he": name}, records=[CONTROL], statements=[
+            WikidataStatement("P8189", aid, "external-id"),
+            WikidataStatement("P214", HAGER_VIAF, "external-id"),
+        ])
+
+
+def role_statement(value, role=Q_FORMER_OWNER_ROLE):
+    return WikidataStatement("P3342", value, "item", qualifiers=[
+        {"property": "P3831", "value": role, "type": "item"},
+        {"property": "P1932", "value": ALTIRI, "type": "string"},
+    ])
+
+
+def manuscript(control=CONTROL, role=Q_FORMER_OWNER_ROLE):
+    return WikidataItem(entity_type="manuscript", local_id="ms", statements=[
+        WikidataStatement("P3959", control, "external-id"), role_statement("__LOCAL:person", role),
+    ])
+
+
+def test_altiri_id_cannot_borrow_hager_authority_even_when_marc_cites_the_id():
+    source = {CONTROL: record()}
+    authorities = {HAGER_ID: MazalPersonAuthority(frozenset({"האגער, יוסף אלטיר בן חיים"}), "1820-1879")}
+    proofs = collect_person_proofs(source, authorities)
+    person = identity(ALTIRI, HAGER_ID, qid="Q141175664")
+    item = manuscript()
+    result = strip_unproved_person_ids([person, item], proofs)
+    strip_unproved_person_roles(result, source, proofs)
+    assert result == [item]
+    assert [s.property_id for s in item.statements] == ["P3959"]
+
+
+def test_exact_owner_proof_keeps_only_the_proved_id_and_role_on_the_same_copy():
+    source = {CONTROL: record(aid=OWNER_ID), ALTERNATE: record(aid=OWNER_ID, public_note=False)}
+    authorities = {OWNER_ID: MazalPersonAuthority(frozenset({ALTIRI}), "")}
+    proofs = collect_person_proofs(source, authorities)
+    person = identity(ALTIRI, OWNER_ID)
+    owner = manuscript()
+    sender = manuscript(role=Q_SENDER_ROLE)
+    other_copy = manuscript(ALTERNATE)
+    items = strip_unproved_person_ids([person, owner, sender, other_copy], proofs)
+    strip_unproved_person_roles(items, source, proofs)
+    assert [(s.property_id, s.value) for s in person.statements] == [("P8189", OWNER_ID)]
+    assert [s.property_id for s in owner.statements] == ["P3959", "P3342"]
+    assert [s.property_id for s in sender.statements] == ["P3959"]
+    assert [s.property_id for s in other_copy.statements] == ["P3959"]
+
+
+def test_owner_link_rejects_authority_that_predates_the_copy():
+    source = {CONTROL: record(name="סעדיה בן יוסף")}
+    authorities = {HAGER_ID: MazalPersonAuthority(frozenset({"סעדיה בן יוסף"}), "882-942")}
+    assert not collect_person_proofs(source, authorities).by_control
+
+
+def test_audit_proof_preserves_its_existing_qid_for_the_exact_role():
+    source = {CONTROL: record()}
+    audits = [{
+        "control_number": CONTROL, "occurrence": "700:1", "source_value": ALTIRI,
+        "person_role": "former owner", "reason": "verified_person_authority",
+        "property": "P3342", "matches": [{"value": "Q141175664"}],
+    }]
+    proofs = collect_person_proofs(source, {}, audits)
+    item = manuscript()
+    item.statements[-1].value = "Q141175664"
+    strip_unproved_person_roles([item], source, proofs)
+    assert item.statements[-1].value == "Q141175664"
+    item.statements[-1].value = "Q328748"
+    strip_unproved_person_roles([item], source, proofs)
+    assert [s.property_id for s in item.statements] == ["P3959"]

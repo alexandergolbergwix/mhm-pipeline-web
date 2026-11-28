@@ -1,0 +1,298 @@
+"""Gate projected person IDs and role links on exact catalogue evidence."""
+
+from __future__ import annotations
+
+import re
+from collections import defaultdict
+from collections.abc import Mapping
+from dataclasses import dataclass, field
+
+from app.pipeline import marc_occurrences as marc
+from app.pipeline.marc_verify_context import canonical_control_number, index_marc_records
+from converter.authority.evidence import normalize_authority_id
+from converter.wikidata.item_models import WikidataItem
+
+IDENTIFIER_PROPERTIES = frozenset({"P8189", "P214", "P244", "P227", "P213", "P268"})
+_QID = re.compile(r"Q[1-9][0-9]*")
+_LOCAL = "__LOCAL:"
+
+
+@dataclass
+class PersonProofs:
+    """Proofs from one build's independent authority and MARC inputs."""
+
+    by_control: dict[str, list[PersonProof]] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class PersonProof:
+    names: frozenset[str]
+    property_id: str
+    role_qid: str | None
+    identifiers: frozenset[tuple[str, str]]
+    qid: str | None = None
+    work_qid: str | None = None
+    work_title: str = ""
+
+
+def _names(value: object) -> set[str]:
+    from app.pipeline.wikidata_gila_people import _heading
+
+    text = str(value or "").strip(" ,")
+    result = {_heading(text)}
+    if "," in text:
+        family, given = text.split(",", 1)
+        result.add(_heading(f"{given} {family}"))
+    return {name for name in result if len(name.split()) > 1}
+
+
+def _owner_date_conflicts(record, role, authority_dates) -> bool:
+    if role != "former owner":
+        return False
+    death = re.search(r"(?:[-–]|נפטר\s+)(\d{3,4})\s*$", authority_dates)
+    copy_years = {
+        int(year) for tag in ("260", "264") for entry in marc.occurrences(record, tag)
+        for value in marc.values(entry, "c")
+        if re.fullmatch(r"[^0-9]*\(?\d{4}\)?[. ]*", value.strip())
+        for year in re.findall(r"\d{4}", value)
+    }
+    return bool(death and copy_years and min(copy_years) > int(death[1]))
+
+
+def _public_ownership_note(record, names: frozenset[str]) -> bool:
+    from app.pipeline.wikidata_gila_people import _heading
+
+    notes = (
+        f" {_heading(value)} " for row in marc.occurrences(record, "561")
+        if row["indicators"][0] == "1" and not any(marc.values(row, code) for code in ("3", "5"))
+        for value in marc.values(row, "a")
+    )
+    return any(f" {name} " in note for note in notes for name in names)
+
+
+def collect_person_proofs(records, authorities, audited=()) -> PersonProofs:
+    """Accept exact role occurrences with a direct ID or exact identity dates."""
+    from app.pipeline.wikidata_gila_linked_people import ROLE_PROPERTIES
+    from app.pipeline.wikidata_gila_people import (
+        _authority_ids, _exact_life_dates, _person_occurrences, _row_roles,
+        _ROLE_QUALIFIERS, exact_person_years,
+    )
+    from converter.wikidata.content_projection import _work_title_key
+    from converter.wikidata.property_mapping import ROLE_TO_PID
+
+    by_occurrence = defaultdict(list)
+    by_years = defaultdict(list)
+    for aid, profile in authorities.items():
+        if years := exact_person_years(profile.dates):
+            by_years[years].append(aid)
+    for row in audited:
+        if row.get("reason") == "verified_person_authority":
+            by_occurrence[(row.get("control_number"), row.get("occurrence"), row.get("person_role"))].append(row)
+    by_control = {}
+    for control, record in records.items():
+        people = []
+        for row, variants in _person_occurrences(record):
+            names = frozenset(
+                key for variant in variants for value in marc.values(variant, "a") for key in _names(value)
+            )
+            if (not names or len(marc.values(row, "a")) != 1
+                    or any("?" in value or "？" in value for variant in variants for value in marc.values(variant, "a"))
+                    or any(marc.values(variant, code) for variant in variants for code in ("3", "5", "j"))):
+                continue
+            explicit = _authority_ids(variants)
+            exact_years = _exact_life_dates(variants)
+            for role in _row_roles(row, variants):
+                prop = "P3342" if role == "sender" else ROLE_PROPERTIES.get(role) or ROLE_TO_PID.get(role)
+                if not prop:
+                    continue
+                evidence = by_occurrence.get((control, marc.source_key(row), role), ())
+                targets = {
+                    (match["value"], audit.get("qid") if prop == "P50" else None)
+                    for audit in evidence if audit.get("property") == prop
+                    and names & _names(audit.get("source_value"))
+                    for match in audit.get("matches", ())
+                    if _QID.fullmatch(str(match.get("value", "")))
+                }
+                if len(targets) == 1:
+                    qid, work = next(iter(targets))
+                else:
+                    qid, work = None, None
+                if any(marc.values(variant, "t") for variant in variants) and not qid:
+                    continue
+                candidates = {value for pid, value in explicit if pid == "P8189"}
+                if not candidates and exact_years:
+                    candidates = {
+                        aid for aid in by_years.get(exact_years, ())
+                        if any(names & _names(label) for label in authorities[aid].preferred_names)
+                    }
+                identifiers = set()
+                role_attested = role != "former owner" or qid or _public_ownership_note(record, names)
+                if len(candidates) == 1 and role_attested:
+                    aid = next(iter(candidates))
+                    profile = authorities.get(aid)
+                    if (profile and any(names & _names(label) for label in profile.preferred_names)
+                            and (not exact_years or exact_person_years(profile.dates) == exact_years)
+                            and not _owner_date_conflicts(record, role, profile.dates)):
+                        identifiers.add(("P8189", aid))
+                if qid or identifiers:
+                    title = _work_title_key(record.get("title", "")) if prop == "P50" else ""
+                    people.append(PersonProof(
+                        names, prop, _ROLE_QUALIFIERS.get(role), frozenset(identifiers), qid, work, title,
+                    ))
+        if people:
+            by_control[control] = people
+    return PersonProofs(by_control)
+
+
+async def read_person_proofs(db, run_id, records, matches) -> PersonProofs:
+    """Read the exact source snapshot and the independent MAZAL authority index."""
+    from sqlalchemy import select
+
+    from app.models.run_job import RunJob
+    from app.pipeline.wikidata_gila_audit_job import KIND, gila_audit_export, gila_people_marc, gila_record_fingerprint
+    from app.pipeline.wikidata_gila_authority_reads import read_mazal_people
+    from app.pipeline.wikidata_gila_people import _authority_ids, _person_occurrences
+
+    source = index_marc_records(records)
+    audited = ()
+    latest = await db.scalar(
+        select(RunJob).where(RunJob.run_id == run_id, RunJob.kind == KIND, RunJob.status == "succeeded")
+        .order_by(RunJob.finished_at.desc()).limit(1)
+    )
+    if latest and latest.params.get("_gila_source_fingerprint") == gila_record_fingerprint(records):
+        snapshot = gila_people_marc(latest)
+        source = {cn: row if row.get("marc_occurrences") else snapshot.get(cn, row) for cn, row in source.items()}
+        audited = (gila_audit_export(latest, "verified") or {}).get("verified_checks", ())
+    ids = {
+        value for record in source.values() for _, variants in _person_occurrences(record)
+        for prop, value in _authority_ids(variants) if prop == "P8189"
+    }
+    ids.update(
+        aid for match in matches
+        if match.get("approved") is not False and (aid := normalize_authority_id(match.get("mazal_id")))
+    )
+    authorities = await read_mazal_people(ids)
+    return collect_person_proofs(source, authorities, audited)
+
+
+def _statement_values(rows, property_id) -> set[str]:
+    return {str(row.get("value")) for row in rows if row.get("property") == property_id}
+
+
+def _controls(item: WikidataItem) -> set[str]:
+    if item.entity_type == "manuscript":
+        return {canonical_control_number(s.value) for s in item.statements if s.property_id == "P3959"}
+    return {canonical_control_number(cn) for cn in item.records}
+
+
+def _controls_for_statement(statement: WikidataStatement, item: WikidataItem) -> set[str]:
+    controls = _controls(item)
+    references = _statement_values(statement.references, "P3959")
+    for block in statement.reference_blocks or ():
+        references |= _statement_values(block, "P3959")
+    return references if references and references <= controls else controls if not references else set()
+
+
+def _identity_ids(item: WikidataItem) -> set[tuple[str, str]]:
+    return {(st.property_id, str(st.value)) for st in item.statements if st.property_id in IDENTIFIER_PROPERTIES}
+
+
+def _item_names(item: WikidataItem) -> set[str]:
+    return {
+        name for value in (*item.labels.values(), *(alias for aliases in item.aliases.values() for alias in aliases))
+        for name in _names(value)
+    }
+
+
+def strip_unproved_person_ids(items, proofs: PersonProofs, *, retain_for_review=frozenset()) -> list[WikidataItem]:
+    """Run before identity coalescence, and again after generic overrides."""
+    from app.pipeline.wikidata_person_identity_choice import SOURCE
+
+    saved = []
+    for item in items:
+        if item.entity_type != "person":
+            saved.append(item)
+            continue
+        identifiers = _identity_ids(item)
+        names = _item_names(item)
+        trusted = [
+            proof for cn in _controls(item) for proof in proofs.by_control.get(cn, ())
+            if names & proof.names and (
+                proof.identifiers & identifiers or (proof.qid and proof.qid == item.existing_qid)
+            )
+        ]
+        verified = {identifier for proof in trusted for identifier in proof.identifiers}
+        # The canonical path attaches this marker only after it revalidates the
+        # reviewed choice against the original canonical source.
+        reviewed = any(row.get("source") == SOURCE and row.get("accepted") is True and row.get("proof_hash")
+                       for row in item.authority_evidence if isinstance(row, Mapping))
+        if not reviewed and not any(proof.qid == item.existing_qid for proof in trusted):
+            item.existing_qid = None
+        item.statements = [
+            st for st in item.statements
+            if (
+                (st.property_id, str(st.value)) in verified if st.property_id in IDENTIFIER_PROPERTIES
+                else st.property_id not in {"P569", "P570"} or bool(trusted)
+            )
+        ]
+        if verified & identifiers or item.existing_qid or item.local_id in retain_for_review:
+            saved.append(item)
+    return saved
+
+
+def strip_unproved_person_roles(items, records, proofs: PersonProofs) -> None:
+    """Accept only the target proven for this copy's exact role, or its reviewed role."""
+    from app.pipeline.wikidata_gila_linked_people import COPY_ROLE_PROPERTIES
+    from converter.wikidata.content_projection import _work_title_key
+    from converter.wikidata.property_mapping import ROLE_TO_PID
+    from app.pipeline.wikidata_reviewed_person_roles import reviewed_roles
+
+    role_properties = (COPY_ROLE_PROPERTIES | set(ROLE_TO_PID.values())) - {"P127"}
+    # P127 also describes institutional ownership. Its existing projector
+    # distinguishes institutions from people before it emits that property.
+    persons = {item.local_id: item for item in items if item.entity_type == "person"}
+    for item in items:
+        if item.entity_type not in {"manuscript", "work"}:
+            continue
+        retained = []
+        for st in item.statements:
+            if (st.rank == "deprecated" or st.value_type != "item"
+                    or st.property_id not in role_properties):
+                retained.append(st)
+                continue
+            value = str(st.value)
+            person = persons.get(value.removeprefix(_LOCAL)) if value.startswith(_LOCAL) else None
+            qid = person.existing_qid if person else value
+            roles = _statement_values(st.qualifiers, "P3831")
+            work_titles = {
+                _work_title_key(value) for value in item.labels.values()
+            } if item.entity_type == "work" else set()
+            names = {name for v in _statement_values(st.qualifiers, "P1932") for name in _names(v)}
+            def supports_role(cn: str) -> bool:
+                if item.entity_type == "manuscript" and any(
+                    proof.person_qid and proof.person_qid == qid and proof.property_id == st.property_id
+                    and roles == ({proof.role_qid} if proof.role_qid else set())
+                    and (not names or names & _names(proof.name))
+                    for proof in reviewed_roles(cn, records.get(cn, {}))
+                ):
+                    return True
+                matches = [
+                    proof for proof in proofs.by_control.get(cn, ())
+                    if proof.property_id == st.property_id
+                    and roles == ({proof.role_qid} if proof.role_qid else set())
+                    and (not names or names & proof.names)
+                    and (
+                        item.entity_type == "manuscript" if st.property_id != "P50"
+                        else item.entity_type == "work" and (
+                            proof.work_qid == item.existing_qid if proof.work_qid
+                            else bool(proof.work_title and proof.work_title in work_titles)
+                        )
+                    )
+                    and (proof.qid == qid and bool(proof.qid) or person and proof.identifiers & _identity_ids(person))
+                ]
+                return len(matches) == 1
+
+            controls = _controls_for_statement(st, item)
+            if controls and all(supports_role(cn) for cn in controls):
+                retained.append(st)
+        item.statements = retained

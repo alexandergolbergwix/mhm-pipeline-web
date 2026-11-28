@@ -373,3 +373,5 @@ The [repair plan tests](repair-plan.md#files-and-tests) cover bounded SQL reads,
 The [administrator backend tests](admin-reference-repairs.md#files-and-tests) cover role revocation, private checkpoint restore, creator-preserving queue reuse, and generic-job bypass refusal.
 
 The [live progress tests](live-reference-progress.md#files-and-tests) check committed counters, serial reads, event refreshes, countdowns, access denial, and connection recovery.
+
+- `backend/tests/unit/test_wikidata_person_authority_proof.py` checks wrong authority IDs, owner dates, exact copy and role scope, and verified public links.

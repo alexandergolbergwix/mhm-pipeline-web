@@ -1450,3 +1450,8 @@ Verify jobs pass `source` (`legacy`|`canonical`) and `approved_only` with
 249. **R249 — Preserve reviewed former-owner evidence and reject a known wrong identity (W-392).**
      Check the reviewed authority ID and folio on the public statement.
      Apply the same scoped exclusion in both builds, the audit, and the repair plans.
+
+250. **R250 — Require exact person and role proof before projection (W-393).**
+     Match the authority file to the exact MARC person. Check the specific copy and role before each item link.
+     Apply the proof check before identity merges and after overrides.
+     *Why:* valid-format identifiers attached to a different person entered the public build.

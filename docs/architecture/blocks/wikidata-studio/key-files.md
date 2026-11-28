@@ -8,6 +8,7 @@
 | `backend/tests/unit/test_wikidata_creator_only.py` | Mandatory creator proof, stale approvals, invalid caches, and safe QID references (W-324) |
 | `backend/converter/wikidata/reference_retrieval.py` | Current reference selection; preserves distinct sources and ambiguous dates (W-323) |
 | `backend/converter/wikidata/work_candidates.py` | Source eligibility, citation word boundaries, and explicit policy reasons |
+| `backend/app/pipeline/wikidata_person_authority_proof.py` | Checks the exact MARC person, role, and authority in sequential and sharded builds |
 | `backend/app/pipeline/wikidata_gila_completion.py`, `backend/scripts/export_gila_completion.py` | Complete source-case inventory, nine-point report, and current receipt checks |
 | `backend/app/pipeline/wikidata_local_refs.py` | Local target resolution and explicit evidence for deferred unknown-text occurrences |
 | `backend/app/pipeline/wikidata_studio.py` | Glue: DB rows → desktop builder input; fingerprint; override application; item serialisation + label enrichment; `local_id_for_item` |

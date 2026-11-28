@@ -145,3 +145,8 @@ The audit keeps the later owner case open. The repair plans reject the excluded 
 The regression tests cover the legacy build, source changes, duplicate claims,
 the evidence for the folio, and the rejection of a false authority match.
 See [the role tests](../../../../backend/tests/unit/test_wikidata_reviewed_person_roles.py).
+
+The Studio checks authority IDs and role links against the exact MARC person field before publication (W-393).
+A build can reuse proof from a live audit of the same source snapshot.
+The gate keeps exact reviewed roles after the build applies overrides.
+An unresolved source role stays in the audit even when the build omits the public link.

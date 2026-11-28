@@ -33,6 +33,9 @@ from app.models.run_job import (
     JOB_STATUS_SUCCEEDED,
     RunJob,
 )
+from app.pipeline.wikidata_person_authority_proof import (
+    PersonProofs, read_person_proofs, strip_unproved_person_ids, strip_unproved_person_roles,
+)
 from app.pipeline.run_job_service import (
     JobCancelledError,
     finish_job,
@@ -95,6 +98,9 @@ async def run_wikidata_studio_build_shard(
             db, run_id, control_numbers, approved_only=approved_only,
         )
         run_user_id = job.created_by if job else None
+        person_proofs = await read_person_proofs(
+            db, run_id, slice_inputs["marc_records"], slice_inputs["approved_matches"],
+        )
 
     from app.pipeline.wikidata_studio import build_shard_items  # noqa: PLC0415
 
@@ -112,12 +118,22 @@ async def run_wikidata_studio_build_shard(
             entities_by_cn=slice_inputs["entities_by_cn"],
             overrides={},
             hmo_instance_qids=slice_inputs["hmo_instance_qids"],
+            person_proofs=person_proofs,
         )
     finally:
         hebrew_translit.set_sync_network_disabled(False)
         hebrew_translit.clear_prewarmed_labels()
 
+    from app.pipeline.marc_verify_context import index_marc_records
+    from app.pipeline.wikidata_reviewed_person_roles import reviewed_roles
+
+    reviewed_records = {
+        cn: record for cn, record in index_marc_records(slice_inputs["marc_records"]).items()
+        if reviewed_roles(cn, record)
+    }
     return {
+        "person_proofs": person_proofs,
+        "reviewed_records": reviewed_records,
         "control_numbers": list(control_numbers),
         "items": payloads,
         "phase": phase,
@@ -260,6 +276,8 @@ async def consume_wikidata_shard_results(
     )
 
     shards: list[list[Any]] = []
+    person_proofs = PersonProofs()
+    reviewed_records = {}
     processed = 0
     cancelled = False
     await _update_build_progress(job_id, 0, plan.total)
@@ -275,6 +293,9 @@ async def consume_wikidata_shard_results(
         shards.append([
             native_item_from_payload(p) for p in (res.get("items") or [])
         ])
+        if isinstance(proof := res.get("person_proofs"), PersonProofs):
+            person_proofs.by_control.update(proof.by_control)
+        reviewed_records.update(res.get("reviewed_records") or {})
         processed += len(res.get("control_numbers") or [])
         await _update_build_progress(job_id, processed, plan.total)
 
@@ -311,6 +332,8 @@ async def consume_wikidata_shard_results(
         override = overrides.get(local_id_for_item(item))
         if override:
             _apply_override(item, override)
+    merged = strip_unproved_person_ids(merged, person_proofs)
+    strip_unproved_person_roles(merged, reviewed_records, person_proofs)
     result = await run_in_threadpool(finish_native_items, merged)
     await _persist_build_result(plan, merged, result, should_cancel=should_cancel)
 

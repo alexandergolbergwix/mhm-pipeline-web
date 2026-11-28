@@ -4654,3 +4654,19 @@ The reviewed exclusion binds the former-owner field to the date note.
 Both build paths suppress the active link for that role.
 The audit and automatic repairs reject the same person for the same MARC occurrence.
 The audit keeps the case open until evidence identifies the later owner.
+
+## Rule W-393 — Require exact proof for projected person identifiers and roles
+
+The first public revision of Q141175664 attached authority IDs for Joseph Alter Hager to Chaim ben Yechia Altiri.
+The MARC record named Altiri in an ownership note. The note gave no authority ID.
+The project removed the false NLI and VIAF claims from Q141175664.
+
+A Studio build compares the exact MARC person field with the MAZAL authority record.
+A direct MARC authority ID or exact life dates can prove identity when the headings agree.
+A former-owner link also needs the exact owner role and a public provenance note.
+Reject an authority match if the copy dates after the person's death.
+
+The build can reuse verified role evidence from an audit of the same source snapshot.
+Check the control number, original field, role, person target, and work scope.
+Preserve exact reviewed role choices. Drop projected person identifiers and role links that lack proof.
+Apply the gate before identity merges and again after overrides.

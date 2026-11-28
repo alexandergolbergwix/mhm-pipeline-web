@@ -543,6 +543,9 @@ async def _get_wikidata_items(
     entities_by_cn = _group_entity_rows(entity_rows, approved_only)
     control_numbers = await list_run_control_numbers(db, run_id)
     hmo_instance_qids = await hmo_instance_qids_for_run(db, run_id, control_numbers)
+    from app.pipeline.wikidata_person_authority_proof import read_person_proofs
+
+    person_proofs = await read_person_proofs(db, run_id, marc_records, approved_matches)
     result = await ws_pipeline.build_items_for_run(
         marc_records=marc_records,
         approved_matches=approved_matches,
@@ -557,6 +560,7 @@ async def _get_wikidata_items(
             "source_review_choices": r.source_review_choices,
         } for r in override_rows},
         hmo_instance_qids=hmo_instance_qids,
+        person_proofs=person_proofs,
     )
     return [
         _with_reference_provenance_finding(item)
