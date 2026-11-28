@@ -33,7 +33,8 @@
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990000566780205171",
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987009582989905171.jsonld"
       ],
-      "authority_id": "987009582989905171"
+      "authority_id": "987009582989905171",
+      "legacy_digest": "84b55e96b42e864748b587dae6b772b72193dad014e9cac1f884064ce0b71d27"
     }
   ],
   "990000572690205171": [
@@ -51,7 +52,8 @@
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990000572690205171",
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007310564305171.jsonld"
       ],
-      "authority_id": "987007310564305171"
+      "authority_id": "987007310564305171",
+      "legacy_digest": "9cdab4b17babe47fad866110506e8c2ffb6bb9e65b470feeff15962019eef37f"
     }
   ],
   "990000592310205171": [
@@ -69,7 +71,8 @@
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990000592310205171",
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007578818505171.jsonld"
       ],
-      "authority_id": "987007578818505171"
+      "authority_id": "987007578818505171",
+      "legacy_digest": "c2e2992f2f86861fab07b591759c3d0099b7bc00667df395c33313e89db143e8"
     }
   ],
   "990000594240205171": [
@@ -87,7 +90,8 @@
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990000594240205171",
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007307902405171.jsonld"
       ],
-      "authority_id": "987007307902405171"
+      "authority_id": "987007307902405171",
+      "legacy_digest": "42ff7f647bb66c59855b1d1b09fed31aab12f1552eb8fe4bda414ebe9c3ec3a5"
     }
   ],
   "990000610900205171": [
@@ -105,7 +109,8 @@
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990000610900205171",
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007577190705171.jsonld"
       ],
-      "authority_id": "987007577190705171"
+      "authority_id": "987007577190705171",
+      "legacy_digest": "becaeb518e12b0607ddc709cf66feba15062e16ef9375dc3d4b07cd30f9eda67"
     }
   ],
   "990000629890205171": [
@@ -124,7 +129,8 @@
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007574195905171.jsonld",
         "https://etshaimmanuscripts.nl/items/eh-48-e-27/"
       ],
-      "authority_id": "987007574195905171"
+      "authority_id": "987007574195905171",
+      "legacy_digest": "c7274d4c95ae454ccb583673154ca71451a749b3e83736c99ed5d82e5b9a4a86"
     }
   ],
   "990000641890205171": [
@@ -154,7 +160,8 @@
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990000790140205171",
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007506261105171.jsonld"
       ],
-      "authority_id": "987007506261105171"
+      "authority_id": "987007506261105171",
+      "legacy_digest": "964a60914d2454ba944f51941f58c82372918c9655b84fbbc6f697c0474777f6"
     }
   ],
   "990000825080205171": [
@@ -187,7 +194,8 @@
         "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990000825080205171&scope=KTIV&vid=KTIV",
         "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1163"
       ],
-      "identity_url": "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1163"
+      "identity_url": "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1163",
+      "legacy_digest": "0e06033401567b7d7f2b8175ac2e20a0a84e5ddf559a2c6955fd98f6b82eebc3"
     }
   ],
   "990000834140205171": [
@@ -266,7 +274,8 @@
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990001022280205171",
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007401280205171.jsonld"
       ],
-      "authority_id": "987007401280205171"
+      "authority_id": "987007401280205171",
+      "legacy_digest": "a9dc35c4c65c2e1c2ab910dd6ba7fde67bb97e81363ebe50f87314b2a992d86d"
     }
   ],
   "990001132180205171": [
@@ -302,7 +311,8 @@
         "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001205840205171&scope=KTIV&vid=KTIV",
         "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1170"
       ],
-      "identity_url": "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1170"
+      "identity_url": "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1170",
+      "legacy_digest": "1b3545e398fb029295656944258071fb52b68679640a407d53fd861a155a56b8"
     }
   ],
   "990001244050205171": [
@@ -321,7 +331,8 @@
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007519259305171.jsonld",
         "https://real-eod.mtak.hu/20364/7/Kaufmann_catalogue_REAL_vegleges.pdf"
       ],
-      "authority_id": "987007519259305171"
+      "authority_id": "987007519259305171",
+      "legacy_digest": "4e078505d06776b6b949393d30d55f5370f7218a873bc2b7cd185b6cc23d358a"
     }
   ],
   "990001245530205171": [
@@ -339,7 +350,8 @@
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990001245530205171",
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007308002605171.jsonld"
       ],
-      "authority_id": "987007308002605171"
+      "authority_id": "987007308002605171",
+      "legacy_digest": "f6b8a931f3a5985cbf1bf039f034da1c9ecdb328f128563fb936b3e71d996d20"
     }
   ],
   "990001252810205171": [
@@ -375,7 +387,8 @@
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990001252810205171",
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007310507405171.jsonld"
       ],
-      "authority_id": "987007310507405171"
+      "authority_id": "987007310507405171",
+      "legacy_digest": "f0d4e6c432050ab6d78ebcc3be89f8e2001bcaaa247be48a23d79209b2c60e6f"
     }
   ],
   "990001253400205171": [
@@ -392,7 +405,8 @@
         "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001253400205171&scope=KTIV&vid=KTIV",
         "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1223"
       ],
-      "identity_url": "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1223"
+      "identity_url": "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1223",
+      "legacy_digest": "031140232b0ac90b21151eaf67c7cc94a695bfcec0a44c9bce9f5698e42e2ba6"
     }
   ],
   "990001304360205171": [
@@ -410,7 +424,8 @@
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990001304360205171",
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007307363305171.jsonld"
       ],
-      "authority_id": "987007307363305171"
+      "authority_id": "987007307363305171",
+      "legacy_digest": "05257629b2c12abbda1e3ceaa1a5cd400d937a3b7894d292f1a458116405411e"
     }
   ],
   "990001350000205171": [
@@ -510,7 +525,8 @@
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007519259305171.jsonld",
         "https://real-eod.mtak.hu/20364/7/Kaufmann_catalogue_REAL_vegleges.pdf"
       ],
-      "authority_id": "987007519259305171"
+      "authority_id": "987007519259305171",
+      "legacy_digest": "c425c0e9d1ce40ee92849a0412fd7adca73616d0cc9b4f6473e6b6b9c1bd9b80"
     }
   ],
   "990001827870205171": [
@@ -527,7 +543,8 @@
         "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001827870205171&scope=KTIV&vid=KTIV",
         "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1207"
       ],
-      "identity_url": "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1207"
+      "identity_url": "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1207",
+      "legacy_digest": "dbc0d1d6627df54b8a3055a893e46ccdc2a56aa787f9994dfd6b246164eaf77a"
     }
   ],
   "990001875220205171": [
@@ -544,7 +561,8 @@
         "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001875220205171&scope=KTIV&vid=KTIV",
         "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1137"
       ],
-      "identity_url": "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1137"
+      "identity_url": "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1137",
+      "legacy_digest": "ea8039730133de21e844e3044640d87aaa48a2e3fa4af7971b484b1327f5fe7a"
     },
     {
       "field": "700:5",
@@ -559,7 +577,8 @@
         "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001875220205171&scope=KTIV&vid=KTIV",
         "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1125"
       ],
-      "identity_url": "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1125"
+      "identity_url": "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1125",
+      "legacy_digest": "ea8039730133de21e844e3044640d87aaa48a2e3fa4af7971b484b1327f5fe7a"
     }
   ],
   "990001922610205171": [
@@ -592,7 +611,8 @@
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007525282105171.jsonld",
         "https://antebi.org/data/files/books/%D7%A4%D7%A8%D7%A1%D7%95%D7%9E%D7%99%D7%9D%20%D7%95%D7%9B%D7%AA%D7%91%D7%99%20%D7%99%D7%93%20%D7%91%D7%9E%D7%A9%D7%A4%D7%97%D7%AA%20%D7%A2%D7%A0%D7%AA%D7%91%D7%99%2025.4.09.pdf"
       ],
-      "hebrew_sitelink": "יעקב ענתיבי"
+      "hebrew_sitelink": "יעקב ענתיבי",
+      "legacy_digest": "e0fd86df54ebd863684e907a8f0836322e0b5533d2e3f3276ef5ce6beb2939d8"
     }
   ],
   "990025903200205171": [
@@ -626,7 +646,8 @@
         "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990025903200205171&scope=KTIV&vid=KTIV",
         "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1169"
       ],
-      "identity_url": "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1169"
+      "identity_url": "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1169",
+      "legacy_digest": "3bddadd1b81093a379409df03b215b193c95e5aa8c55eb770a773f94ddfad9bd"
     }
   ],
   "990025916320205171": [
@@ -664,7 +685,8 @@
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007523016505171.jsonld",
         "https://www.nli.org.il/en/a-topic/987007554974105171"
       ],
-      "authority_id": "987007523016505171"
+      "authority_id": "987007523016505171",
+      "legacy_digest": "c698ba87e496ffff6e9e86e9c18d06b71ad91f05ddefd8e83533b4700b71148a"
     }
   ],
   "990034232700205171": [
@@ -698,7 +720,8 @@
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990036191450205171",
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007521173805171.jsonld"
       ],
-      "authority_id": "987007521173805171"
+      "authority_id": "987007521173805171",
+      "legacy_digest": "40c492b065768f9f17a4e026a069de8ae774f934e4807bbdf7160b868afc217a"
     },
     {
       "field": "700:4",
@@ -715,7 +738,8 @@
         "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007519149905171.jsonld",
         "https://www.nli.org.il/en/archives/NNL_ARCHIVE_AL990031541870205171/NLI"
       ],
-      "authority_id": "987007519149905171"
+      "authority_id": "987007519149905171",
+      "legacy_digest": "40c492b065768f9f17a4e026a069de8ae774f934e4807bbdf7160b868afc217a"
     }
   ]
 }

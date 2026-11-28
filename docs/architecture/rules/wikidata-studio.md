@@ -4721,6 +4721,7 @@ See [People, roles, and authority links](../blocks/wikidata-studio/gila-people-c
 
 Confirm the same person in the NLI authority, the MARC 700 heading, and the note for the copy.
 Record the digest of both MARC fields and cite the public sources.
+For a flat import, record its digest only after the audit ties the import to the full MARC record.
 The final builder check uses the approved name, role, and references after it applies overrides.
 The live audit requires one claim with the reviewed human target and the exact qualifiers and citations.
 It checks the identifier, project identity link, or Hebrew sitelink in the review.

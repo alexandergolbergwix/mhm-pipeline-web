@@ -158,6 +158,7 @@ Check the public ownership note for the exact copy and the NLI authority for the
 A similar name in an authority record and a former-owner term in MARC 700 do not prove the identity.
 The review can use a public catalogue transcription of an inscription or a transfer note.
 It stores the digests of the role field and the note in the reviewed role records.
+For the older Ktiv import, the review also stores the digest of the exact local record that the audit matched to the full MARC record.
 The audit checks the live person, the exact name and role qualifiers, and the reference for the copy.
 A reviewed person can use a verified MAZAL ID, a project identity link, or the verified Hebrew sitelink.
 For a project identity link, the review checks the project person and the public catalogue note for the same copy.
