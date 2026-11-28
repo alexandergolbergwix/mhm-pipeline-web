@@ -1843,7 +1843,14 @@ def build_canonical_studio_result(
             key for key, override in (overrides or {}).items()
             if override.get("person_identity_choice") and override.get("approved") is True
         }
-        awaiting_review = [item for item in native_items if item.local_id in reviewed_choices]
+        if reviewed_choices:
+            # A saved choice records the exact prior pooled projection. Rebuild
+            # that input for validation without carrying its merges into new
+            # automatic person or role claims.
+            previous_people, _ = coalesce_person_items_by_strong_identity(
+                [deepcopy(item) for item in native_items if item.entity_type == "person"],
+            )
+            awaiting_review = [item for item in previous_people if item.local_id in reviewed_choices]
         native_items = strip_unproved_person_ids(
             [item for item in native_items if item.local_id not in reviewed_choices], person_proofs,
         )

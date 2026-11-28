@@ -4670,6 +4670,7 @@ The build can reuse verified role evidence from an audit of the same source snap
 Check the control number, original field, role, person target, and work scope.
 Preserve exact reviewed role choices. Drop projected person identifiers and role links that lack proof.
 Apply the gate before identity merges and again after overrides.
-Keep a pending reviewed person choice outside identity merges.
-Check its original identifier before the choice replaces the projection.
+Recreate the prior pooled projection only for validation of a saved person choice.
+Check its original records and identifier before the choice replaces the projection.
+The new automatic projection uses its own proofs before identity merges.
 Keep the authority ID that the reviewed choice proves.

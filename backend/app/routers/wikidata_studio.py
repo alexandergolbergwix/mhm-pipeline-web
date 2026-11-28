@@ -1408,7 +1408,6 @@ async def _execute_studio_build(
                     hmo_instance_qids=hmo_instance_qids,
                     progress_cb=progress_cb,
                     should_cancel=sync_cancel,
-                    person_proofs=person_proofs,
                 )
             finally:
                 hebrew_translit.set_sync_network_disabled(False)
@@ -2143,7 +2142,6 @@ async def rebuild_selected_wikidata_items(
             marc_records=slice_inputs["marc_records"],
             approved_matches=slice_inputs["approved_matches"],
             entities_by_cn=slice_inputs["entities_by_cn"],
-            person_proofs=person_proofs,
             return_native=True,
             hmo_instance_qids=hmo_instance_qids,
         )

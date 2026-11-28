@@ -1671,7 +1671,8 @@ def test_full_canonical_chain_has_no_legacy_authority_dependency() -> None:
     assert "LAST\tP31\tQ515" in quickstatements_from_canonical([entity])
 
 
-def test_final_projection_applies_source_choice_without_reusing_the_pooled_person():
+@pytest.mark.parametrize("pooled", [False, True])
+def test_final_projection_applies_source_choice_without_reusing_the_pooled_person(pooled):
     from copy import deepcopy
     from app.pipeline.wikidata_person_authority_proof import PersonProofs
     from app.pipeline.wikidata_person_identity_choice import make_choice
@@ -1684,8 +1685,22 @@ def test_final_projection_applies_source_choice_without_reusing_the_pooled_perso
         claims=[{"wikidata_property": "P8189", "property_id": "P8189",
                  "value": "987007507328605171", "datatype": "external-id"}],
     )
-    context = canonical_studio_context(marc_records=[{"001": cn, "700$a": "סעדיה בן שלמה"}])
-    baseline = build_canonical_studio_result([source], context=context, reconcile=False)["items"][0]
+
+    entities = [source]
+    records = [{"001": cn, "700$a": "סעדיה בן שלמה"}]
+    if pooled:
+        other = "990001028170205171"
+        entities.append(_person_entity(
+            local_id="Person_B", source_uri="https://w3id.org/mhm/ontology#Person_B",
+            wikibase_id="Q1253", labels={"he": "סעדיה בן שלמה"}, control_numbers=[other],
+            authority_evidence=[{"kind": "mazal", "identifier": "987007507328605171", "accepted": True}],
+            claims=[{"wikidata_property": "P8189", "property_id": "P8189",
+                     "value": "987007507328605171", "datatype": "external-id"}],
+        ))
+        records.append({"001": other, "700$a": "סעדיה בן שלמה"})
+    context = canonical_studio_context(marc_records=records)
+    baseline = build_canonical_studio_result(entities, context=context, reconcile=False)["items"][0]
+    assert len(baseline["records"]) == (2 if pooled else 1)
     before = deepcopy(source.to_dict())
     choice = make_choice(
         baseline, source.to_dict(), context.marc_by_cn,
@@ -1696,7 +1711,7 @@ def test_final_projection_applies_source_choice_without_reusing_the_pooled_perso
     )
     context.person_proofs = PersonProofs()
     result = build_canonical_studio_result(
-        [source], context=context, reconcile=False,
+        entities, context=context, reconcile=False,
         overrides={source.local_id: {"person_identity_choice": choice, "approved": True}},
     )["items"][0]
     assert result["existing_qid"] == "Q100"
