@@ -1673,6 +1673,7 @@ def test_full_canonical_chain_has_no_legacy_authority_dependency() -> None:
 
 def test_final_projection_applies_source_choice_without_reusing_the_pooled_person():
     from copy import deepcopy
+    from app.pipeline.wikidata_person_authority_proof import PersonProofs
     from app.pipeline.wikidata_person_identity_choice import make_choice
 
     cn = "990001028160205171"
@@ -1693,6 +1694,7 @@ def test_final_projection_applies_source_choice_without_reusing_the_pooled_perso
         control_numbers=[cn], expected_qid=baseline["existing_qid"],
         expected_fingerprint=source.source_fingerprint, approved=True,
     )
+    context.person_proofs = PersonProofs()
     result = build_canonical_studio_result(
         [source], context=context, reconcile=False,
         overrides={source.local_id: {"person_identity_choice": choice, "approved": True}},

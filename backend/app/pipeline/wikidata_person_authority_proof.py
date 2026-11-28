@@ -204,7 +204,7 @@ def _item_names(item: WikidataItem) -> set[str]:
     }
 
 
-def strip_unproved_person_ids(items, proofs: PersonProofs, *, retain_for_review=frozenset()) -> list[WikidataItem]:
+def strip_unproved_person_ids(items, proofs: PersonProofs, *, reviewed_ids=frozenset()) -> list[WikidataItem]:
     """Run before identity coalescence, and again after generic overrides."""
     from app.pipeline.wikidata_person_identity_choice import SOURCE
 
@@ -222,10 +222,13 @@ def strip_unproved_person_ids(items, proofs: PersonProofs, *, retain_for_review=
             )
         ]
         verified = {identifier for proof in trusted for identifier in proof.identifiers}
-        # The canonical path attaches this marker only after it revalidates the
-        # reviewed choice against the original canonical source.
-        reviewed = any(row.get("source") == SOURCE and row.get("accepted") is True and row.get("proof_hash")
-                       for row in item.authority_evidence if isinstance(row, Mapping))
+        # The caller lists only choices that passed current source validation.
+        reviewed = [
+            row for row in item.authority_evidence
+            if item.local_id in reviewed_ids and isinstance(row, Mapping)
+            and row.get("source") == SOURCE and row.get("accepted") is True and row.get("proof_hash")
+        ]
+        verified.update(("P8189", str(row["nli_authority_id"])) for row in reviewed)
         if not reviewed and not any(proof.qid == item.existing_qid for proof in trusted):
             item.existing_qid = None
         item.statements = [
@@ -235,7 +238,7 @@ def strip_unproved_person_ids(items, proofs: PersonProofs, *, retain_for_review=
                 else st.property_id not in {"P569", "P570"} or bool(trusted)
             )
         ]
-        if verified & identifiers or item.existing_qid or item.local_id in retain_for_review:
+        if verified & identifiers or item.existing_qid:
             saved.append(item)
     return saved
 

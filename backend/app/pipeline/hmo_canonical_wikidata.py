@@ -1837,13 +1837,18 @@ def build_canonical_studio_result(
         ]
 
     person_proofs = context.person_proofs if context is not None else None
+    awaiting_review = []
     if person_proofs is not None:
         reviewed_choices = {
             key for key, override in (overrides or {}).items()
             if override.get("person_identity_choice") and override.get("approved") is True
         }
-        native_items = strip_unproved_person_ids(native_items, person_proofs, retain_for_review=reviewed_choices)
+        awaiting_review = [item for item in native_items if item.local_id in reviewed_choices]
+        native_items = strip_unproved_person_ids(
+            [item for item in native_items if item.local_id not in reviewed_choices], person_proofs,
+        )
     native_items, coalesced_persons = coalesce_person_items_by_strong_identity(native_items)
+    native_items.extend(awaiting_review)
 
     _sanitize_canonical_claims(native_items, context)
     if context is not None:
@@ -1912,7 +1917,7 @@ def build_canonical_studio_result(
     if context is not None:
         exclude_reviewed_person_roles(native_items, context.marc_by_cn)
         if person_proofs is not None:
-            native_items = strip_unproved_person_ids(native_items, person_proofs)
+            native_items = strip_unproved_person_ids(native_items, person_proofs, reviewed_ids=applied_choices)
             strip_unproved_person_roles(native_items, context.marc_by_cn, person_proofs)
     validate_incoming_scope([wikidata_studio.native_item_payload(item) for item in native_items])
 
