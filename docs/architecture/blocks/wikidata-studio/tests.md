@@ -374,4 +374,4 @@ The [administrator backend tests](admin-reference-repairs.md#files-and-tests) co
 
 The [live progress tests](live-reference-progress.md#files-and-tests) check committed counters, serial reads, event refreshes, countdowns, access denial, and connection recovery.
 
-- `backend/tests/unit/test_wikidata_person_authority_proof.py` checks wrong authority IDs, owner dates, exact copy and role scope, and verified public links.
+- `backend/tests/unit/test_wikidata_person_authority_proof.py` checks wrong authority IDs, owner dates, exact copy and role scope, verified public links, and author text from the source.

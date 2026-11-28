@@ -101,3 +101,11 @@ def test_audit_proof_preserves_its_existing_qid_for_the_exact_role():
     item.statements[-1].value = "Q328748"
     strip_unproved_person_roles([item], source, proofs)
     assert [s.property_id for s in item.statements] == ["P3959"]
+
+
+def test_unproved_work_author_link_keeps_only_the_attested_name():
+    source = {CONTROL: {"title": "Test work", "authors": [{"name": ALTIRI, "role": "author"}]}}
+    work = WikidataItem(entity_type="work", records=[CONTROL], labels={"en": "Test work"},
+        statements=[WikidataStatement("P50", "Q141175664", "item")])
+    strip_unproved_person_roles([work], source, collect_person_proofs(source, {}))
+    assert [(s.property_id, s.value) for s in work.statements] == [("P2093", ALTIRI)]

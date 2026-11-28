@@ -4674,3 +4674,4 @@ Recreate the prior pooled projection only for validation of a saved person choic
 Check its original records and identifier before the choice replaces the projection.
 The new automatic projection uses its own proofs before identity merges.
 Keep the authority ID that the reviewed choice proves.
+Keep a source-attested author name as text when the item link lacks proof.

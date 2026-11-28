@@ -150,3 +150,4 @@ The Studio checks authority IDs and role links against the exact MARC person fie
 A build can reuse proof from a live audit of the same source snapshot.
 The gate keeps exact reviewed roles after the build applies overrides.
 An unresolved source role stays in the audit even when the build omits the public link.
+The build keeps a source-attested work author name as text if the item link lacks proof.

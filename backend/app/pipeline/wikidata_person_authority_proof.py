@@ -10,7 +10,7 @@ from dataclasses import dataclass, field
 from app.pipeline import marc_occurrences as marc
 from app.pipeline.marc_verify_context import canonical_control_number, index_marc_records
 from converter.authority.evidence import normalize_authority_id
-from converter.wikidata.item_models import WikidataItem
+from converter.wikidata.item_models import WikidataItem, WikidataStatement, merge_statement_references
 
 IDENTIFIER_PROPERTIES = frozenset({"P8189", "P214", "P244", "P227", "P213", "P268"})
 _QID = re.compile(r"Q[1-9][0-9]*")
@@ -254,12 +254,15 @@ def strip_unproved_person_roles(items, records, proofs: PersonProofs) -> None:
     # P127 also describes institutional ownership. Its existing projector
     # distinguishes institutions from people before it emits that property.
     persons = {item.local_id: item for item in items if item.entity_type == "person"}
+    from app.pipeline.hmo_canonical_wikidata import CanonicalStudioContext
+    author_context = CanonicalStudioContext(marc_by_cn=records)
     for item in items:
         if item.entity_type not in {"manuscript", "work"}:
             continue
         retained = []
+        lost_author_link = False
         for st in item.statements:
-            if (st.rank == "deprecated" or st.value_type != "item"
+            if (st.rank == "deprecated" or st.value_type not in {"item", "wikibase-item", "wikibase-entityid"}
                     or st.property_id not in role_properties):
                 retained.append(st)
                 continue
@@ -298,4 +301,27 @@ def strip_unproved_person_roles(items, records, proofs: PersonProofs) -> None:
             controls = _controls_for_statement(st, item)
             if controls and all(supports_role(cn) for cn in controls):
                 retained.append(st)
+            elif st.property_id == "P50":
+                lost_author_link = True
+        if lost_author_link and item.entity_type == "work" and not any(
+            st.property_id in {"P50", "P2093"} for st in retained
+        ):
+            _retain_attested_author_name(item, retained, author_context)
         item.statements = retained
+
+
+def _retain_attested_author_name(item, statements, context):
+    from app.pipeline.hmo_canonical_wikidata import _context_work_author_evidence
+    from converter.wikidata.property_mapping import nli_reference
+
+    names, _ = _context_work_author_evidence(item, context)
+    if len(names) != 1:
+        return
+    name, controls = next(iter(names.items()))
+    if not controls:
+        return
+    refs = [WikidataStatement("P2093", name, "string", references=nli_reference(cn)) for cn in sorted(controls)]
+    first, *rest = refs
+    for statement in rest:
+        merge_statement_references(first, statement)
+    statements.append(first)
