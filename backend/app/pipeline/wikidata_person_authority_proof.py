@@ -43,6 +43,7 @@ class PersonProof:
     holding_shelfmarks: frozenset[str] | None = None
     reference_urls: tuple[str, ...] = ()
     other_mazal_ids: frozenset[str] = frozenset()
+    stated_as: str = ""
 
 
 @dataclass(frozen=True)
@@ -229,6 +230,7 @@ def former_owner_710_proof(record, row, variants, authorities) -> PersonProof | 
         qid, holding_shelfmarks=shelfmarks,
         reference_urls=scoped.reference_urls if scoped else (),
         other_mazal_ids=scoped.other_mazal_ids if scoped else frozenset(),
+        stated_as=marc.values(row, "a")[0].strip().rstrip(",") if scoped else "",
     )
 
 
@@ -432,6 +434,8 @@ def proven_710_statement(control: str, proof: PersonProof) -> WikidataStatement:
     from converter.wikidata.property_mapping import nli_reference
 
     qualifiers = [{"property": "P3831", "value": proof.role_qid, "type": "item"}]
+    if proof.stated_as:
+        qualifiers.append({"property": "P1932", "value": proof.stated_as, "type": "string"})
     if len(proof.holding_shelfmarks or ()) == 1:
         qualifiers.append({"property": "P217", "value": next(iter(proof.holding_shelfmarks)), "type": "string"})
     (_, aid), = proof.identifiers
@@ -463,8 +467,8 @@ def apply_proven_710_owners(items, proofs: PersonProofs) -> None:
             statement = proven_710_statement(control, proof)
             if matches:
                 if len(matches) == 1 and matches[0].rank != "deprecated":
-                    if not _statement_values(matches[0].qualifiers, "P217"):
-                        matches[0].qualifiers.extend(q for q in statement.qualifiers if q["property"] == "P217")
+                    existing = {q["property"] for q in matches[0].qualifiers}
+                    matches[0].qualifiers.extend(q for q in statement.qualifiers if q["property"] not in existing)
                 continue
             item.statements.append(statement)
 

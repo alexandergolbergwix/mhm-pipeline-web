@@ -4,6 +4,7 @@ import pytest
 
 from app.pipeline.wikidata_gila_authority_reads import MazalPersonAuthority
 from app.pipeline import wikidata_person_authority_proof as owner_proof
+from app.pipeline.wikidata_local_refs import drop_orphan_significant_person_claims
 from app.pipeline.wikidata_person_authority_proof import (
     apply_proven_710_owners,
     collect_person_proofs,
@@ -223,11 +224,15 @@ def test_reviewed_710_owner_requires_the_reviewed_copy_role_note_and_authority(m
         WikidataStatement("P3959", control, "external-id"),
     ])
     apply_proven_710_owners([item], proofs)
+    strip_unproved_person_roles([item], records, proofs)
+    drop_orphan_significant_person_claims([item])
     projected = [st for st in item.statements if st.property_id == "P3342"]
     if difference is None:
         statement, = projected
         assert statement.value == "Q123"
-        assert [q["property"] for q in statement.qualifiers] == ["P3831"]
+        assert {q["property"]: q["value"] for q in statement.qualifiers} == {
+            "P3831": Q_FORMER_OWNER_ROLE, "P1932": "Collector, David",
+        }
         assert "https://example.org/lot/11" in [r["value"] for r in statement.references]
     else:
         assert not projected

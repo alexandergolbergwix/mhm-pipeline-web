@@ -4708,6 +4708,7 @@ Require the reviewed personal MAZAL authority and an existing Wikidata person.
 Read the official NLI authority record if the local MAZAL index omits a reviewed person.
 Use a reviewed former shelfmark only when the matched MARC 942 field contains it.
 A documented sale can prove former ownership without a former shelfmark.
+The builder adds the exact MARC name as P1932. This lets the role pass the draft person check when the person already exists on Wikidata.
 The live audit also checks the person item and the reference for the exact copy.
 
 See [People, roles, and authority links](../blocks/wikidata-studio/gila-people-coverage.md).

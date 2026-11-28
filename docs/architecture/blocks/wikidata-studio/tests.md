@@ -376,3 +376,4 @@ The [live progress tests](live-reference-progress.md#files-and-tests) check comm
 
 - `backend/tests/unit/test_wikidata_person_authority_proof.py` checks wrong authority IDs, owner dates, exact copy and role scope, verified public links, and author text from the source.
   It checks that a reviewed MARC 710 owner fails the proof check if the copy, location, note, or authority changes.
+  The exact MARC name lets a proved link pass the draft person check.

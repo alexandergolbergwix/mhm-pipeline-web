@@ -168,4 +168,5 @@ The person audit counts unresolved personal entries. The holdings checks still c
 The builder and audit compare the exact fields and check the person authority before they use the review.
 They read the official NLI person authority if the local MAZAL index omits it.
 A reviewed sale can prove ownership without a former shelfmark. The builder adds a shelfmark only if a reviewed MARC 942 field gives it.
+The builder adds the exact MARC name as P1932 so it can keep a proved role for a person outside the draft.
 The audit requires the reviewed Wikidata person and an exact citation, even when the record has other former owners.

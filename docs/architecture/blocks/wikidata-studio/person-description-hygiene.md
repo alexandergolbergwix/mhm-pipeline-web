@@ -13,7 +13,7 @@ It uses the normal source-enriched description or the concise person fallback.
 It preserves a specific biographical description.
 It retains the source comments and role evidence.
 
-The canonical fingerprint uses `hmo-wikidata-v37`.
+The canonical fingerprint uses `hmo-wikidata-v38`.
 A normal rebuild invalidates the previous description projection.
 The tests in `backend/tests/unit/test_hmo_canonical_wikidata.py` cover the reported aggregate and a specific biography.
 The tests also check that the adapter preserves the source and returns a stable result.
