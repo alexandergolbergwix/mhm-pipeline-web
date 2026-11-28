@@ -888,8 +888,11 @@ def people_role_cases(
                     claim["value"] for claim in _live_claims(target, verified_source.property_id)
                     if claim["value"] == verified_source.person_qid
                     and "Q5" in _links(candidate := entities.get(claim["value"], {}), "P31")
-                    and (verified_source.authority_id is None
-                         or mazal_identifier(candidate) == verified_source.authority_id)
+                    and (
+                        verified_source.authority_id is None
+                        or _claim_values(candidate, verified_source.authority_property_id)
+                        == [verified_source.authority_id]
+                    )
                     and (verified_source.identity_url is None
                          or verified_source.identity_url in _claim_values(candidate, "P2888"))
                     and (verified_source.hebrew_sitelink is None or verified_source.hebrew_sitelink

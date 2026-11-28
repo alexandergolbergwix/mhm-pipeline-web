@@ -929,6 +929,13 @@ def _reconcile_for_upload(
             gnd_id=str(gnd) if gnd else None,
             isni=str(isni) if isni else None,
         )
+        if bnf := _find_statement_value(item, "P268"):
+            if not re.fullmatch(r"[1-9][0-9]{7,8}[0-9a-df-hjkmnp-tv-xz]", str(bnf)):
+                raise ValueError("The BnF ID cannot be checked for duplicates.")
+            bnf_qid = reconciler.reconcile_person_by_external_id("P268", str(bnf))
+            if qid and bnf_qid and qid != bnf_qid:
+                raise ValueError("The BnF ID and the other identifiers resolve to different people.")
+            qid = qid or bnf_qid
         return (qid, "identifier" if qid else "none")
 
     if entity_type == "manuscript":

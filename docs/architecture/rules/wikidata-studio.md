@@ -4736,3 +4736,12 @@ At the proof check, remove that ID and the old approval evidence for the same pa
 Keep valid identifiers for other people. A reviewed claim can still use the project person if the copy proves the role.
 
 See [People, roles, and authority links](../blocks/wikidata-studio/gila-people-coverage.md).
+
+## Rule W-398 — Check the exact BnF identifier for a reviewed person
+
+Use a BnF authority if the MARC record and the public copy evidence identify the same person.
+Record the authority property with the review. The audit checks the exact active identifier on the human item.
+The public creation check searches for the BnF ID and stops if other identifiers identify a different item.
+The builder keeps the role only for the exact MARC fields in the review.
+
+See [People, roles, and authority links](../blocks/wikidata-studio/gila-people-coverage.md).

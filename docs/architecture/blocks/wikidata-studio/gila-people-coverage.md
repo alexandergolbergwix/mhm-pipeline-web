@@ -206,3 +206,8 @@ The audit still records the unresolved source case.
 An older source choice can preserve an incorrect MAZAL ID after a live repair.
 The person proof check excludes the exact rejected ID for the recorded project person.
 It also removes the stale approval evidence for that ID before it prepares the output.
+
+A reviewed MARC 700 former owner can use a BnF authority ID (P268).
+The review cites the BnF authority and the evidence for the copy.
+The audit checks the exact P268 value on the human item and checks the qualifiers and citations on the manuscript.
+The publication check stops if the BnF ID and another identifier point to different items.

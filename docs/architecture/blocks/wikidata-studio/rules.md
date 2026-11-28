@@ -1473,3 +1473,7 @@ Verify jobs pass `source` (`legacy`|`canonical`) and `approved_only` with
 254. **R254 — Reject a disproved authority match after source choices (W-397).**
      Bind the rejection to the project person and the exact MAZAL ID.
      Remove the incorrect ID and its old approval evidence before publication.
+
+255. **R255 — Check the exact BnF identifier for a reviewed person (W-398).**
+     Bind the review to the exact MARC fields, copy evidence, and authority property.
+     Check the BnF identifier for duplicate items and conflicts before public creation.

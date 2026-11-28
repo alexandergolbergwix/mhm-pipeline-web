@@ -67,7 +67,7 @@ def reconcile_creation_identity(
     sources = reviewed_scribe_authority_urls(item) or reviewed_owner_authority_urls(item)
     probeable = (
         item.entity_type == "person"
-        and bool(sources or properties & {"P214", "P8189", "P244", "P227", "P213"})
+        and bool(sources or properties & {"P214", "P8189", "P244", "P227", "P213", "P268"})
         or item.entity_type == "manuscript"
         and bool(properties & {"P3959", "P217"})
         or item.entity_type == "work"

@@ -211,7 +211,7 @@ def test_live_audit_accepts_exact_reviewed_role_and_its_source(owner_review):
     assert not case["verified"]
 
 
-@pytest.mark.parametrize("identity", ["hmo", "hewiki"])
+@pytest.mark.parametrize("identity", ["hmo", "hewiki", "bnf"])
 def test_audit_requires_reviewed_identity_for_owner_without_mazal(owner_review, monkeypatch, identity):
     record, _, proof = owner_review
     build = repair_claim_builder()
@@ -220,10 +220,16 @@ def test_audit_requires_reviewed_identity_for_owner_without_mazal(owner_review, 
         url = "https://mhm-hmo.wikibase.cloud/wiki/Item:Q123"
         proof = replace(proof, authority_id=None, identity_url=url)
         binding = {"claims": {**entity["claims"], "P2888": [build(WikidataStatement("P2888", url, "url"))]}}
-    else:
+    elif identity == "hewiki":
         title = "יעקב ענתיבי"
         proof = replace(proof, authority_id=None, hebrew_sitelink=title)
         binding = {"sitelinks": {"hewiki": {"title": title}}}
+    else:
+        proof = replace(proof, authority_id="10304775g", authority_property_id="P268")
+        binding = {"claims": {
+            **entity["claims"],
+            "P268": [build(WikidataStatement("P268", "10304775g", "external-id"))],
+        }}
     monkeypatch.setitem(reviewed._REVIEWED, CONTROL, (proof,))
     role = build(proof.statement(CONTROL))
     role["id"] = "Q123$owner"

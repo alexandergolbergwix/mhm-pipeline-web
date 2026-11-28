@@ -34,6 +34,7 @@ class ReviewedPersonRole:
     replaces_scribe: str | None = None
     folio: str | None = None
     authority_id: str | None = None
+    authority_property_id: str = "P8189"
     excluded_qid: str | None = None
     identity_url: str | None = None
     hebrew_sitelink: str | None = None

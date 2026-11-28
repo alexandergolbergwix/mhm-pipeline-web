@@ -5,6 +5,7 @@ from unittest.mock import Mock
 
 import pytest
 
+from app.pipeline.wikidata_creation_safety import reconcile_creation_identity
 from converter.wikidata.item_models import WikidataItem, WikidataStatement
 from converter.wikidata.item_validator import validate_item
 from converter.wikidata.reconciler import ReconciliationUnavailableError
@@ -38,6 +39,32 @@ def _catalogue_scribe() -> WikidataItem:
             WikidataStatement("P973", "https://teman.org.il/content/11620", "url"),
         ],
     )
+
+
+@pytest.mark.parametrize("existing", [None, "Q234"])
+def test_bnf_person_creation_checks_the_exact_identifier(existing: str | None) -> None:
+    person = _person()
+    person.statements[-1] = WikidataStatement("P268", "10304775g", "external-id")
+    reconciler = Mock()
+    reconciler.reconcile_person_by_identifiers.return_value = None
+    reconciler.reconcile_person_by_external_id.return_value = existing
+    reconciler.person_creation_name_candidates.return_value = ()
+
+    assert reconcile_creation_identity(reconciler, person) == (
+        existing, "identifier" if existing else "none",
+    )
+    reconciler.reconcile_person_by_external_id.assert_called_once_with("P268", "10304775g")
+
+
+def test_bnf_person_creation_stops_when_identifiers_disagree() -> None:
+    person = _person()
+    person.statements.append(WikidataStatement("P268", "10304775g", "external-id"))
+    reconciler = Mock()
+    reconciler.reconcile_person_by_identifiers.return_value = "Q123"
+    reconciler.reconcile_person_by_external_id.return_value = "Q234"
+
+    with pytest.raises(ValueError, match="resolve to different people"):
+        reconcile_creation_identity(reconciler, person)
 
 
 @pytest.mark.parametrize("defect", ["unreviewed_url", "wrong_records", "wrong_name", "deprecated"])
