@@ -223,6 +223,22 @@
       ]
     }
   },
+  "990000558260205171": {
+    "710:2": {
+      "authority_id": "987007307926905171",
+      "authority_name": "Naḥum, Yehudah Leṿi",
+      "evidence": {
+        "581:1": "aa98ccc949a451992117bae5ebcfb227dfb825a752c85c26d44cb529fbf0955c",
+        "942:3": "2e3bc352b6a6be73983a45391a7420df40a0333a10cc39faa72eebf507167680"
+      },
+      "field_digest": "6793b9d3e71c3acc083d4a403377ce2bac19686c0a6e60977932feb627c0bc58",
+      "qid": "Q22324568",
+      "reference_urls": [
+        "https://www.nli.org.il/en/at-your-service/announcements/yemenite-jewish-manuscripts",
+        "https://nachum.genizah.org/indexOnline.htm?lang=eng"
+      ]
+    }
+  },
   "990000571790205171": {
     "710:2": {
       "authority_id": "987007311673605171",
@@ -527,6 +543,118 @@
       "qid": "Q16130133",
       "reference_urls": [
         "https://www.sothebys.com/en/buy/auction/2024/important-judaica-2/pentateuch-with-the-commentary-of-rabbi-jacob-ben"
+      ]
+    }
+  },
+  "990001366460205171": {
+    "710:2": {
+      "authority_id": "987007307926905171",
+      "authority_name": "Naḥum, Yehudah Leṿi",
+      "evidence": {
+        "581:1": "b07268a7ad56b37a96313e1facb2dc51e90d036855d9e098fc7b5e137bb736fc",
+        "942:3": "12015962c70695bc56f3f97ff41239102a5dcde1f5ca30892a4f6e804d437aef"
+      },
+      "field_digest": "6793b9d3e71c3acc083d4a403377ce2bac19686c0a6e60977932feb627c0bc58",
+      "qid": "Q22324568",
+      "reference_urls": [
+        "https://www.nli.org.il/en/at-your-service/announcements/yemenite-jewish-manuscripts",
+        "https://nachum.genizah.org/indexOnline.htm?lang=eng"
+      ]
+    }
+  },
+  "990001366470205171": {
+    "710:2": {
+      "authority_id": "987007307926905171",
+      "authority_name": "Naḥum, Yehudah Leṿi",
+      "evidence": {
+        "581:1": "6f0ed80b82578189367d59c4d5d52537cdc313cae63a889ad68e46381c40a947",
+        "942:3": "cf8583ab3b91eeeff4171d86545b1ab0ead755fe1640ee8b511cf750f290a18d"
+      },
+      "field_digest": "6793b9d3e71c3acc083d4a403377ce2bac19686c0a6e60977932feb627c0bc58",
+      "qid": "Q22324568",
+      "reference_urls": [
+        "https://www.nli.org.il/en/at-your-service/announcements/yemenite-jewish-manuscripts",
+        "https://nachum.genizah.org/indexOnline.htm?lang=eng"
+      ]
+    }
+  },
+  "990001366480205171": {
+    "710:2": {
+      "authority_id": "987007307926905171",
+      "authority_name": "Naḥum, Yehudah Leṿi",
+      "evidence": {
+        "581:1": "8f3b660c6baee87de2bb199b50e9988fb56c67144c0160e90b90d289bb2fcade",
+        "942:3": "9b98968acfa144eb985dc144114a3cf36710eba3e33c9ab14fb92a318248a4b1"
+      },
+      "field_digest": "6793b9d3e71c3acc083d4a403377ce2bac19686c0a6e60977932feb627c0bc58",
+      "qid": "Q22324568",
+      "reference_urls": [
+        "https://www.nli.org.il/en/at-your-service/announcements/yemenite-jewish-manuscripts",
+        "https://nachum.genizah.org/indexOnline.htm?lang=eng"
+      ]
+    }
+  },
+  "990001366500205171": {
+    "710:2": {
+      "authority_id": "987007307926905171",
+      "authority_name": "Naḥum, Yehudah Leṿi",
+      "evidence": {
+        "581:1": "ae39fb7389816efd57262b8db73ed225d4f5ddd16adbe794a557bcdcc7444db6",
+        "942:3": "48c79a8fae36bfdce35ea08fce515bfda309393b134a08030d5b79f4b368140f"
+      },
+      "field_digest": "6793b9d3e71c3acc083d4a403377ce2bac19686c0a6e60977932feb627c0bc58",
+      "qid": "Q22324568",
+      "reference_urls": [
+        "https://www.nli.org.il/en/at-your-service/announcements/yemenite-jewish-manuscripts",
+        "https://nachum.genizah.org/indexOnline.htm?lang=eng"
+      ]
+    }
+  },
+  "990001366520205171": {
+    "710:2": {
+      "authority_id": "987007307926905171",
+      "authority_name": "Naḥum, Yehudah Leṿi",
+      "evidence": {
+        "581:1": "aaf73e283a93d561856186807df4b1b18b71a523b4d063e5fc87b92049578908",
+        "942:3": "355c4cb42ce41065d44add8bd1d7464bab6c9c1219556ea19d7b91e1190b435f"
+      },
+      "field_digest": "6793b9d3e71c3acc083d4a403377ce2bac19686c0a6e60977932feb627c0bc58",
+      "qid": "Q22324568",
+      "reference_urls": [
+        "https://www.nli.org.il/en/at-your-service/announcements/yemenite-jewish-manuscripts",
+        "https://nachum.genizah.org/indexOnline.htm?lang=eng"
+      ]
+    }
+  },
+  "990001366530205171": {
+    "710:2": {
+      "authority_id": "987007307926905171",
+      "authority_name": "Naḥum, Yehudah Leṿi",
+      "evidence": {
+        "581:1": "e6c6a879554ab92889d409e42eee3faefa6d77ae57705bc2ba4032409785f287",
+        "942:3": "8f9350ec9df89c949dd30d2e7528f9902e75a8a781b6ae788f8817f314ba55c2"
+      },
+      "field_digest": "6793b9d3e71c3acc083d4a403377ce2bac19686c0a6e60977932feb627c0bc58",
+      "qid": "Q22324568",
+      "reference_urls": [
+        "https://www.nli.org.il/en/at-your-service/announcements/yemenite-jewish-manuscripts",
+        "https://nachum.genizah.org/indexOnline.htm?lang=eng"
+      ]
+    }
+  },
+  "990001366960205171": {
+    "710:2": {
+      "authority_id": "987007307926905171",
+      "authority_name": "Naḥum, Yehudah Leṿi",
+      "evidence": {
+        "581:1": "9d09a5d1efae14b62cfad2cd3638b44c991f7ec41e4909daa221d236984bf640",
+        "942:3": "ffd6634e61362c316ef5967362da9ca38b781cdb1d4d3ff0e5869e5c6f51dec0"
+      },
+      "field_digest": "6793b9d3e71c3acc083d4a403377ce2bac19686c0a6e60977932feb627c0bc58",
+      "qid": "Q22324568",
+      "reference_urls": [
+        "https://www.nli.org.il/en/at-your-service/announcements/yemenite-jewish-manuscripts",
+        "https://nachum.genizah.org/indexOnline.htm?lang=eng"
       ]
     }
   },
