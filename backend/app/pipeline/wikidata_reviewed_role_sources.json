@@ -828,5 +828,27 @@
       ],
       "folio": "IVr"
     }
+  ],
+  "990000413580205171": [
+    {
+      "field": "700:1",
+      "name": "עראקי, אהרן",
+      "field_digest": "a26cb9ed4c98f3f27f179860db23ced5375513fa5851959d93ba8dac537d2649",
+      "note_field": "561:1",
+      "note_digest": "0937687d6a176ce74dcffc7f8d9370ab0c12035cd844f8cf7cf2bf98646dabe6",
+      "property_id": "P3342",
+      "person_qid": "Q142323961",
+      "role_qid": "Q136357543",
+      "legacy_digest": "e39162a656cc0506aa5d64a8e5e233527e89dd766d0e349c07a4d10f0e6790dc",
+      "authority_id": "https://teman.org.il/content/12738",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990000413580205171&scope=KTIV&vid=KTIV",
+        "https://teman.org.il/content/12738",
+        "https://iiif.nli.org.il/IIIFv21/FL160675324/pct:12,19,34,21/1500,/0/default.jpg",
+        "https://bidspirit.com/ui/lotPage/ateretauctions/source/catalog/auction/67973/lot/17440/view"
+      ],
+      "authority_property_id": "P973",
+      "folio": "30r"
+    }
   ]
 }
