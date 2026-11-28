@@ -1156,3 +1156,57 @@ def test_710_uses_a_direct_person_authority_without_assuming_a_corporate_name_is
     assert bool(results) is supplied_id
     if supplied_id:
         assert results[0]["authority_verified"]
+
+
+@pytest.mark.parametrize("difference", [None, "one_owner", "wrong_source", "changed_note", "duplicate_owner"])
+def test_documented_joint_710_owner_requires_each_distinct_owner(monkeypatch, difference):
+    from app.pipeline import marc_occurrences as marc
+    from app.pipeline import wikidata_person_authority_proof as proof
+    from converter.wikidata.item_models import WikidataItem, WikidataStatement
+    from converter.wikidata.reviewed_owner_authority import REVIEWED_OWNER_AUTHORITIES
+
+    profiles = {key: value for key, value in REVIEWED_OWNER_AUTHORITIES.items() if key.endswith("-yaakov")}
+    cn = "990001974710205171"
+    heading = "Yaakov, Menachem and Saida"
+    fields = _field("710", ("a", heading), ("e", "former owner"), ("c", "Israel"), ("x", "Nahariya"))
+    fields += _field("561", ("a", "Formerly the Yaakov collection"))
+    record = parse_nli_records(_response(_record(fields, cn)), {cn})[cn]
+    owner, = marc.occurrences(record, "710")
+    note, = marc.occurrences(record, "561")
+    qids = dict(zip(profiles, ("Q38", "Q39"), strict=True))
+    monkeypatch.setitem(proof._REVIEWED_710, cn, {"710:1": proof.ReviewedOwner710(
+        field_digest=proof._field_digest(owner), evidence={"561:1": proof._field_digest(note)}, identity_qids=qids,
+    )})
+    if difference == "changed_note":
+        raw_note, = [field for field in record["marc_occurrences"] if field["tag"] == "561"]
+        raw_note["subfields"][0]["value"] = "Formerly a different collection"
+    draft = WikidataItem(
+        entity_type="manuscript", local_id="copy",
+        statements=[WikidataStatement("P3959", cn, "external-id")],
+    )
+    proof.apply_proven_710_owners([draft], proof.collect_person_proofs({cn: record}, {}))
+    projected = [statement.value for statement in draft.statements if statement.property_id == "P3342"]
+    assert projected == ([] if difference == "changed_note" else list(qids.values()))
+    people = {
+        qids[key]: {
+            "id": qids[key], "labels": {"en": {"value": profile.english_name}},
+            "claims": {"P31": [_claim({"id": "Q5"})], "P973": [_claim(profile.identity_url)]},
+        }
+        for key, profile in profiles.items()
+    }
+    claims = []
+    for qid in qids.values():
+        claim = _claim({"id": qid}, qualifiers={"P3831": {"id": Q_FORMER_OWNER_ROLE}, "P1932": heading})
+        claim["references"][0]["snaks"]["P3959"] = [_snak(cn)]
+        claims.append({**claim, "id": f"Q10${qid}"})
+    if difference == "one_owner":
+        claims.pop()
+    if difference == "wrong_source":
+        people[qids["saida-yaakov"]]["claims"]["P973"] = [_claim("https://example.org/other-person")]
+    if difference == "duplicate_owner":
+        claims.append({**claims[0], "id": "Q10$duplicate"})
+    manuscript = {"id": "Q10", "lastrevid": 1, "claims": {"P3959": [_claim(cn)], "P3342": claims}}
+    (row,) = people_role_cases(record, manuscript, people)
+    assert row["authority_verified"] is (difference is None)
+    if difference is None:
+        assert {entry["value"] for entry in row["verified_matches"]} == set(qids.values())

@@ -175,3 +175,12 @@ For Yehuda Levi Nahum, the proof uses both the former shelfmark in MARC 942 and 
 
 For Heimann Chajim Rosenberg, the proof uses the MARC 561 note, the former holder field, and the UCLA collection guide.
 Ktiv gives the current UCLA shelfmark for each manuscript. The former-owner claim has no former shelfmark.
+
+### Documented former owners
+
+Published sources can identify a collector when MAZAL has only a collection heading.
+`reviewed_owner_authority.py` binds each reviewed identity to a source URL, two labels, and exact manuscript records.
+The creation check searches both the published source and the person names for duplicates.
+The builder emits a claim for each reviewed person in the source heading.
+The audit checks each live person, the published source URL, and the citation for the exact copy.
+The Yaakov cases require both collectors. The Epstein cases use the YIVO guide to distinguish the Paris collector from the American rabbi.

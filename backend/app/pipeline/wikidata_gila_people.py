@@ -685,16 +685,27 @@ def _verified_role_evidence(target, prop, claim):
     }
 
 
+def _verified_710_identity(candidate, proof):
+    if "Q5" not in _links(candidate, "P31"):
+        return False
+    if proof.identity_url:
+        from app.pipeline.wikidata_person_authority_proof import _names
+
+        names = {name for value in _actual_name(candidate, {"qualifiers": []}) for name in _names(value)}
+        return bool(names & proof.identity_names) and proof.identity_url in _claim_values(candidate, "P973")
+    authority_ids = set(_claim_values(candidate, "P8189"))
+    return {("P8189", aid) for aid in authority_ids - proof.other_mazal_ids} == proof.identifiers
+
+
 def _owner_710_case(record, row, variants, target, entities, authorities, control, display):
-    from app.pipeline.wikidata_person_authority_proof import _names, former_owner_710_proof
+    from app.pipeline.wikidata_person_authority_proof import _names, former_owner_710_proofs
 
     occurrence = marc.source_key(row)
-    proof = former_owner_710_proof(record, row, variants, authorities)
+    proofs = former_owner_710_proofs(record, row, variants, authorities)
     role = "former owner"
     names = {_heading(value) for variant in variants for value in marc.values(variant, "a")}
     accepted_names = {name for heading in names for name in _names(heading)}
-    if proof:
-        accepted_names.update(proof.names)
+    accepted_names.update(name for proof in proofs for name in proof.names)
     matches = []
     proven = []
     for claim in _live_claims(target, "P3342"):
@@ -708,27 +719,35 @@ def _owner_710_case(record, row, variants, target, entities, authorities, contro
         if named_as and (len(named_as) != 1 or not _names(named_as[0]) & accepted_names):
             continue
         shelfmarks = _qualifier_values(claim, "P217")
-        authority_ids = set(_claim_values(candidate, "P8189"))
-        if proof and (not proof.qid or claim["value"] == proof.qid) and (
-            not shelfmarks or (len(shelfmarks) == 1 and shelfmarks[0] in proof.holding_shelfmarks)
-        ) and "Q5" in _links(candidate, "P31") and {
-            ("P8189", aid) for aid in authority_ids - proof.other_mazal_ids
-        } == proof.identifiers:
+        matched = any(
+            (not proof.qid or claim["value"] == proof.qid)
+            and (not shelfmarks or (len(shelfmarks) == 1 and shelfmarks[0] in proof.holding_shelfmarks))
+            and _verified_710_identity(candidate, proof)
+            for proof in proofs
+        )
+        if matched:
             proven.append(claim)
             matches.append(claim)
         elif names & _actual_name(candidate, claim):
             matches.append(claim)
-    verified = len(matches) == len(proven) == 1
+    expected_count = len(proofs) or 1
+    role_verified = len(matches) == expected_count and len({claim["value"] for claim in matches}) == expected_count
+    verified = role_verified and len(proven) == expected_count
+    evidence = _verified_role_evidence(target, "P3342", proven[0]) if verified else {}
+    if evidence:
+        evidence["verified_matches"] = [
+            {"statement_id": claim.get("claim_id"), "value": claim["value"]} for claim in proven
+        ]
     return {
         "point": 5, "field": occurrence, "source_field": occurrence,
         "occurrence": occurrence, "source_value": display, "person_role": role,
         "classification": "identity_or_scope_uncertain",
         "reason": (
             "verified_person_authority" if verified else
-            "person_authority_needs_evidence" if len(matches) == 1 else "person_role_needs_evidence"
+            "person_authority_needs_evidence" if role_verified else "person_role_needs_evidence"
         ),
-        "verified": verified, "authority_verified": verified, "role_verified": len(matches) == 1,
-        **(_verified_role_evidence(target, "P3342", proven[0]) if verified else {}),
+        "verified": verified, "authority_verified": verified, "role_verified": role_verified,
+        **evidence,
     }
 
 

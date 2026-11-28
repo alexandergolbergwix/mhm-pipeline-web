@@ -6,6 +6,7 @@ from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from converter.wikidata.item_models import WikidataItem
+from converter.wikidata.reviewed_owner_authority import reviewed_owner_authority_urls
 from converter.wikidata.reviewed_scribe_authority import reviewed_scribe_authority_urls
 
 if TYPE_CHECKING:
@@ -63,7 +64,7 @@ def reconcile_creation_identity(
         for statement in item.statements
         if statement.rank != "deprecated" and statement.value
     }
-    sources = reviewed_scribe_authority_urls(item)
+    sources = reviewed_scribe_authority_urls(item) or reviewed_owner_authority_urls(item)
     probeable = (
         item.entity_type == "person"
         and bool(sources or properties & {"P214", "P8189", "P244", "P227", "P213"})

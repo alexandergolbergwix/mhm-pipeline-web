@@ -4704,11 +4704,13 @@ Rule W-394 rejected these headings because it treated the subfield as a possible
 
 Record the digest of the exact MARC 710 field and the digest of each source field that confirms the former owner.
 A reviewed location requires both the exact heading and the city in `$x`.
-Require the reviewed personal MAZAL authority and an existing Wikidata person.
+Require an existing Wikidata person and the reviewed personal MAZAL authority or an independently documented identity.
 Read the official NLI authority record if the local MAZAL index omits a reviewed person.
 Use a reviewed former shelfmark only when the matched MARC 942 field contains it.
 A documented sale can prove former ownership without a former shelfmark.
 The builder adds the exact MARC name as P1932. This lets the role pass the draft person check when the person already exists on Wikidata.
 The live audit also checks the person item and the reference for the exact copy.
+A documentary review pins the source URL, names, copies, and exact Wikidata targets.
+For a joint heading, the audit requires one cited former-owner claim for each reviewed person.
 
 See [People, roles, and authority links](../blocks/wikidata-studio/gila-people-coverage.md).

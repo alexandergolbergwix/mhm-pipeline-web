@@ -123,6 +123,20 @@
       "reference_urls": [
         "https://www.nli.org.il/he/archives/NNL_ARCHIVE_AL990032438530205171/NLI"
       ]
+    },
+    "710:3": {
+      "evidence": {
+        "561:1": "57d4e48dc2ccca45901527f9d5297bd1d36bec36fdfc9dcceed9ff7b28745308",
+        "942:3": "06fac951220d8bf94083116d97c06edd0cc9613f414694b9f28b31e7f2606431"
+      },
+      "field_digest": "0fba1066d12f5d485ad5601d69c8841cf5d8b57d6392f98f186d3294c82caffe",
+      "identity_qids": {
+        "gershon-epstein": "Q142321396"
+      },
+      "reference_urls": [
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007606050405171.jsonld",
+        "https://edspace.american.edu/justinjacobs/wp-content/uploads/sites/986/2021/04/21-Leff-The-Archive-Thief.pdf"
+      ]
     }
   },
   "990000413460205171": {
@@ -848,6 +862,20 @@
       "reference_urls": [
         "https://live-kedem.circuit.auction/en/auction-102-part-1-hebrew-manuscripts-and-books-victor-avigdor-klagsbald-collection"
       ]
+    },
+    "710:3": {
+      "evidence": {
+        "561:2": "1345581e2c1268587d31f9c685c7d460aed6def4cec5c5c3530820d5692c9eda",
+        "942:3": "137a12d121720317e0f98135fea6582275f5a4fc0fa15fa85db942cc5df43d29"
+      },
+      "field_digest": "0fba1066d12f5d485ad5601d69c8841cf5d8b57d6392f98f186d3294c82caffe",
+      "identity_qids": {
+        "gershon-epstein": "Q142321396"
+      },
+      "reference_urls": [
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007606050405171.jsonld",
+        "https://edspace.american.edu/justinjacobs/wp-content/uploads/sites/986/2021/04/21-Leff-The-Archive-Thief.pdf"
+      ]
     }
   },
   "990001851470205171": {
@@ -1132,6 +1160,74 @@
       "qid": "Q2895410",
       "reference_urls": [
         "https://www.montefioreendowment.org.uk/collections/manuscripts/"
+      ]
+    }
+  },
+  "990001974710205171": {
+    "710:2": {
+      "evidence": {
+        "561:4": "5d3c8b582d66f27a710daff7807212659c8009eb48838788d3a7a89d27edc1cc",
+        "942:2": "4f29d81f91057dfd552afdfde73f1eb532fe1291fa5a2d0d68cc8f0d1604ab65"
+      },
+      "field_digest": "de5c5baee444d8033688e77b1555ee02407c511d52ee12be5fbeea8bfec24ad5",
+      "identity_qids": {
+        "menachem-yaakov": "Q142321401",
+        "saida-yaakov": "Q142321406"
+      },
+      "reference_urls": [
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007606039205171.jsonld",
+        "https://kotar.cet.ac.il/kotarapp/index/Page.aspx?nBookID=111156114&nPageID=111156229&nTocEntryID=111156548"
+      ]
+    }
+  },
+  "990001974720205171": {
+    "710:2": {
+      "evidence": {
+        "561:3": "603096d4da7db94dfd8670c71a7e3fb86e34e0298b465ba376cf0b745419b7a3",
+        "942:2": "392d9349031afb8e6698012c79c68ddf6c14c74a2ae87251fe6efbef2593e8c5"
+      },
+      "field_digest": "de5c5baee444d8033688e77b1555ee02407c511d52ee12be5fbeea8bfec24ad5",
+      "identity_qids": {
+        "menachem-yaakov": "Q142321401",
+        "saida-yaakov": "Q142321406"
+      },
+      "reference_urls": [
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007606039205171.jsonld",
+        "https://kotar.cet.ac.il/kotarapp/index/Page.aspx?nBookID=111156114&nPageID=111156229&nTocEntryID=111156548"
+      ]
+    }
+  },
+  "990001975660205171": {
+    "710:2": {
+      "evidence": {
+        "561:3": "d08c21438327533fbf886ca754aa03d4f0cf8c637b39171ab918569d60b7c3c1",
+        "942:2": "b3d8e7b9c39657a71e1eef8e80ee8c03ff0676894b9c0ca51e150a7dcb7c0d98"
+      },
+      "field_digest": "de5c5baee444d8033688e77b1555ee02407c511d52ee12be5fbeea8bfec24ad5",
+      "identity_qids": {
+        "menachem-yaakov": "Q142321401",
+        "saida-yaakov": "Q142321406"
+      },
+      "reference_urls": [
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007606039205171.jsonld",
+        "https://kotar.cet.ac.il/kotarapp/index/Page.aspx?nBookID=111156114&nPageID=111156229&nTocEntryID=111156548"
+      ]
+    }
+  },
+  "990001979390205171": {
+    "710:2": {
+      "evidence": {
+        "561:3": "44310e0621ebfef36ec87cacce51bf805c5bc552086fcb4ce8edac5a1a02ee0f",
+        "942:2": "f44f4877950026806be56fce41efa034e9eb4826a9d72e0ea791d7d07f837f95"
+      },
+      "field_digest": "de5c5baee444d8033688e77b1555ee02407c511d52ee12be5fbeea8bfec24ad5",
+      "identity_qids": {
+        "menachem-yaakov": "Q142321401",
+        "saida-yaakov": "Q142321406"
+      },
+      "reference_urls": [
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007606039205171.jsonld",
+        "https://kotar.cet.ac.il/kotarapp/index/Page.aspx?nBookID=111156114&nPageID=111156229&nTocEntryID=111156548"
       ]
     }
   },
