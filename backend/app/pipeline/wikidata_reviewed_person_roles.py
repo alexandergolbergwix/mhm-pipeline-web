@@ -16,7 +16,7 @@ from converter.wikidata.item_models import (
     WikidataStatement,
     merge_statement_references,
 )
-from converter.wikidata.property_mapping import Q_KTIV, nli_catalog_url
+from converter.wikidata.property_mapping import Q_FORMER_OWNER_ROLE, Q_KTIV, nli_catalog_url
 
 
 @dataclass(frozen=True)
@@ -35,6 +35,15 @@ class ReviewedPersonRole:
     folio: str | None = None
     authority_id: str | None = None
     excluded_qid: str | None = None
+    identity_url: str | None = None
+    hebrew_sitelink: str | None = None
+
+    @property
+    def is_marc_700_former_owner(self) -> bool:
+        return (
+            bool(self.person_qid) and self.field.startswith("700:")
+            and self.property_id == "P3342" and self.role_qid == Q_FORMER_OWNER_ROLE
+        )
 
     def statement(self, control: str) -> WikidataStatement:
         if self.excluded_qid:

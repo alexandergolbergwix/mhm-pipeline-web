@@ -152,6 +152,16 @@ The gate keeps exact reviewed roles after the build applies overrides.
 An unresolved source role stays in the audit even when the build omits the public link.
 The build keeps a source-attested work author name as text if the item link lacks proof.
 
+### MARC 700 former owners
+
+Check the public ownership note for the exact copy and the NLI authority for the same person.
+A similar name in an authority record and a former-owner term in MARC 700 do not prove the identity.
+The review can use a public catalogue transcription of an inscription or a transfer note.
+It stores the digests of the role field and the note in the reviewed role records.
+The audit checks the live person, the exact name and role qualifiers, and the reference for the copy.
+A reviewed person can use a verified MAZAL ID, a project identity link, or the verified Hebrew sitelink.
+For a project identity link, the review checks the project person and the public catalogue note for the same copy.
+
 ### MARC 710 former owners
 
 Ktiv can place a personal former owner in MARC 710.
@@ -188,6 +198,6 @@ The Yaakov cases require both collectors. The Epstein cases use the YIVO guide t
 ### Final former-owner check
 
 The builder drops active former-owner claims that lack a proved person target.
-When a MARC 710 proof matches, the final check restores the qualifiers and citations from that proof.
+The final check restores the qualifiers and citations from a reviewed MARC 700 or a verified MARC 710 proof.
 It removes dates and citations that an override adds without proof.
 The audit still records the unresolved source case.

@@ -4716,3 +4716,13 @@ The final check drops active former-owner claims without a person target.
 For a verified MARC 710 target, it takes the qualifiers and citations from the exact proof after overrides.
 
 See [People, roles, and authority links](../blocks/wikidata-studio/gila-people-coverage.md).
+
+## Rule W-396 — Restore reviewed MARC 700 former-owner claims from the exact proof
+
+Confirm the same person in the NLI authority, the MARC 700 heading, and the note for the copy.
+Record the digest of both MARC fields and cite the public sources.
+The final builder check uses the approved name, role, and references after it applies overrides.
+The live audit requires one claim with the reviewed human target and the exact qualifiers and citations.
+It checks the identifier, project identity link, or Hebrew sitelink in the review.
+
+See [People, roles, and authority links](../blocks/wikidata-studio/gila-people-coverage.md).

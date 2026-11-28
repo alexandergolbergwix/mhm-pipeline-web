@@ -209,8 +209,12 @@ def test_reviewed_710_owner_requires_the_reviewed_copy_role_note_and_authority(m
                               ("e", "former owner")], ("2", " "))
     note = field("581", 1, [("a", "Sale of the David Collector collection, lot 11")])
     monkeypatch.setattr(owner_proof, "_REVIEWED_710", {CONTROL: {"710:1": owner_proof.ReviewedOwner710(
-        "Q123", OWNER_ID, "Collector, David Solomon", owner_proof._field_digest(source),
-        {"581:1": owner_proof._field_digest(note)}, ("https://example.org/lot/11",),
+        field_digest=owner_proof._field_digest(source),
+        evidence={"581:1": owner_proof._field_digest(note)},
+        qid="Q123",
+        authority_id=OWNER_ID,
+        authority_name="Collector, David Solomon",
+        reference_urls=("https://example.org/lot/11",),
     )}})
     control = ALTERNATE if difference == "copy" else CONTROL
     if difference == "country":

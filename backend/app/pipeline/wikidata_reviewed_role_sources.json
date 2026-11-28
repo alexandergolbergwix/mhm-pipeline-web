@@ -18,6 +18,115 @@
       ]
     }
   ],
+  "990000566780205171": [
+    {
+      "field": "700:3",
+      "name": "מונדולפו, ישמעאל אליעזר",
+      "field_digest": "1f938f8bb79c7b174d8f586d5d5c6a1c7fffa6574170690f3a127c68e7d0eead",
+      "note_field": "561:1",
+      "note_digest": "719a18c0506ccacbd766e21be9ea4f1d4eea237e2814c09cb24b6ec1a4accf62",
+      "property_id": "P3342",
+      "person_qid": "Q142322878",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990000566780205171&scope=KTIV&vid=KTIV",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990000566780205171",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987009582989905171.jsonld"
+      ],
+      "authority_id": "987009582989905171"
+    }
+  ],
+  "990000572690205171": [
+    {
+      "field": "700:2",
+      "name": "מורנו, בנימין רפאל חיים",
+      "field_digest": "cbab3ee0f5311bed1ba0590756f1f2e77f66cf1addfbcdd8bb630d1753db84ee",
+      "note_field": "561:1",
+      "note_digest": "1eada2872cb7dddadd2a6d232e5ddbcdb7b9489893d1d6a4ab8f57206926b390",
+      "property_id": "P3342",
+      "person_qid": "Q142322852",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990000572690205171&scope=KTIV&vid=KTIV",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990000572690205171",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007310564305171.jsonld"
+      ],
+      "authority_id": "987007310564305171"
+    }
+  ],
+  "990000592310205171": [
+    {
+      "field": "700:5",
+      "name": "נסים בן עזרא בן נסים יצחק",
+      "field_digest": "33426dbecfe5a769eb8010d9fb5d4a02c844bcbaa353d76c908d5408c884c057",
+      "note_field": "561:2",
+      "note_digest": "a9075765e0ba674fe940582d04d5466fe9eb882c7ba01ced85531ad70df31290",
+      "property_id": "P3342",
+      "person_qid": "Q142322877",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990000592310205171&scope=KTIV&vid=KTIV",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990000592310205171",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007578818505171.jsonld"
+      ],
+      "authority_id": "987007578818505171"
+    }
+  ],
+  "990000594240205171": [
+    {
+      "field": "700:2",
+      "name": "פינצי, גור אריה בן משה הושעיה",
+      "field_digest": "f0b4ccd870c957320b83f7030910605c2a720a773d413fdbfc2e4da3d3038840",
+      "note_field": "561:2",
+      "note_digest": "170e1853be18aaad03a15658175902685b2e6fcc8ce95f480a8e4a0515f38c1c",
+      "property_id": "P3342",
+      "person_qid": "Q142322848",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990000594240205171&scope=KTIV&vid=KTIV",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990000594240205171",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007307902405171.jsonld"
+      ],
+      "authority_id": "987007307902405171"
+    }
+  ],
+  "990000610900205171": [
+    {
+      "field": "700:3",
+      "name": "שיאר, מיכל בן טעבל",
+      "field_digest": "c4dd9d103b78c88a78a87fab7b8aadf787f45c44bb9aab420b1814913a91512e",
+      "note_field": "561:1",
+      "note_digest": "1e3ec8976e6a1322b29fbfc6e297e0593ceed4a32dfd04e5748a74d24ee419d2",
+      "property_id": "P3342",
+      "person_qid": "Q142322873",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990000610900205171&scope=KTIV&vid=KTIV",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990000610900205171",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007577190705171.jsonld"
+      ],
+      "authority_id": "987007577190705171"
+    }
+  ],
+  "990000629890205171": [
+    {
+      "field": "700:20",
+      "name": "אבוהב, מתתיה בן יצחק",
+      "field_digest": "d7fda2a422ef154549416c173a9ba87ac85c916ad7df5c7332665ba3f20eff58",
+      "note_field": "561:2",
+      "note_digest": "c1855451ed46fc47b63af466cb1b8af24c169d6d47eae24e4a78f2e859e51d6e",
+      "property_id": "P3342",
+      "person_qid": "Q142322872",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990000629890205171&scope=KTIV&vid=KTIV",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990000629890205171",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007574195905171.jsonld",
+        "https://etshaimmanuscripts.nl/items/eh-48-e-27/"
+      ],
+      "authority_id": "987007574195905171"
+    }
+  ],
   "990000641890205171": [
     {
       "field": "700:1",
@@ -28,6 +137,24 @@
       "property_id": "P11603",
       "person_qid": null,
       "legacy_digest": "5cb82e171c0b516ec4031a01af84da0e35ef78982d6b461c19bc7c69424ca73f"
+    }
+  ],
+  "990000790140205171": [
+    {
+      "field": "700:2",
+      "name": "פראנקיטה-הררי, משה בן אברהם",
+      "field_digest": "f12dbf11831e239b621b22f3186c756b13f8365c95470d411baa8bad3e3ba827",
+      "note_field": "561:1",
+      "note_digest": "6d20b91aabd38b73d1fb07d6fccc60ebc567a6bfe42f037a8f8c9b15a44c3b6c",
+      "property_id": "P3342",
+      "person_qid": "Q142322857",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990000790140205171&scope=KTIV&vid=KTIV",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990000790140205171",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007506261105171.jsonld"
+      ],
+      "authority_id": "987007506261105171"
     }
   ],
   "990000825080205171": [
@@ -46,6 +173,21 @@
         "https://iiif.nli.org.il/IIIFv21/FL56373713/full/1050,/0/default.jpg"
       ],
       "folio": "383r"
+    },
+    {
+      "field": "700:5",
+      "name": "שמחה בן אהרן",
+      "field_digest": "6e71843103c76e18c7c816da74cf508cfa5314e978b0c420a06611b7423516a3",
+      "note_field": "561:2",
+      "note_digest": "f996a14f4456f39927a27a5db96d4db3693e5aca2c61d52b248939ceeaff8ec4",
+      "property_id": "P3342",
+      "person_qid": "Q141748472",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990000825080205171&scope=KTIV&vid=KTIV",
+        "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1163"
+      ],
+      "identity_url": "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1163"
     }
   ],
   "990000834140205171": [
@@ -109,6 +251,24 @@
       ]
     }
   ],
+  "990001022280205171": [
+    {
+      "field": "700:1",
+      "name": "חזק, מרדכי בן אבריאל",
+      "field_digest": "bce520920ba53c84c526d8f8ed718ac01637f24d5087c796627bb1376e0306f0",
+      "note_field": "561:1",
+      "note_digest": "49a03054fa9f70f017a0121bbf7f0611fe7c6699351dc074500c33b714a71dcb",
+      "property_id": "P3342",
+      "person_qid": "Q142322855",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001022280205171&scope=KTIV&vid=KTIV",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990001022280205171",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007401280205171.jsonld"
+      ],
+      "authority_id": "987007401280205171"
+    }
+  ],
   "990001132180205171": [
     {
       "field": "700:3",
@@ -126,6 +286,60 @@
         "https://www.ambrosiana.it/il-progetto-culturale-di-federico-borromeo-tra-passato-e-presente/",
         "https://d-nb.info/gnd/119139170"
       ]
+    }
+  ],
+  "990001205840205171": [
+    {
+      "field": "700:6",
+      "name": "אלטירי, חיים בן יחיא",
+      "field_digest": "b59cc2f01596769cf093e06980b3fc15d41fc13ab1ce84652e0ce4854128e564",
+      "note_field": "561:1",
+      "note_digest": "370e7c2152eeb2aa48a327d2b9bb8697070d1d9eefc407f389f28b8d812668e9",
+      "property_id": "P3342",
+      "person_qid": "Q141175664",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001205840205171&scope=KTIV&vid=KTIV",
+        "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1170"
+      ],
+      "identity_url": "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1170"
+    }
+  ],
+  "990001244050205171": [
+    {
+      "field": "700:1",
+      "name": "גרציאנו, אברהם יוסף שלמה בן מרדכי",
+      "field_digest": "d8d39f552c7319761922487f6644e508248d7a60c302529e2d726bca99fa4b06",
+      "note_field": "561:2",
+      "note_digest": "3ba30bec870e1e629ceafbc11dd89e6011a5c85a2eaa1d6798509b547ff2f70a",
+      "property_id": "P3342",
+      "person_qid": "Q142322861",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001244050205171&scope=KTIV&vid=KTIV",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990001244050205171",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007519259305171.jsonld",
+        "https://real-eod.mtak.hu/20364/7/Kaufmann_catalogue_REAL_vegleges.pdf"
+      ],
+      "authority_id": "987007519259305171"
+    }
+  ],
+  "990001245530205171": [
+    {
+      "field": "700:2",
+      "name": "פג'וטו, חי משה בן חיים הלל",
+      "field_digest": "304b6c278c1371d61b6f7a97c1611cee5c26452d302486644a5a63e57788162d",
+      "note_field": "561:2",
+      "note_digest": "5e9cbc129bcbac27cb025179a94c97d8c9245651188bad3c9126dca6c34128da",
+      "property_id": "P3342",
+      "person_qid": "Q142322850",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001245530205171&scope=KTIV&vid=KTIV",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990001245530205171",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007308002605171.jsonld"
+      ],
+      "authority_id": "987007308002605171"
     }
   ],
   "990001252810205171": [
@@ -146,6 +360,57 @@
       ],
       "folio": "1r",
       "authority_id": "987007264276405171"
+    },
+    {
+      "field": "700:2",
+      "name": "בסן, יוסף דוד בן יעקב חי",
+      "field_digest": "15119b26da3c6137503e8904f318892ca85902b5d922e0215ee94139d7695faa",
+      "note_field": "561:2",
+      "note_digest": "194e981ed402e26b20685a4ff4e64d2c6fcaec6d95bd4c2212f38494bc598e3c",
+      "property_id": "P3342",
+      "person_qid": "Q142322851",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001252810205171&scope=KTIV&vid=KTIV",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990001252810205171",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007310507405171.jsonld"
+      ],
+      "authority_id": "987007310507405171"
+    }
+  ],
+  "990001253400205171": [
+    {
+      "field": "700:1",
+      "name": "הוניק, יצחק בן אלכסנדר",
+      "field_digest": "d11344094d11190b2c4b3cf1144c4b527ef165ceb59828bb2cb5587596731e9b",
+      "note_field": "561:2",
+      "note_digest": "579ffc5aba2f00a95cffebcaa65387a1a6b95de453f7b2dd7c98f1bedc6cd263",
+      "property_id": "P3342",
+      "person_qid": "Q141953257",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001253400205171&scope=KTIV&vid=KTIV",
+        "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1223"
+      ],
+      "identity_url": "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1223"
+    }
+  ],
+  "990001304360205171": [
+    {
+      "field": "700:3",
+      "name": "אמסלם, מסעוד",
+      "field_digest": "ad2ce9c2308cf913de6978617ca98f1d83cd0a4ead3a076176f869b3040561da",
+      "note_field": "561:3",
+      "note_digest": "10a571daf5fe64b0f57a4e6dcceec21f21fbb9b18aa91a03742b270303d4270e",
+      "property_id": "P3342",
+      "person_qid": "Q142322846",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001304360205171&scope=KTIV&vid=KTIV",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990001304360205171",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007307363305171.jsonld"
+      ],
+      "authority_id": "987007307363305171"
     }
   ],
   "990001350000205171": [
@@ -229,6 +494,74 @@
       ]
     }
   ],
+  "990001821700205171": [
+    {
+      "field": "700:1",
+      "name": "גרציאנו, אברהם יוסף שלמה בן מרדכי",
+      "field_digest": "d8d39f552c7319761922487f6644e508248d7a60c302529e2d726bca99fa4b06",
+      "note_field": "561:1",
+      "note_digest": "614d23f9d29625a96a86b139f9db1c9626d7c7e595b620a593f34420e1a43b4b",
+      "property_id": "P3342",
+      "person_qid": "Q142322861",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001821700205171&scope=KTIV&vid=KTIV",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990001821700205171",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007519259305171.jsonld",
+        "https://real-eod.mtak.hu/20364/7/Kaufmann_catalogue_REAL_vegleges.pdf"
+      ],
+      "authority_id": "987007519259305171"
+    }
+  ],
+  "990001827870205171": [
+    {
+      "field": "700:3",
+      "name": "גברא, יחיא בן דוד",
+      "field_digest": "c3309a1e2deba48c62c34a10f34b60adf9f3b84946e63cb2d3df9afe925471a5",
+      "note_field": "561:1",
+      "note_digest": "b12fe7b613636d9bbfa482b5c6c0e0454e967a2fa65fa8ef158444d35b30f411",
+      "property_id": "P3342",
+      "person_qid": "Q141953252",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001827870205171&scope=KTIV&vid=KTIV",
+        "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1207"
+      ],
+      "identity_url": "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1207"
+    }
+  ],
+  "990001875220205171": [
+    {
+      "field": "700:4",
+      "name": "אלחמדי, יחיא בן דוד",
+      "field_digest": "5128f5d737221edbf02cf734acee6fac2de741707b6d08b0d856da84930b1251",
+      "note_field": "561:2",
+      "note_digest": "19c0685857453f362b216ee05da7b11cdba69ef7d44fb27525da8f6860c9136b",
+      "property_id": "P3342",
+      "person_qid": "Q141748474",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001875220205171&scope=KTIV&vid=KTIV",
+        "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1137"
+      ],
+      "identity_url": "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1137"
+    },
+    {
+      "field": "700:5",
+      "name": "אלחמדי, יוסף בן דוד",
+      "field_digest": "4ae7ae0e02c01c7bac9a3d9a3953c8d0fc04b7997d8fee56ad626844bf976054",
+      "note_field": "561:3",
+      "note_digest": "97bae5df50423dc8ca72a70d0343543e543dcd3420c9085f995f1d8db3dd80db",
+      "property_id": "P3342",
+      "person_qid": "Q141953245",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001875220205171&scope=KTIV&vid=KTIV",
+        "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1125"
+      ],
+      "identity_url": "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1125"
+    }
+  ],
   "990001922610205171": [
     {
       "field": "700:1",
@@ -241,6 +574,25 @@
       "legacy_digest": "0061e340f683defeec30ac52448284d4a14829684d2fadffefd7960aa90c4ed8",
       "role_qid": "Q136357543",
       "excluded_qid": "Q328748"
+    }
+  ],
+  "990001949060205171": [
+    {
+      "field": "700:2",
+      "name": "ענתבי, יעקב בן דוד",
+      "field_digest": "e5745e739db1a8040542b6372428dcd59a922b721c6047bba744619f2ee2bf3d",
+      "note_field": "561:2",
+      "note_digest": "4c7fa9b58f0b6f0ee176c139806547abb40c1c73b6aeacb8518816036d290c8e",
+      "property_id": "P3342",
+      "person_qid": "Q6581091",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001949060205171&scope=KTIV&vid=KTIV",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990001949060205171",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007525282105171.jsonld",
+        "https://antebi.org/data/files/books/%D7%A4%D7%A8%D7%A1%D7%95%D7%9E%D7%99%D7%9D%20%D7%95%D7%9B%D7%AA%D7%91%D7%99%20%D7%99%D7%93%20%D7%91%D7%9E%D7%A9%D7%A4%D7%97%D7%AA%20%D7%A2%D7%A0%D7%AA%D7%91%D7%99%2025.4.09.pdf"
+      ],
+      "hebrew_sitelink": "יעקב ענתיבי"
     }
   ],
   "990025903200205171": [
@@ -260,6 +612,21 @@
         "https://www.medaon.de/pdf/medaon_27_mampieri.pdf#page=7",
         "https://d-nb.info/gnd/140142916"
       ]
+    },
+    {
+      "field": "700:2",
+      "name": "אלטינו, אלישע בן חיים רפאל",
+      "field_digest": "c12a96438623257ff44643ab66979169890dba16390b9b37a324ec34e7748c14",
+      "note_field": "561:1",
+      "note_digest": "c43ab0cf234e05f189dd59023e5dfd186e33774aa19955ed455ef2cecdc22dec",
+      "property_id": "P3342",
+      "person_qid": "Q141748475",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990025903200205171&scope=KTIV&vid=KTIV",
+        "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1169"
+      ],
+      "identity_url": "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1169"
     }
   ],
   "990025916320205171": [
@@ -281,6 +648,25 @@
       ]
     }
   ],
+  "990027840460205171": [
+    {
+      "field": "700:4",
+      "name": "רבינוביץ, צבי מאיר בן שלמה",
+      "field_digest": "ab45f43c81ec0d4e2fdec0a843248a56942e77ea4679b34759b74b6b9fbd34ba",
+      "note_field": "561:1",
+      "note_digest": "95ba9d27e041245c9ace7943eb2715f7fd42fe3bd067c33bb4b3d81e7b27604f",
+      "property_id": "P3342",
+      "person_qid": "Q142322867",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990027840460205171&scope=KTIV&vid=KTIV",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990027840460205171",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007523016505171.jsonld",
+        "https://www.nli.org.il/en/a-topic/987007554974105171"
+      ],
+      "authority_id": "987007523016505171"
+    }
+  ],
   "990034232700205171": [
     {
       "field": "700:4",
@@ -295,6 +681,41 @@
         "https://www.nli.org.il/he/a-topic/987007504558605171",
         "https://www.nli.org.il/en/discover/manuscripts/hebrew-manuscripts/viewerpage?vid=NNL_ALEPH990000633940205171"
       ]
+    }
+  ],
+  "990036191450205171": [
+    {
+      "field": "700:2",
+      "name": "אלחמדי, מוסא בן יחיא",
+      "field_digest": "5d91a2ff04205041d462845d99d92450af705936ddf6f048b451461bd87f5f36",
+      "note_field": "500:2",
+      "note_digest": "623c07bbf2f9a38cea4037e1f7c572a303e554bab2a9916105e95105b9ddadf3",
+      "property_id": "P3342",
+      "person_qid": "Q142322865",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990036191450205171&scope=KTIV&vid=KTIV",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990036191450205171",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007521173805171.jsonld"
+      ],
+      "authority_id": "987007521173805171"
+    },
+    {
+      "field": "700:4",
+      "name": "מזור, צילה",
+      "field_digest": "b89be22721062c89e58339cf3bf744b074b68e66c4c4bf70f1e8f1e5a6eefd96",
+      "note_field": "561:1",
+      "note_digest": "4e0a5e24361005c0696fe14236d4361215e12401eec05d24ae3f74efee4ae143",
+      "property_id": "P3342",
+      "person_qid": "Q142322881",
+      "role_qid": "Q136357543",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990036191450205171&scope=KTIV&vid=KTIV",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990036191450205171",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007519149905171.jsonld",
+        "https://www.nli.org.il/en/archives/NNL_ARCHIVE_AL990031541870205171/NLI"
+      ],
+      "authority_id": "987007519149905171"
     }
   ]
 }

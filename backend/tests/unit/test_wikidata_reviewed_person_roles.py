@@ -203,6 +203,40 @@ def test_live_audit_accepts_exact_reviewed_role_and_its_source(owner_review):
     del without_folio["claims"]["P3342"][0]["references"][0]["snaks"]["P304"]
     (case,) = people_role_cases(record, without_folio, {PERSON: entity})
     assert not case["verified"]
+    unproved_shelfmark = deepcopy(target)
+    unproved_shelfmark["claims"]["P3342"][0]["qualifiers"]["P217"] = [
+        build(WikidataStatement("P217", "unproved", "string"))["mainsnak"],
+    ]
+    (case,) = people_role_cases(record, unproved_shelfmark, {PERSON: entity})
+    assert not case["verified"]
+
+
+@pytest.mark.parametrize("identity", ["hmo", "hewiki"])
+def test_audit_requires_reviewed_identity_for_owner_without_mazal(owner_review, monkeypatch, identity):
+    record, _, proof = owner_review
+    build = repair_claim_builder()
+    entity = {"id": PERSON, "claims": {"P31": [build(WikidataStatement("P31", "Q5", "item"))]}}
+    if identity == "hmo":
+        url = "https://mhm-hmo.wikibase.cloud/wiki/Item:Q123"
+        proof = replace(proof, authority_id=None, identity_url=url)
+        binding = {"claims": {**entity["claims"], "P2888": [build(WikidataStatement("P2888", url, "url"))]}}
+    else:
+        title = "יעקב ענתיבי"
+        proof = replace(proof, authority_id=None, hebrew_sitelink=title)
+        binding = {"sitelinks": {"hewiki": {"title": title}}}
+    monkeypatch.setitem(reviewed._REVIEWED, CONTROL, (proof,))
+    role = build(proof.statement(CONTROL))
+    role["id"] = "Q123$owner"
+    target = {"id": "Q123", "lastrevid": 5, "claims": {
+        "P3959": [build(WikidataStatement("P3959", CONTROL, "external-id"))],
+        "P3342": [role],
+    }}
+
+    (missing,) = people_role_cases(record, target, {PERSON: entity})
+    (matched,) = people_role_cases(record, target, {PERSON: {**entity, **binding}})
+
+    assert not missing["verified"]
+    assert matched["verified"]
 
 
 def test_exclusion_preserves_other_roles_and_rejects_local_alias(owner_review, monkeypatch):
@@ -304,5 +338,22 @@ def test_former_owner_gate_rebuilds_reviewed_710_claim_from_its_proof():
     item = _item(changed, expected)
 
     strip_unproved_person_roles([item], {}, PersonProofs({CONTROL: [proof]}))
+
+    assert item.statements[1:] == [expected]
+
+def test_former_owner_gate_rebuilds_reviewed_700_claim_from_its_proof(owner_review):
+    from app.pipeline.wikidata_person_authority_proof import PersonProofs, strip_unproved_person_roles
+
+    record, _, proof = owner_review
+    expected = proof.statement(CONTROL)
+    changed = replace(
+        expected,
+        qualifiers=[*expected.qualifiers, {"property": "P217", "value": "unproved", "type": "string"}],
+        references=[{"property": "P854", "value": "https://example.org/unproved", "type": "url"}],
+        reference_blocks=[],
+    )
+    item = _item(changed, expected)
+
+    strip_unproved_person_roles([item], {CONTROL: record}, PersonProofs())
 
     assert item.statements[1:] == [expected]

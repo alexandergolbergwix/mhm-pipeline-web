@@ -546,16 +546,19 @@ def strip_unproved_person_roles(items, records, proofs: PersonProofs) -> None:
             qid = person.existing_qid if person else value
             names = {name for v in _statement_values(st.qualifiers, "P1932") for name in _names(v)}
             shelfmarks = _statement_values(st.qualifiers, "P217")
-            owner_proofs = []
+            owner_claims = []
 
             def supports_role(cn: str) -> bool:
-                if item.entity_type == "manuscript" and any(
-                    proof.person_qid and proof.person_qid == qid and proof.property_id == st.property_id
-                    and roles == ({proof.role_qid} if proof.role_qid else set())
-                    and (not names or names & _names(proof.name))
-                    for proof in reviewed_roles(cn, records.get(cn, {}))
-                ):
-                    return True
+                if item.entity_type == "manuscript":
+                    for proof in reviewed_roles(cn, records.get(cn, {})):
+                        if (
+                            proof.person_qid == qid and proof.person_qid and proof.property_id == st.property_id
+                            and roles == ({proof.role_qid} if proof.role_qid else set())
+                            and (not names or names & _names(proof.name))
+                        ):
+                            if proof.is_marc_700_former_owner:
+                                owner_claims.append(proof.statement(cn))
+                            return True
                 matches = [
                     proof for proof in proofs.by_control.get(cn, ())
                     if proof.property_id == st.property_id
@@ -574,16 +577,15 @@ def strip_unproved_person_roles(items, records, proofs: PersonProofs) -> None:
                 if len(matches) != 1:
                     return False
                 if matches[0].holding_shelfmarks is not None:
-                    owner_proofs.append((cn, matches[0]))
+                    owner_claims.append(proven_710_statement(cn, replace(matches[0], qid=value)))
                 return True
 
             controls = _controls_for_statement(st, item)
             if controls and all(supports_role(cn) for cn in controls):
-                if not owner_proofs:
+                if not owner_claims:
                     retained.append(st)
                 elif len(controls) == 1:
-                    (cn, proof), = owner_proofs
-                    verified = proven_710_statement(cn, replace(proof, qid=value))
+                    verified, = owner_claims
                     verified.rank = st.rank
                     if verified not in retained:
                         retained.append(verified)

@@ -880,18 +880,27 @@ def people_role_cases(
             role_qid = _ROLE_QUALIFIERS.get(role)
             verified_source = reviewed_claims.get((occurrence, pid, role_qid))
             excluded_qid = verified_source.excluded_qid if verified_source else None
+            reviewed_owner = verified_source and verified_source.is_marc_700_former_owner
+            reviewed_targets = set()
             if verified_source and verified_source.person_qid and not uncertain:
                 urls = (nli_catalog_url(cn), *verified_source.urls)
-                linked_proven.update(
+                reviewed_targets = {
                     claim["value"] for claim in _live_claims(target, verified_source.property_id)
                     if claim["value"] == verified_source.person_qid
-                    and "Q5" in _links(entities.get(claim["value"], {}), "P31")
+                    and "Q5" in _links(candidate := entities.get(claim["value"], {}), "P31")
                     and (verified_source.authority_id is None
-                         or mazal_identifier(entities[claim["value"]]) == verified_source.authority_id)
+                         or mazal_identifier(candidate) == verified_source.authority_id)
+                    and (verified_source.identity_url is None
+                         or verified_source.identity_url in _claim_values(candidate, "P2888"))
+                    and (verified_source.hebrew_sitelink is None or verified_source.hebrew_sitelink
+                         == candidate.get("sitelinks", {}).get("hewiki", {}).get("title"))
                     and _qualifier_values(claim, "P3831") == ([role_qid] if role_qid else [])
                     and _qualifier_values(claim, "P1932") == [verified_source.name]
+                    and (not reviewed_owner
+                         or {q["property"] for q in claim["qualifiers"]} == {"P1932", "P3831"})
                     and has_linked_source(claim, cn, *urls, folio=verified_source.folio)
-                )
+                }
+                linked_proven.update(reviewed_targets)
             authority_proven = set(linked_proven)
             if role in _DATED_AUTHORITY_ROLES and not uncertain and not source_ids and not source_qids:
                 pid = "P50" if role == "author" else "P11603" if role == "scribe" else "P3342"
@@ -950,6 +959,8 @@ def people_role_cases(
                         authority_rows=authority_rows, viaf_sources=viaf_sources, gnd_sources=gnd_sources,
                         lc_headings=lc_headings,
                     )
+            if reviewed_owner:
+                verified_link = role_present and matches[0][0]["value"] in reviewed_targets
             if reviewed_author and reviewed_author.retired_text_id and any(
                 claim.get("id") == reviewed_author.retired_text_id and claim.get("rank") != "deprecated"
                 for claim in target.get("claims", {}).get("P2093", [])

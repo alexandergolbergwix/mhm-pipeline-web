@@ -1464,3 +1464,8 @@ Verify jobs pass `source` (`legacy`|`canonical`) and `approved_only` with
      Check the reviewed MARC 710 field, the evidence for the copy, and the independent person authority.
      Require a city in `$x` when the reviewed Ktiv entry records a country in `$c`.
      *Why:* the former rule rejected the country in catalogued personal owner entries.
+
+253. **R253 — Restore reviewed MARC 700 former-owner claims from the proof (W-396).**
+     Check the exact personal heading and public provenance note for the copy.
+     Use the reviewed qualifiers and citations after the builder applies overrides.
+     *Why:* a valid owner can still have a false shelfmark or an unsupported citation.
