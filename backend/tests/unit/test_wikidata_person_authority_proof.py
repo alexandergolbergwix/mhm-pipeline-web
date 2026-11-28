@@ -4,6 +4,7 @@ import pytest
 
 from app.pipeline.wikidata_gila_authority_reads import MazalPersonAuthority
 from app.pipeline.wikidata_person_authority_proof import (
+    apply_proven_710_owners,
     collect_person_proofs,
     strip_unproved_person_ids,
     strip_unproved_person_roles,
@@ -170,3 +171,31 @@ def test_builder_retains_the_adler_claim_only_with_exact_710_proof(difference):
     source = {CONTROL: record}
     strip_unproved_person_roles(items, source, collect_person_proofs(source, authorities))
     assert any(s.property_id == "P3342" and s.value == "Q1170731" for s in manuscript.statements) is (difference is None)
+
+
+@pytest.mark.parametrize("old_projection", [False, True])
+def test_full_710_proof_supplies_the_role_or_shelfmark_when_flat_source_omits_it(old_projection):
+    heading = "Adler, Elkan Nathan"
+    aid = "987007257445105171"
+    source = {CONTROL: {"marc_occurrences": [
+        field("710", 1, [("a", heading), ("e", "former owner")]),
+        field("942", 1, [("a", heading), ("z", "Ms. 858")]),
+    ]}}
+    authority = {aid: MazalPersonAuthority(frozenset({heading}), "1861-1946")}
+    item = WikidataItem(entity_type="manuscript", local_id="ms", statements=[
+        WikidataStatement("P3959", CONTROL, "external-id"),
+    ])
+    if old_projection:
+        item.statements.append(WikidataStatement(
+            "P3342", "Q1170731", "item",
+            qualifiers=[{"property": "P3831", "value": Q_FORMER_OWNER_ROLE, "type": "item"}],
+        ))
+    proofs = collect_person_proofs(source, authority)
+    apply_proven_710_owners([item], proofs)
+    apply_proven_710_owners([item], proofs)
+    strip_unproved_person_roles([item], source, proofs)
+    (role,) = [s for s in item.statements if s.property_id == "P3342"]
+    assert role.value == "Q1170731"
+    assert [s["value"] for s in role.qualifiers if s["property"] == "P217"] == ["Ms. 858"]
+    if not old_projection:
+        assert any(s["property"] == "P3959" and s["value"] == CONTROL for s in role.references)

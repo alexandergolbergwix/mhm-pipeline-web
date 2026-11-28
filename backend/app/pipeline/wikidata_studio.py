@@ -62,7 +62,7 @@ logger = logging.getLogger(__name__)
 # v14: colophon field labels (957/590/500) stripped at ingest and the
 # record-author fallback limited to the main or sole content work
 # (Rule W-300) — cached rows built before those fixes must not upload.
-WIKIDATA_STUDIO_BUILD_SCHEMA = "source-aware-works-v32"
+WIKIDATA_STUDIO_BUILD_SCHEMA = "source-aware-works-v33"
 
 
 def _fingerprint_hash(value: Any) -> str:
@@ -431,6 +431,10 @@ def _build_native_sync(
 
     records_by_cn = {str(record.get("_control_number") or ""): record for record in records}
     apply_reviewed_person_roles(items, records_by_cn)
+    if person_proofs is not None:
+        from app.pipeline.wikidata_person_authority_proof import apply_proven_710_owners
+
+        apply_proven_710_owners(items, person_proofs)
     if should_cancel is not None:
         should_cancel()
 

@@ -370,6 +370,39 @@ def strip_unproved_person_ids(items, proofs: PersonProofs, *, reviewed_ids=froze
     return saved
 
 
+def apply_proven_710_owners(items, proofs: PersonProofs) -> None:
+    """Carry a proved 710 role onto its copy before the curator overrides."""
+    from app.pipeline.wikidata_gila_authority_reads import mazal_authority_url
+    from converter.wikidata.property_mapping import nli_reference
+
+    for item in items:
+        if item.entity_type != "manuscript" or len(controls := _controls(item)) != 1:
+            continue
+        control, = controls
+        for proof in proofs.by_control.get(control, ()):
+            if not proof.qid or proof.holding_shelfmarks is None:
+                continue
+            matches = [
+                statement for statement in item.statements
+                if statement.property_id == proof.property_id and statement.value == proof.qid
+                and _statement_values(statement.qualifiers, "P3831") == {proof.role_qid}
+            ]
+            shelfmark = [
+                {"property": "P217", "value": next(iter(proof.holding_shelfmarks)), "type": "string"},
+            ] if len(proof.holding_shelfmarks) == 1 else []
+            if matches:
+                if len(matches) == 1 and matches[0].rank != "deprecated" and not _statement_values(matches[0].qualifiers, "P217"):
+                    matches[0].qualifiers.extend(shelfmark)
+                continue
+
+            (_, aid), = proof.identifiers
+            item.statements.append(WikidataStatement(
+                proof.property_id, proof.qid, "item",
+                qualifiers=[{"property": "P3831", "value": proof.role_qid, "type": "item"}, *shelfmark],
+                references=[*nli_reference(control), {"property": "P854", "value": mazal_authority_url(aid), "type": "url"}],
+            ))
+
+
 def strip_unproved_person_roles(items, records, proofs: PersonProofs) -> None:
     """Accept only the target proven for this copy's exact role, or its reviewed role."""
     from app.pipeline.wikidata_gila_linked_people import COPY_ROLE_PROPERTIES

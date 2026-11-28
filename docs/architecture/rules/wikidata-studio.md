@@ -4688,6 +4688,9 @@ Require the named owner's public MARC 561 note or a matching MARC 942 shelfmark 
 Check the same name in the independent MAZAL person record.
 Accept the identity with an exact MARC authority ID, exact life dates, or the reviewed Adler identity.
 Reject conflicting IDs, dates, and shelfmarks.
+Carry a proved link to an existing person from the full MARC record when the older build input omits it.
+Add the single proved owner shelfmark to the draft when the draft omits it.
+Apply curator overrides after this step.
 
 The build and audit use the same proof rule. The audit also checks the live human item and the reference for the exact manuscript.
 Count unresolved personal entries as open cases. Keep institutions and current owners in the holdings checks.

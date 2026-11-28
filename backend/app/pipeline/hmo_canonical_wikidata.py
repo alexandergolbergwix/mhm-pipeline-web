@@ -50,7 +50,7 @@ from converter.wikidata.property_mapping import (
 
 from app.pipeline.hmo_canonical import CanonicalHmoEntity, assert_canonical_entities
 from app.pipeline.wikidata_person_authority_proof import (
-    PersonProofs, strip_unproved_person_ids, strip_unproved_person_roles,
+    PersonProofs, apply_proven_710_owners, strip_unproved_person_ids, strip_unproved_person_roles,
 )
 from app.pipeline.marc_verify_context import (
     canonical_control_number,
@@ -389,7 +389,7 @@ def canonical_wikidata_fingerprint(
     # fails: 62-claim spam drowned P31 in the judge prompt).
     # v17 — sole-content-work author fallback and colophon label stripping
     # (Rule W-300); canonical rows built before them must not revalidate.
-    salt = "hmo-wikidata-v35:"  # Require proof for person authorities and roles.
+    salt = "hmo-wikidata-v36:"  # Require proof for person authorities and roles.
     if enrichment_fingerprint:
         salt = f"{salt}enrich={enrichment_fingerprint}:"
     return hashlib.sha256((salt + payload).encode()).hexdigest()
@@ -1746,6 +1746,9 @@ def build_canonical_studio_result(
     _disambiguate_shared_manuscript_labels(native_items, context)
     _sanitize_work_authors_against_context(native_items, context)
     entities_by_local_id = {entity.local_id: entity for entity in materialized}
+    person_proofs = context.person_proofs if context is not None else None
+    if person_proofs is not None:
+        apply_proven_710_owners(native_items, person_proofs)
 
     if overrides:
         for item in native_items:
@@ -1836,7 +1839,6 @@ def build_canonical_studio_result(
             )
         ]
 
-    person_proofs = context.person_proofs if context is not None else None
     awaiting_review = []
     if person_proofs is not None:
         reviewed_choices = {
