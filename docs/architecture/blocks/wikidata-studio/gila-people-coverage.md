@@ -151,3 +151,11 @@ A build can reuse proof from a live audit of the same source snapshot.
 The gate keeps exact reviewed roles after the build applies overrides.
 An unresolved source role stays in the audit even when the build omits the public link.
 The build keeps a source-attested work author name as text if the item link lacks proof.
+
+### MARC 710 former owners
+
+Ktiv can place a personal former owner in MARC 710.
+The shared proof check requires the exact role and a public MARC 561 note or matching MARC 942 shelfmark.
+It checks the named person in MAZAL and requires a direct identifier, two exact life dates, or the reviewed Adler identity.
+The live audit also requires a human target, the verified MAZAL ID, and a citation for the exact manuscript.
+The person audit counts unresolved personal entries. The holdings checks still cover institutions and current owners.

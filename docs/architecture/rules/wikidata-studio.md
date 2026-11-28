@@ -4678,3 +4678,18 @@ Keep a source-attested author name as text when the item link lacks proof.
 The exact Troki author link requires MARC 100, the full heading, and the author role.
 Check the exact life dates against the MAZAL record.
 Bind the proof to the reviewed work and author targets.
+
+## Rule W-394 — Verify former owners in MARC 710
+
+The person audit skipped MARC 710. The proof check then removed sourced Elkan Nathan Adler links from the build.
+
+Read a personal MARC 710 heading with the exact former-owner role.
+Require the named owner's public MARC 561 note or a matching MARC 942 shelfmark for the copy.
+Check the same name in the independent MAZAL person record.
+Accept the identity with an exact MARC authority ID, exact life dates, or the reviewed Adler identity.
+Reject conflicting IDs, dates, and shelfmarks.
+
+The build and audit use the same proof rule. The audit also checks the live human item and the reference for the exact manuscript.
+Count unresolved personal entries as open cases. Keep institutions and current owners in the holdings checks.
+
+See [People, roles, and authority links](../blocks/wikidata-studio/gila-people-coverage.md).

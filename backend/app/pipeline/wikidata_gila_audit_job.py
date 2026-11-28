@@ -266,12 +266,14 @@ async def _read_mazal_role_authorities(entities, manuscript_qids, work_qids):
     return await read_mazal_headings(identifiers)
 
 
-async def _read_catalogue_role_evidence(entities, mappings, work_qids):
+async def _read_catalogue_role_evidence(entities, mappings, work_qids, people_marc):
     from app.pipeline.wikidata_gila_authority_reads import mazal_identifier, read_mazal_people
     from app.pipeline.wikidata_gila_catalogue_authority import (
         REVIEWED_SCRIBE_SOURCES, cited_catalogue_identities, read_catalogue_authority_records,
     )
-    from app.pipeline.wikidata_gila_people import catalogue_mazal_names
+    from app.pipeline.wikidata_gila_people import _qualifier_values, catalogue_mazal_names
+    from app.pipeline.wikidata_person_authority_proof import owner_710_authority_ids
+    from converter.wikidata.property_mapping import Q_FORMER_OWNER_ROLE
 
     manuscript_qids = set(mappings.values())
     work_qids = set(work_qids) | _geographic_context(entities, manuscript_qids, ("P1574",))
@@ -286,8 +288,15 @@ async def _read_catalogue_role_evidence(entities, mappings, work_qids):
         if (proof := REVIEWED_SCRIBE_SOURCES.get((cn, identifier))) and proof.corroborating_control
     }
     records = await read_catalogue_authority_records(pairs | corroboration)
+    owner_ids = owner_710_authority_ids(people_marc.values())
+    owner_ids.update(
+        aid for pid, claim in _cited_person_roles(entities, manuscript_qids, ())
+        if pid == "P3342" and _qualifier_values(claim, "P3831") == [Q_FORMER_OWNER_ROLE]
+        and (aid := mazal_identifier(entities.get(claim["value"], {})))
+    )
     profiles = await read_mazal_people(
-        {identifier for _, identifier in records}, source_names=catalogue_mazal_names(records.values()),
+        owner_ids | {identifier for _, identifier in records},
+        source_names=catalogue_mazal_names(records.values()),
     )
     return profiles, records
 
@@ -662,7 +671,7 @@ async def _run_audit(job_id: uuid.UUID, entities: PublicAuditSnapshot) -> None:
         (viaf_sources, lc_headings, lc_death_years), mazal_headings, (mazal_people, catalogue_records) = await asyncio.gather(
             _read_cited_authority_sources(entities, mappings.values(), work_qids),
             _read_mazal_role_authorities(entities, mappings.values(), work_qids),
-            _read_catalogue_role_evidence(entities, mappings, work_qids),
+            _read_catalogue_role_evidence(entities, mappings, work_qids, people_marc),
         )
         from app.pipeline.wikidata_gila_bibframe_people import cited_frame_controls, read_bibframes
         from app.pipeline.wikidata_gila_linked_people import cited_bib_controls, read_linked_bibs

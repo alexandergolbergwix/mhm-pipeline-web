@@ -5,17 +5,20 @@ from __future__ import annotations
 import re
 from collections import defaultdict
 from collections.abc import Mapping
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 from app.pipeline import marc_occurrences as marc
 from app.pipeline.marc_verify_context import canonical_control_number, index_marc_records
 from converter.authority.evidence import normalize_authority_id
 from converter.wikidata import troki_author_repair as troki
 from converter.wikidata.item_models import WikidataItem, WikidataStatement, merge_statement_references
+from converter.wikidata.property_mapping import Q_FORMER_OWNER_ROLE
 
 IDENTIFIER_PROPERTIES = frozenset({"P8189", "P214", "P244", "P227", "P213", "P268"})
 _QID = re.compile(r"Q[1-9][0-9]*")
 _LOCAL = "__LOCAL:"
+
+_ADLER_NAME = "Adler, Elkan Nathan"
 
 
 @dataclass
@@ -34,6 +37,7 @@ class PersonProof:
     qid: str | None = None
     work_qid: str | None = None
     work_title: str = ""
+    holding_shelfmarks: frozenset[str] | None = None
 
 
 def _names(value: object) -> set[str]:
@@ -95,6 +99,83 @@ def _troki_author_proof(row, variants, title, roles, explicit, authorities) -> P
     )
 
 
+def _reviewed_710_identity(variants):
+    from converter.wikidata.person_projection import audited_person_authority
+
+    if any(_ADLER_NAME in marc.values(variant, "a") for variant in variants):
+        return audited_person_authority(_ADLER_NAME)
+    return None
+
+
+def owner_710_authority_ids(records) -> set[str]:
+    from app.pipeline.wikidata_gila_people import _authority_ids, _person_occurrences
+
+    identifiers = set()
+    for record in records:
+        for row, variants in _person_occurrences(record, include_710=True):
+            if row["tag"] != "710":
+                continue
+            identifiers.update(aid for prop, aid in _authority_ids(variants) if prop == "P8189")
+            if reviewed := _reviewed_710_identity(variants):
+                identifiers.add(str(reviewed["mazal_id"]))
+    return identifiers
+
+
+def former_owner_710_proof(record, row, variants, authorities) -> PersonProof | None:
+    """Verify the exact copy role and a personal MAZAL authority for a 710 heading."""
+    from app.pipeline.wikidata_gila_people import (
+        _authority_ids, _exact_life_dates, _row_roles, exact_person_years,
+    )
+
+    if (
+        _row_roles(row, variants) != ["former owner"]
+        or row["indicators"][1] == "2"
+        or len(marc.values(row, "a")) != 1
+        or any(marc.values(v, code) for v in variants for code in ("b", "c", "j", "n", "p", "t", "3", "5"))
+        or any("?" in value or "？" in value for v in variants for value in marc.values(v, "a"))
+    ):
+        return None
+    names = frozenset(name for v in variants for value in marc.values(v, "a") for name in _names(value))
+    shelfmarks = frozenset(
+        value.strip()
+        for holding in marc.occurrences(record, "942")
+        if len(marc.values(holding, "a")) == len(marc.values(holding, "z")) == 1
+        and names & _names(marc.values(holding, "a")[0])
+        and not any(marc.values(holding, code) for code in ("3", "5"))
+        for value in marc.values(holding, "z") if value.strip()
+    )
+    if not names or not (shelfmarks or _public_ownership_note(record, names)):
+        return None
+
+    explicit = {aid for prop, aid in _authority_ids(variants) if prop == "P8189"}
+    years = _exact_life_dates(variants)
+    reviewed = _reviewed_710_identity(variants)
+    reviewed_id = str(reviewed["mazal_id"]) if reviewed else None
+    if any(marc.values(v, code) for v in variants for code in ("0", "1")):
+        if len(explicit) != 1 or (reviewed_id and explicit != {reviewed_id}):
+            return None
+        candidates = explicit
+    elif reviewed_id:
+        candidates = {reviewed_id}
+    elif years:
+        candidates = {aid for aid, profile in authorities.items() if exact_person_years(profile.dates) == years}
+    else:
+        return None
+    matches = {
+        aid for aid in candidates if (profile := authorities.get(aid))
+        and any(names & _names(label) for label in profile.preferred_names)
+        and (not any(marc.values(v, "d") for v in variants) or (years and exact_person_years(profile.dates) == years))
+        and not _owner_date_conflicts(record, "former owner", profile.dates)
+    }
+    if len(matches) != 1:
+        return None
+    aid, = matches
+    return PersonProof(
+        names, "P3342", Q_FORMER_OWNER_ROLE, frozenset({("P8189", aid)}),
+        str(reviewed["wikidata_qid"]) if reviewed else None, holding_shelfmarks=shelfmarks,
+    )
+
+
 def collect_person_proofs(records, authorities, audited=()) -> PersonProofs:
     """Accept exact role occurrences with a direct ID or exact identity dates."""
     from app.pipeline.wikidata_gila_linked_people import ROLE_PROPERTIES
@@ -117,7 +198,20 @@ def collect_person_proofs(records, authorities, audited=()) -> PersonProofs:
     for control, record in records.items():
         people = []
         title = _work_title_key(record.get("title", ""))
-        for row, variants in _person_occurrences(record):
+        for row, variants in _person_occurrences(record, include_710=True):
+            if row["tag"] == "710":
+                proof = former_owner_710_proof(record, row, variants, authorities)
+                if proof:
+                    targets = {
+                        match["value"]
+                        for audit in by_occurrence.get((control, marc.source_key(row), "former owner"), ())
+                        if audit.get("property") == "P3342" and proof.names & _names(audit.get("source_value"))
+                        for match in audit.get("matches", ()) if _QID.fullmatch(str(match.get("value", "")))
+                    }
+                    if not proof.qid and len(targets) == 1:
+                        proof = replace(proof, qid=next(iter(targets)))
+                    people.append(proof)
+                continue
             names = frozenset(
                 key for variant in variants for value in marc.values(variant, "a") for key in _names(value)
             )
@@ -201,6 +295,7 @@ async def read_person_proofs(db, run_id, records, matches) -> PersonProofs:
         aid for match in matches
         if match.get("approved") is not False and (aid := normalize_authority_id(match.get("mazal_id")))
     )
+    ids.update(owner_710_authority_ids(source.values()))
     if troki.WORK_SOURCE in source:
         ids.add(troki.AUTHOR_MAZAL_ID)
     authorities = await read_mazal_people(ids)
@@ -309,6 +404,7 @@ def strip_unproved_person_roles(items, records, proofs: PersonProofs) -> None:
             qid = person.existing_qid if person else value
             roles = _statement_values(st.qualifiers, "P3831")
             names = {name for v in _statement_values(st.qualifiers, "P1932") for name in _names(v)}
+            shelfmarks = _statement_values(st.qualifiers, "P217")
             def supports_role(cn: str) -> bool:
                 if item.entity_type == "manuscript" and any(
                     proof.person_qid and proof.person_qid == qid and proof.property_id == st.property_id
@@ -322,6 +418,7 @@ def strip_unproved_person_roles(items, records, proofs: PersonProofs) -> None:
                     if proof.property_id == st.property_id
                     and roles == ({proof.role_qid} if proof.role_qid else set())
                     and (not names or names & proof.names)
+                    and (proof.holding_shelfmarks is None or shelfmarks <= proof.holding_shelfmarks)
                     and (
                         item.entity_type == "manuscript" if st.property_id != "P50"
                         else item.entity_type == "work" and (

@@ -163,7 +163,7 @@ def _relator(value: str) -> str:
     return _RELATORS.get(term, term)
 
 
-def _person_occurrences(record: Mapping) -> list[tuple[dict, list[dict]]]:
+def _person_occurrences(record: Mapping, *, include_710=False) -> list[tuple[dict, list[dict]]]:
     rows = marc.occurrences(record)
     alternates = {
         value[:6]: row for row in rows if row["tag"] == "880"
@@ -172,12 +172,26 @@ def _person_occurrences(record: Mapping) -> list[tuple[dict, list[dict]]]:
     result = []
     for row in rows:
         tag = row["tag"]
-        if tag not in _PERSON_TAGS:
+        if tag not in _PERSON_TAGS and not (include_710 and tag == "710"):
             continue
-        variants = [alternates[f"{tag}-{value[4:6]}"] for value in marc.values(row, "6")
-                    if re.fullmatch(r"880-\d{2}(?:/.*)?", value) and f"{tag}-{value[4:6]}" in alternates]
-        result.append((row, [row, *variants]))
+        variants = [row, *(alternates[f"{tag}-{value[4:6]}"] for value in marc.values(row, "6")
+                    if re.fullmatch(r"880-\d{2}(?:/.*)?", value) and f"{tag}-{value[4:6]}" in alternates)]
+        if tag != "710" or _is_personal_710_owner(row, variants):
+            result.append((row, variants))
     return result
+
+
+def _is_personal_710_owner(row, variants) -> bool:
+    from converter.rdf.rdf_helpers import infer_person_type, is_institutional_name
+
+    if "former owner" not in _row_roles(row, variants):
+        return False
+    names = [name for variant in variants for name in marc.values(variant, "a")]
+    if any(infer_person_type({"field": "710", "name": name}) == "person" for name in names):
+        return True
+    return bool(names) and all(not is_institutional_name(name) for name in names) and any(
+        prop == "P8189" for prop, _ in _authority_ids(variants)
+    )
 
 
 def catalogue_mazal_names(records) -> set[str]:
@@ -671,6 +685,47 @@ def _verified_role_evidence(target, prop, claim):
     }
 
 
+def _owner_710_case(record, row, variants, target, entities, authorities, control, display):
+    from app.pipeline.wikidata_person_authority_proof import _names, former_owner_710_proof
+
+    occurrence = marc.source_key(row)
+    proof = former_owner_710_proof(record, row, variants, authorities)
+    role = "former owner"
+    names = {_heading(value) for variant in variants for value in marc.values(variant, "a")}
+    matches = []
+    proven = []
+    for claim in _live_claims(target, "P3342"):
+        if (
+            _qualifier_values(claim, "P3831") != [Q_FORMER_OWNER_ROLE]
+            or _reference_status([claim], control, live=True) != "source_bound"
+        ):
+            continue
+        candidate = entities.get(claim["value"], {})
+        named_as = _qualifier_values(claim, "P1932")
+        if named_as and (len(named_as) != 1 or not any(_names(named_as[0]) & _names(name) for name in names)):
+            continue
+        shelfmarks = _qualifier_values(claim, "P217")
+        if proof and (not proof.qid or claim["value"] == proof.qid) and (
+            not shelfmarks or (len(shelfmarks) == 1 and shelfmarks[0] in proof.holding_shelfmarks)
+        ) and "Q5" in _links(candidate, "P31") and ("P8189", mazal_identifier(candidate)) in proof.identifiers:
+            proven.append(claim)
+            matches.append(claim)
+        elif names & _actual_name(candidate, claim):
+            matches.append(claim)
+    verified = len(matches) == len(proven) == 1
+    return {
+        "point": 5, "field": occurrence, "source_field": occurrence,
+        "occurrence": occurrence, "source_value": display, "person_role": role,
+        "classification": "identity_or_scope_uncertain",
+        "reason": (
+            "verified_person_authority" if verified else
+            "person_authority_needs_evidence" if len(matches) == 1 else "person_role_needs_evidence"
+        ),
+        "verified": verified, "authority_verified": verified, "role_verified": len(matches) == 1,
+        **(_verified_role_evidence(target, "P3342", proven[0]) if verified else {}),
+    }
+
+
 def people_role_cases(
     raw, manuscript, live_entities, *, authority_rows=(), viaf_sources=None, gnd_sources=None,
     lc_headings=None, lc_death_years=None, mazal_headings=None, mazal_people=None, catalogue_records=None,
@@ -687,18 +742,26 @@ def people_role_cases(
         for proof in reviewed_roles(cn, record)
     } if exact_manuscript else {}
     cases = []
-    occurrences = _person_occurrences(record)
-    for row, variants in occurrences:
+    all_occurrences = _person_occurrences(record, include_710=True)
+    occurrences = [(row, variants) for row, variants in all_occurrences if row["tag"] != "710"]
+    for row, variants in all_occurrences:
         names = marc.values(row, "a")
         if len(names) != 1:
             key = marc.source_key(row)
             cases.append({
                 "point": 5, "source_field": key, "field": key, "occurrence": key,
-                "source_value": " / ".join(names), "person_role": "unassigned",
+                "source_value": " / ".join(names),
+                "person_role": "former owner" if row["tag"] == "710" else "unassigned",
                 "classification": "identity_or_scope_uncertain", "reason": "person_heading_needs_evidence",
             })
             continue
         display = names[0].strip().rstrip(",")
+        if row["tag"] == "710":
+            cases.append(_owner_710_case(
+                record, row, variants, manuscript if exact_manuscript else {}, entities, mazal_people or {},
+                cn, display,
+            ))
+            continue
         source_names = {name for variant in variants for name in marc.values(variant, "a")}
         names = {_heading(name) for name in source_names}
         life_dates = _exact_life_dates(variants)

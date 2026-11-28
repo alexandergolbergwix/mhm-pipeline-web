@@ -1455,3 +1455,7 @@ Verify jobs pass `source` (`legacy`|`canonical`) and `approved_only` with
      Match the authority file to the exact MARC person. Check the specific copy and role before each item link.
      Apply the proof check before identity merges and after overrides.
      *Why:* valid-format identifiers attached to a different person entered the public build.
+
+251. **R251 — Verify MARC 710 former owners with the shared proof rule (W-394).**
+     Check the exact owner role, manuscript, independent person authority, and any cited owner shelfmark.
+     Keep unresolved personal entries in the audit. Check institutional and current owners as holdings.

@@ -9,6 +9,7 @@ from app.pipeline.wikidata_person_authority_proof import (
     strip_unproved_person_roles,
 )
 from converter.wikidata import troki_author_repair as troki
+from converter.wikidata.item_builder import WikidataItemBuilder
 from converter.wikidata.item_models import WikidataItem, WikidataStatement
 from converter.wikidata.property_mapping import Q_FORMER_OWNER_ROLE, Q_SENDER_ROLE
 
@@ -141,3 +142,31 @@ def test_troki_work_link_requires_the_full_source_heading_role_and_authority(dif
     )
     strip_unproved_person_roles([work], source, collect_person_proofs(source, authorities))
     assert any(statement.property_id == "P50" for statement in work.statements) is (difference is None)
+
+
+@pytest.mark.parametrize("difference", [None, "wrong_authority", "wrong_shelfmark", "conflicting_id", "late_copy"])
+def test_builder_retains_the_adler_claim_only_with_exact_710_proof(difference):
+    heading = "Adler, Elkan Nathan"
+    aid = "987007257445105171"
+    owner_fields = [("a", heading), ("e", "former owner")]
+    if difference == "conflicting_id":
+        owner_fields.append(("0", f"(NNL){HAGER_ID}"))
+    raw = {"001": CONTROL, "_control_number": CONTROL, "245$a": "Test work",
+           "710$a": heading, "710$e": "former owner",
+           "marc_occurrences": [
+               field("710", 1, owner_fields, ("2", " ")),
+               field("942", 1, [("a", heading if difference != "wrong_shelfmark" else "Other owner"),
+                                ("z", "Ms. 858")]),
+               field("260", 1, [("c", "1947" if difference == "late_copy" else "1700")]),
+           ]}
+    from app.pipeline.marc_ingest import prepare_record_for_pipeline
+
+    record = prepare_record_for_pipeline(raw)
+    items = WikidataItemBuilder().build_all([record])
+    manuscript = next(item for item in items if item.entity_type == "manuscript")
+    assert any(s.property_id == "P3342" and s.value == "Q1170731" for s in manuscript.statements)
+    preferred_name = "Joseph Alter Hager" if difference == "wrong_authority" else heading
+    authorities = {aid: MazalPersonAuthority(frozenset({preferred_name}), "1861-1946")}
+    source = {CONTROL: record}
+    strip_unproved_person_roles(items, source, collect_person_proofs(source, authorities))
+    assert any(s.property_id == "P3342" and s.value == "Q1170731" for s in manuscript.statements) is (difference is None)

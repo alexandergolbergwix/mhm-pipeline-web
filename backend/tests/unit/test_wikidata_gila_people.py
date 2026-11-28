@@ -8,6 +8,7 @@ from app.pipeline import wikidata_gila_audit_job as audit_job
 from app.pipeline.wikidata_gila_authority_reads import MazalPersonAuthority
 from app.pipeline.wikidata_gila_people import parse_nli_records, people_role_cases
 from app.pipeline.wikidata_publication_prepare_job import audited_batch_params
+from converter.wikidata.property_mapping import Q_FORMER_OWNER_ROLE
 
 CONTROL = "990000403660205171"
 
@@ -1097,3 +1098,61 @@ def test_reviewed_author_correction_retains_the_old_statement_and_requires_exact
     prior["references"] = []
     with pytest.raises(ValueError, match="changed"):
         reviewed_author_text_patch(proof, record, target)
+
+
+@pytest.mark.parametrize("difference", [
+    None, "wrong_person", "wrong_authority", "wrong_heading", "wrong_citation", "wrong_shelfmark",
+    "wrong_role", "wrong_live_shelfmark", "duplicate_claim",
+])
+def test_marc_710_owner_audit_requires_exact_copy_role_and_live_authority(difference):
+    heading = "Adler, Elkan Nathan"
+    aid = "987007257445105171"
+    fields = (
+        _field("710", ("a", heading), ("e", "former owner"))
+        + _field("710", ("a", "Test Library"), ("e", "former owner"))
+        + _field("710", ("a", "Example, William"), ("e", "current owner"))
+        + _field("942", ("a", "Someone Else" if difference == "wrong_shelfmark" else heading), ("z", "Ms. 858"))
+    )
+    record = parse_nli_records(_response(_record(fields)), {CONTROL})[CONTROL]
+    qid = "Q99" if difference == "wrong_person" else "Q1170731"
+    person = {"id": qid, "labels": {"en": {"value": "Elkan Nathan Adler"}}, "claims": {
+        "P31": [_claim({"id": "Q5"})],
+        "P8189": [_claim("987007392804105171" if difference == "wrong_authority" else aid)],
+    }}
+    claim = _claim({"id": qid}, refs=difference != "wrong_citation", qualifiers={
+        "P3831": {"id": "Q99" if difference == "wrong_role" else Q_FORMER_OWNER_ROLE},
+        "P217": "Ms. 999" if difference == "wrong_live_shelfmark" else "Ms. 858",
+    })
+    claim["id"] = "Q10$owner"
+    manuscript = {"id": "Q10", "lastrevid": 12, "claims": {
+        "P3959": [_claim(CONTROL)], "P3342": [claim] * (2 if difference == "duplicate_claim" else 1),
+    }}
+    authority_heading = "Unrelated Person" if difference == "wrong_heading" else heading
+    proof = {aid: MazalPersonAuthority(frozenset({authority_heading}), "1861-1946")}
+    (result,) = people_role_cases(record, manuscript, {qid: person}, mazal_people=proof)
+    assert result["occurrence"] == "710:1"
+    assert result["authority_verified"] is (difference is None)
+    if difference is None:
+        assert result["verified_matches"] == [{"value": qid, "statement_id": "Q10$owner"}]
+
+
+@pytest.mark.parametrize("supplied_id", [True, False])
+def test_710_uses_a_direct_person_authority_without_assuming_a_corporate_name_is_a_person(supplied_id):
+    heading = "Named Owner"
+    aid = "987007392804105171"
+    subfields = [("a", heading), ("e", "fmo")]
+    if supplied_id:
+        subfields.append(("0", f"(NNL){aid}"))
+    fields = _field("710", *subfields) + _field("942", ("a", heading), ("z", "Ms. 99"))
+    record = parse_nli_records(_response(_record(fields)), {CONTROL})[CONTROL]
+    person = {"id": "Q42", "labels": {"en": {"value": heading}}, "claims": {
+        "P31": [_claim({"id": "Q5"})], "P8189": [_claim(aid)],
+    }}
+    manuscript = {"claims": {"P3959": [_claim(CONTROL)], "P3342": [
+        _claim({"id": "Q42"}, qualifiers={"P3831": {"id": Q_FORMER_OWNER_ROLE}}),
+    ]}}
+    authority = {aid: MazalPersonAuthority(frozenset({heading}), "1801-1870")}
+    results = people_role_cases(record, manuscript, {"Q42": person}, mazal_people=authority)
+    assert bool(results) is supplied_id
+    if supplied_id:
+        assert results[0]["authority_verified"]
