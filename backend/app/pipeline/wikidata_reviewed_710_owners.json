@@ -850,6 +850,38 @@
       ]
     }
   },
+  "990001851470205171": {
+    "710:2": {
+      "authority_id": "987007267215105171",
+      "authority_name": "Rosenberg, Heimann",
+      "evidence": {
+        "561:1": "b961058a4e99272794fa7c64adc6ebc7a71e2ec542aeedf5864d2332910982bb",
+        "942:2": "7fe04b64e8df047fc16a2240b9b622455a5c8ff827fdc6fc31a06f97f3c31d55"
+      },
+      "field_digest": "00b9620320224c064bfd3a53d8da95bc874fe7865a7dd33d2e112d08cb300938",
+      "qid": "Q142320957",
+      "reference_urls": [
+        "https://oac.cdlib.org/findaid/ark:/13030/kt696nc01x",
+        "https://www.nli.org.il/he/manuscripts/NNL_ALEPH990001850680205171/NLI"
+      ]
+    }
+  },
+  "990001851480205171": {
+    "710:2": {
+      "authority_id": "987007267215105171",
+      "authority_name": "Rosenberg, Heimann",
+      "evidence": {
+        "561:1": "b961058a4e99272794fa7c64adc6ebc7a71e2ec542aeedf5864d2332910982bb",
+        "942:2": "7fe04b64e8df047fc16a2240b9b622455a5c8ff827fdc6fc31a06f97f3c31d55"
+      },
+      "field_digest": "00b9620320224c064bfd3a53d8da95bc874fe7865a7dd33d2e112d08cb300938",
+      "qid": "Q142320957",
+      "reference_urls": [
+        "https://oac.cdlib.org/findaid/ark:/13030/kt696nc01x",
+        "https://www.nli.org.il/he/manuscripts/NNL_ALEPH990001850680205171/NLI"
+      ]
+    }
+  },
   "990001855990205171": {
     "710:2": {
       "authority_id": "987007267382005171",

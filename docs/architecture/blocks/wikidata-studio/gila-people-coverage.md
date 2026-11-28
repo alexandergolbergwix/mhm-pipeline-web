@@ -172,3 +172,6 @@ The builder adds the exact MARC name as P1932 so it can keep a proved role for a
 The audit requires the reviewed Wikidata person and an exact citation, even when the record has other former owners.
 
 For Yehuda Levi Nahum, the proof uses both the former shelfmark in MARC 942 and the exact entry in his catalogue in MARC 581.
+
+For Heimann Chajim Rosenberg, the proof uses the MARC 561 note, the former holder field, and the UCLA collection guide.
+Ktiv gives the current UCLA shelfmark for each manuscript. The former-owner claim has no former shelfmark.
