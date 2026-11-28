@@ -4742,6 +4742,8 @@ See [People, roles, and authority links](../blocks/wikidata-studio/gila-people-c
 Use a BnF authority if the MARC record and the public copy evidence identify the same person.
 Record the authority property with the review. The audit checks the exact active identifier on the human item.
 The public creation check searches for the BnF ID and stops if other identifiers identify a different item.
+A reviewed owner can also use an approved catalogue entry as the identifier for the person.
+The creation check requires the exact catalogue URL, name, and manuscript scope.
 The builder keeps the role only for the exact MARC fields in the review.
 
 See [People, roles, and authority links](../blocks/wikidata-studio/gila-people-coverage.md).

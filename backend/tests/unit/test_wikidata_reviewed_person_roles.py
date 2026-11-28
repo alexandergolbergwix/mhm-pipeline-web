@@ -211,7 +211,7 @@ def test_live_audit_accepts_exact_reviewed_role_and_its_source(owner_review):
     assert not case["verified"]
 
 
-@pytest.mark.parametrize("identity", ["hmo", "hewiki", "bnf"])
+@pytest.mark.parametrize("identity", ["hmo", "hewiki", "bnf", "teman"])
 def test_audit_requires_reviewed_identity_for_owner_without_mazal(owner_review, monkeypatch, identity):
     record, _, proof = owner_review
     build = repair_claim_builder()
@@ -224,11 +224,18 @@ def test_audit_requires_reviewed_identity_for_owner_without_mazal(owner_review, 
         title = "יעקב ענתיבי"
         proof = replace(proof, authority_id=None, hebrew_sitelink=title)
         binding = {"sitelinks": {"hewiki": {"title": title}}}
-    else:
+    elif identity == "bnf":
         proof = replace(proof, authority_id="10304775g", authority_property_id="P268")
         binding = {"claims": {
             **entity["claims"],
             "P268": [build(WikidataStatement("P268", "10304775g", "external-id"))],
+        }}
+    else:
+        url = "https://teman.org.il/content/12738"
+        proof = replace(proof, authority_id=url, authority_property_id="P973")
+        binding = {"claims": {
+            **entity["claims"],
+            "P973": [build(WikidataStatement("P973", url, "url"))],
         }}
     monkeypatch.setitem(reviewed._REVIEWED, CONTROL, (proof,))
     role = build(proof.statement(CONTROL))

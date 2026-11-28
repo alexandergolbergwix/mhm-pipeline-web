@@ -67,6 +67,21 @@ def test_bnf_person_creation_stops_when_identifiers_disagree() -> None:
         reconcile_creation_identity(reconciler, person)
 
 
+@pytest.mark.parametrize("control", ["990000413580205171", "990000413460205171"])
+def test_araki_authority_requires_the_reviewed_manuscript(control: str) -> None:
+    person = _person()
+    person.labels = {
+        "en": "Aharon ben Shlomo ben Yosef Araki",
+        "he": "אהרן בן שלמה בן יוסף הכהן עראקי",
+    }
+    person.statements[-1] = WikidataStatement("P973", "https://teman.org.il/content/12738", "url")
+    person.records = [control]
+
+    assert any(issue.code == "NO_IDENTIFIER" for issue in validate_item(person)) == (
+        control != "990000413580205171"
+    )
+
+
 @pytest.mark.parametrize("defect", ["unreviewed_url", "wrong_records", "wrong_name", "deprecated"])
 def test_a_person_url_requires_the_exact_reviewed_scope(defect: str) -> None:
     item = _catalogue_scribe()

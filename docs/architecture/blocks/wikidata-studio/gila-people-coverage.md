@@ -211,3 +211,6 @@ A reviewed MARC 700 former owner can use a BnF authority ID (P268).
 The review cites the BnF authority and the evidence for the copy.
 The audit checks the exact P268 value on the human item and checks the qualifiers and citations on the manuscript.
 The publication check stops if the BnF ID and another identifier point to different items.
+An approved catalogue entry can identify a former owner when a standard identifier has a conflict.
+Aharon Araki has the same patronym in the copy and in a dated Yemenite manuscript.
+The authority entry applies only to the reviewed copy.

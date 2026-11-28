@@ -22,6 +22,16 @@ _YAAKOV_CONTROLS = frozenset({
     "990001974710205171", "990001974720205171", "990001975660205171", "990001979390205171",
 })
 REVIEWED_OWNER_AUTHORITIES = {
+    "aharon-araki": ReviewedOwnerAuthority(
+        "Aharon ben Shlomo ben Yosef Araki", "אהרן בן שלמה בן יוסף הכהן עראקי",
+        "https://teman.org.il/content/12738",
+        frozenset({"990000413580205171"}),
+        (
+            "https://teman.org.il/en/content/12738",
+            "https://teman.org.il/ar/content/12738",
+            "https://www.teman.org.il/content/12738",
+        ),
+    ),
     "menachem-yaakov": ReviewedOwnerAuthority(
         "Menachem Daoud Yaakov", "מנחם דאוד יעקב נגאר",
         "https://www.nli.org.il/he/items/NNL_MUSIC_AL990002258660205171/NLI",

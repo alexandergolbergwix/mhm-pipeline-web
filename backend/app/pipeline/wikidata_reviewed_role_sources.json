@@ -741,5 +741,92 @@
       "authority_id": "987007519149905171",
       "legacy_digest": "40c492b065768f9f17a4e026a069de8ae774f934e4807bbdf7160b868afc217a"
     }
+  ],
+  "990000589820205171": [
+    {
+      "field": "700:3",
+      "name": "אלמושנינו, שלמה",
+      "field_digest": "ad9dfb44514f6750cb269d5d1ac848c5ed4f011f60ba18582e1f842de714ef06",
+      "note_field": "561:1",
+      "note_digest": "7bc7353519870204b6cde068cda02b0b9e35c16d3b8ab77e0995ce5c304c9819",
+      "property_id": "P3342",
+      "person_qid": "Q142323837",
+      "role_qid": "Q136357543",
+      "legacy_digest": "4c22eb835dc5572ad133aebcfa88a57f9abc96707df5137526dc0ec0104326c3",
+      "authority_id": "987007479426605171",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990000589820205171&scope=KTIV&vid=KTIV",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990000589820205171",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007479426605171.jsonld",
+        "https://www.bibliotheque-numerique-aiu.org/viewer/16267/?offset=20"
+      ]
+    }
+  ],
+  "990001015950205171": [
+    {
+      "field": "700:2",
+      "name": "ש\"ך",
+      "field_digest": "2ed883a16eee00fe614a0754e95f09c1dbd50ad43e65403137b4e06a43798582",
+      "note_field": "957:2",
+      "note_digest": "ca55a62a49679eb1cf4ba3f54dc7f2d3fc9316767ec96918d49820ecad9deab0",
+      "property_id": "P3342",
+      "person_qid": "Q142323836",
+      "role_qid": "Q136357543",
+      "legacy_digest": "632e47ee1d9604cba3e52758fc141344e85ce1c1a04eaced01d1a4139fdf2717",
+      "authority_id": "987007390166005171",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001015950205171&scope=KTIV&vid=KTIV",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990001015950205171",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007390166005171.jsonld",
+        "https://iiif.nli.org.il/IIIFv21/FL28554304/full/2300,/0/default.jpg"
+      ],
+      "folio": "1r"
+    }
+  ],
+  "990001079640205171": [
+    {
+      "field": "700:2",
+      "name": "כרמי, משה",
+      "field_digest": "df3621af5a8234a8b51c4e5d22faefc7c56f23b8608f42c1c722b56125e18e43",
+      "note_field": "561:1",
+      "note_digest": "7d2292a575160a098b5fe80e0c60abede7510fa502885dee00fffdfa6814de95",
+      "property_id": "P3342",
+      "person_qid": "Q142323831",
+      "role_qid": "Q136357543",
+      "legacy_digest": "57d4d3225248e6265d3061dad812c8d484709fca71912d583cea3218c86c8f12",
+      "authority_id": "10304775g",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001079640205171&scope=KTIV&vid=KTIV",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990001079640205171",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987007284333105171.jsonld",
+        "https://data.bnf.fr/ark:/12148/cb10304775g.rdf",
+        "https://data.bnf.fr/ark:/12148/cb30285629z.rdf",
+        "https://acjp.fr/uploads/articles/a5426508ef1e729d9d7843f3f50785f9.pdf"
+      ],
+      "authority_property_id": "P268"
+    }
+  ],
+  "990001492200205171": [
+    {
+      "field": "700:4",
+      "name": "Ferrares, Jacob",
+      "field_digest": "1c2cb40184736cd7c24945215943ac410c7ad126b217fc50dc1cbb862884dcd4",
+      "note_field": "561:1",
+      "note_digest": "62076c28584c7bec431f4cec94e3eedc461f700a8b3b170e16aea84add3f8354",
+      "property_id": "P3342",
+      "person_qid": "Q142323841",
+      "role_qid": "Q136357543",
+      "legacy_digest": "d4f2f9570dd8d2db92bfb1cd9179fa2d5e21145e506d370867a2e0b1cf169e31",
+      "authority_id": "987010326363805171",
+      "urls": [
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001492200205171&scope=KTIV&vid=KTIV",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/bf/entity/instance/990001492200205171",
+        "https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/987010326363805171.jsonld",
+        "https://etshaimmanuscripts.nl/items/eh-48-a-16/",
+        "https://www.etshaimmanuscripts.nl/phpviewer/images/EH_48_A_16/EH_48_A_16_000F.jpg",
+        "https://www.dbnl.org/tekst/molh003nieu07_01/molh003nieu07_01_0840.php"
+      ],
+      "folio": "IVr"
+    }
   ]
 }
