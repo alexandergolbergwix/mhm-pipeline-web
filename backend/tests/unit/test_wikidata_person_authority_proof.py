@@ -3,6 +3,7 @@
 import pytest
 
 from app.pipeline.wikidata_gila_authority_reads import MazalPersonAuthority
+from app.pipeline import wikidata_person_authority_proof as owner_proof
 from app.pipeline.wikidata_person_authority_proof import (
     apply_proven_710_owners,
     collect_person_proofs,
@@ -199,3 +200,34 @@ def test_full_710_proof_supplies_the_role_or_shelfmark_when_flat_source_omits_it
     assert [s["value"] for s in role.qualifiers if s["property"] == "P217"] == ["Ms. 858"]
     if not old_projection:
         assert any(s["property"] == "P3959" and s["value"] == CONTROL for s in role.references)
+
+
+@pytest.mark.parametrize("difference", [None, "copy", "country", "note", "authority"])
+def test_reviewed_710_owner_requires_the_reviewed_copy_role_note_and_authority(monkeypatch, difference):
+    source = field("710", 1, [("a", "Collector, David"), ("x", "Paris"), ("c", "France"),
+                              ("e", "former owner")], ("2", " "))
+    note = field("581", 1, [("a", "Sale of the David Collector collection, lot 11")])
+    monkeypatch.setattr(owner_proof, "_REVIEWED_710", {CONTROL: {"710:1": owner_proof.ReviewedOwner710(
+        "Q123", OWNER_ID, "Collector, David Solomon", owner_proof._field_digest(source),
+        {"581:1": owner_proof._field_digest(note)}, ("https://example.org/lot/11",),
+    )}})
+    control = ALTERNATE if difference == "copy" else CONTROL
+    if difference == "country":
+        source["subfields"][2]["value"] = "Germany"
+    if difference == "note":
+        note["subfields"][0]["value"] = "Sale of a different collection, lot 11"
+    records = {control: {"001": control, "marc_occurrences": [source, note]}}
+    heading = "Another Person" if difference == "authority" else "Collector, David Solomon"
+    proofs = collect_person_proofs(records, {OWNER_ID: MazalPersonAuthority(frozenset({heading}), "1900-1970")})
+    item = WikidataItem(entity_type="manuscript", local_id="ms", statements=[
+        WikidataStatement("P3959", control, "external-id"),
+    ])
+    apply_proven_710_owners([item], proofs)
+    projected = [st for st in item.statements if st.property_id == "P3342"]
+    if difference is None:
+        statement, = projected
+        assert statement.value == "Q123"
+        assert [q["property"] for q in statement.qualifiers] == ["P3831"]
+        assert "https://example.org/lot/11" in [r["value"] for r in statement.references]
+    else:
+        assert not projected

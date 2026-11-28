@@ -267,12 +267,12 @@ async def _read_mazal_role_authorities(entities, manuscript_qids, work_qids):
 
 
 async def _read_catalogue_role_evidence(entities, mappings, work_qids, people_marc):
-    from app.pipeline.wikidata_gila_authority_reads import mazal_identifier, read_mazal_people
+    from app.pipeline.wikidata_gila_authority_reads import fill_reviewed_mazal_people, mazal_identifier, read_mazal_people
     from app.pipeline.wikidata_gila_catalogue_authority import (
         REVIEWED_SCRIBE_SOURCES, cited_catalogue_identities, read_catalogue_authority_records,
     )
     from app.pipeline.wikidata_gila_people import _qualifier_values, catalogue_mazal_names
-    from app.pipeline.wikidata_person_authority_proof import owner_710_authority_ids
+    from app.pipeline.wikidata_person_authority_proof import REVIEWED_710_MAZAL_IDS, owner_710_authority_ids
     from converter.wikidata.property_mapping import Q_FORMER_OWNER_ROLE
 
     manuscript_qids = set(mappings.values())
@@ -298,6 +298,7 @@ async def _read_catalogue_role_evidence(entities, mappings, work_qids, people_ma
         owner_ids | {identifier for _, identifier in records},
         source_names=catalogue_mazal_names(records.values()),
     )
+    profiles = await fill_reviewed_mazal_people(profiles, owner_ids & REVIEWED_710_MAZAL_IDS)
     return profiles, records
 
 

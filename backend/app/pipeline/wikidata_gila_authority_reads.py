@@ -119,6 +119,41 @@ async def read_mazal_people(
         return {}
 
 
+async def fill_reviewed_mazal_people(
+    profiles: dict[str, MazalPersonAuthority], reviewed_ids: set[str],
+) -> dict[str, MazalPersonAuthority]:
+    """Read the official personal authority when the local index omits it."""
+    missing = sorted(aid for aid in reviewed_ids - profiles.keys() if _MAZAL_ID.fullmatch(aid))
+    if not missing:
+        return profiles
+
+    async def read_one(client, identifier):
+        url = f"https://open-na.hosted.exlibrisgroup.com/alma/972NNL_INST/authorities/{identifier}"
+        try:
+            response = await client.get(f"{url}.jsonld")
+            response.raise_for_status()
+            payload = response.json()
+        except (httpx.HTTPError, ValueError) as exc:
+            logger.info("NLI personal authority %s is unavailable (%s)", identifier, type(exc).__name__)
+            return None
+        if not isinstance(payload, dict) or payload.get("@id") != url or "corporate_name" in payload:
+            return None
+        heading = payload.get("personal_name")
+        preferred = heading.get("preferred_label") if isinstance(heading, dict) else None
+        if not isinstance(preferred, str) or not preferred.strip():
+            return None
+        name, separator, dates = preferred.rpartition(", ")
+        if not separator or not re.fullmatch(r"\d{4}-\d{0,4}", dates):
+            name, dates = preferred, ""
+        return identifier, MazalPersonAuthority(frozenset({name.strip()}), dates)
+
+    async with httpx.AsyncClient(
+        timeout=12, headers={"User-Agent": WIKIDATA_PUBLIC_USER_AGENT}, limits=httpx.Limits(max_connections=4),
+    ) as client:
+        fetched = await asyncio.gather(*(read_one(client, aid) for aid in missing))
+    return {**profiles, **dict(row for row in fetched if row)}
+
+
 async def read_named_mazal_people(names: set[str]) -> dict[tuple[str, str, str], set[str]]:
     """Index preferred names with two exact years for this source batch."""
     from sqlalchemy import text

@@ -4696,3 +4696,18 @@ The build and audit use the same proof rule. The audit also checks the live huma
 Count unresolved personal entries as open cases. Keep institutions and current owners in the holdings checks.
 
 See [People, roles, and authority links](../blocks/wikidata-studio/gila-people-coverage.md).
+
+## Rule W-395 — Bind reviewed MARC 710 owners to one copy
+
+Ktiv uses MARC 710 subfield `$c` for the country in its personal former-owner headings.
+Rule W-394 rejected these headings because it treated the subfield as a possible personal title.
+
+Record the digest of the exact MARC 710 field and the digest of each source field that confirms the former owner.
+A reviewed location requires both the exact heading and the city in `$x`.
+Require the reviewed personal MAZAL authority and an existing Wikidata person.
+Read the official NLI authority record if the local MAZAL index omits a reviewed person.
+Use a reviewed former shelfmark only when the matched MARC 942 field contains it.
+A documented sale can prove former ownership without a former shelfmark.
+The live audit also checks the person item and the reference for the exact copy.
+
+See [People, roles, and authority links](../blocks/wikidata-studio/gila-people-coverage.md).

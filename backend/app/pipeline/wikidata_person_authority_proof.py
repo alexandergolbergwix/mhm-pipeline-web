@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+import json
 import re
 from collections import defaultdict
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
+from pathlib import Path
 
 from app.pipeline import marc_occurrences as marc
 from app.pipeline.marc_verify_context import canonical_control_number, index_marc_records
+from app.pipeline.wikidata_reviewed_person_roles import _field_digest
 from converter.authority.evidence import normalize_authority_id
 from converter.wikidata import troki_author_repair as troki
 from converter.wikidata.item_models import WikidataItem, WikidataStatement, merge_statement_references
@@ -38,6 +41,37 @@ class PersonProof:
     work_qid: str | None = None
     work_title: str = ""
     holding_shelfmarks: frozenset[str] | None = None
+    reference_urls: tuple[str, ...] = ()
+    other_mazal_ids: frozenset[str] = frozenset()
+
+
+@dataclass(frozen=True)
+class ReviewedOwner710:
+    qid: str
+    authority_id: str
+    authority_name: str
+    field_digest: str
+    evidence: dict[str, str]
+    reference_urls: tuple[str, ...] = ()
+    other_mazal_ids: frozenset[str] = frozenset()
+
+
+_REVIEWED_710 = {
+    control: {
+        occurrence: ReviewedOwner710(
+            **{
+                **entry,
+                "reference_urls": tuple(entry.get("reference_urls", ())),
+                "other_mazal_ids": frozenset(entry.get("other_mazal_ids", ())),
+            }
+        )
+        for occurrence, entry in entries.items()
+    }
+    for control, entries in json.loads(
+        Path(__file__).with_name("wikidata_reviewed_710_owners.json").read_text(encoding="utf-8")
+    ).items()
+}
+REVIEWED_710_MAZAL_IDS = {entry.authority_id for cases in _REVIEWED_710.values() for entry in cases.values()}
 
 
 def _names(value: object) -> set[str]:
@@ -107,6 +141,17 @@ def _reviewed_710_identity(variants):
     return None
 
 
+def _reviewed_710_owner(record, row) -> ReviewedOwner710 | None:
+    control = canonical_control_number(record.get("_control_number") or record.get("001"))
+    proof = _REVIEWED_710.get(control, {}).get(marc.source_key(row))
+    if not proof or _field_digest(row) != proof.field_digest or not proof.evidence:
+        return None
+    fields = {marc.source_key(entry): entry for entry in marc.occurrences(record)}
+    if all(key in fields and _field_digest(fields[key]) == digest for key, digest in proof.evidence.items()):
+        return proof
+    return None
+
+
 def owner_710_authority_ids(records) -> set[str]:
     from app.pipeline.wikidata_gila_people import _authority_ids, _person_occurrences
 
@@ -118,6 +163,8 @@ def owner_710_authority_ids(records) -> set[str]:
             identifiers.update(aid for prop, aid in _authority_ids(variants) if prop == "P8189")
             if reviewed := _reviewed_710_identity(variants):
                 identifiers.add(str(reviewed["mazal_id"]))
+            if scoped := _reviewed_710_owner(record, row):
+                identifiers.add(scoped.authority_id)
     return identifiers
 
 
@@ -127,11 +174,13 @@ def former_owner_710_proof(record, row, variants, authorities) -> PersonProof | 
         _authority_ids, _exact_life_dates, _row_roles, exact_person_years,
     )
 
+    scoped = _reviewed_710_owner(record, row)
     if (
         _row_roles(row, variants) != ["former owner"]
         or row["indicators"][1] == "2"
         or len(marc.values(row, "a")) != 1
-        or any(marc.values(v, code) for v in variants for code in ("b", "c", "j", "n", "p", "t", "3", "5"))
+        or any(marc.values(v, code) for v in variants for code in ("b", "j", "n", "p", "t", "3", "5"))
+        or any(marc.values(v, "c") and (not scoped or not marc.values(v, "x")) for v in variants)
         or any("?" in value or "？" in value for v in variants for value in marc.values(v, "a"))
     ):
         return None
@@ -141,16 +190,18 @@ def former_owner_710_proof(record, row, variants, authorities) -> PersonProof | 
         for holding in marc.occurrences(record, "942")
         if len(marc.values(holding, "a")) == len(marc.values(holding, "z")) == 1
         and names & _names(marc.values(holding, "a")[0])
+        and (not scoped or (holding["indicators"][0] == "5" and marc.source_key(holding) in scoped.evidence))
         and not any(marc.values(holding, code) for code in ("3", "5"))
         for value in marc.values(holding, "z") if value.strip()
     )
-    if not names or not (shelfmarks or _public_ownership_note(record, names)):
+    if not names or not (shelfmarks or scoped or _public_ownership_note(record, names)):
         return None
 
     explicit = {aid for prop, aid in _authority_ids(variants) if prop == "P8189"}
     years = _exact_life_dates(variants)
     reviewed = _reviewed_710_identity(variants)
-    reviewed_id = str(reviewed["mazal_id"]) if reviewed else None
+    reviewed_id = scoped.authority_id if scoped else str(reviewed["mazal_id"]) if reviewed else None
+    authority_names = frozenset(_names(scoped.authority_name)) if scoped else names
     if any(marc.values(v, code) for v in variants for code in ("0", "1")):
         if len(explicit) != 1 or (reviewed_id and explicit != {reviewed_id}):
             return None
@@ -163,16 +214,21 @@ def former_owner_710_proof(record, row, variants, authorities) -> PersonProof | 
         return None
     matches = {
         aid for aid in candidates if (profile := authorities.get(aid))
-        and any(names & _names(label) for label in profile.preferred_names)
+        and any(authority_names & _names(label) for label in profile.preferred_names)
         and (not any(marc.values(v, "d") for v in variants) or (years and exact_person_years(profile.dates) == years))
         and not _owner_date_conflicts(record, "former owner", profile.dates)
     }
     if len(matches) != 1:
         return None
     aid, = matches
+    qid = scoped.qid if scoped else str(reviewed["wikidata_qid"]) if reviewed else None
+    if scoped:
+        names |= frozenset(name for label in authorities[aid].preferred_names for name in _names(label))
     return PersonProof(
         names, "P3342", Q_FORMER_OWNER_ROLE, frozenset({("P8189", aid)}),
-        str(reviewed["wikidata_qid"]) if reviewed else None, holding_shelfmarks=shelfmarks,
+        qid, holding_shelfmarks=shelfmarks,
+        reference_urls=scoped.reference_urls if scoped else (),
+        other_mazal_ids=scoped.other_mazal_ids if scoped else frozenset(),
     )
 
 
@@ -274,7 +330,7 @@ async def read_person_proofs(db, run_id, records, matches) -> PersonProofs:
 
     from app.models.run_job import RunJob
     from app.pipeline.wikidata_gila_audit_job import KIND, gila_audit_export, gila_people_marc, gila_record_fingerprint
-    from app.pipeline.wikidata_gila_authority_reads import read_mazal_people
+    from app.pipeline.wikidata_gila_authority_reads import fill_reviewed_mazal_people, read_mazal_people
     from app.pipeline.wikidata_gila_people import _authority_ids, _person_occurrences
 
     source = index_marc_records(records)
@@ -299,6 +355,7 @@ async def read_person_proofs(db, run_id, records, matches) -> PersonProofs:
     if troki.WORK_SOURCE in source:
         ids.add(troki.AUTHOR_MAZAL_ID)
     authorities = await read_mazal_people(ids)
+    authorities = await fill_reviewed_mazal_people(authorities, ids & REVIEWED_710_MAZAL_IDS)
     return collect_person_proofs(source, authorities, audited)
 
 
@@ -370,11 +427,27 @@ def strip_unproved_person_ids(items, proofs: PersonProofs, *, reviewed_ids=froze
     return saved
 
 
-def apply_proven_710_owners(items, proofs: PersonProofs) -> None:
-    """Carry a proved 710 role onto its copy before the curator overrides."""
+def proven_710_statement(control: str, proof: PersonProof) -> WikidataStatement:
     from app.pipeline.wikidata_gila_authority_reads import mazal_authority_url
     from converter.wikidata.property_mapping import nli_reference
 
+    qualifiers = [{"property": "P3831", "value": proof.role_qid, "type": "item"}]
+    if len(proof.holding_shelfmarks or ()) == 1:
+        qualifiers.append({"property": "P217", "value": next(iter(proof.holding_shelfmarks)), "type": "string"})
+    (_, aid), = proof.identifiers
+    source = [
+        *nli_reference(control),
+        {"property": "P854", "value": mazal_authority_url(aid), "type": "url"},
+    ]
+    evidence = [{"property": "P854", "value": url, "type": "url"} for url in proof.reference_urls]
+    return WikidataStatement(
+        proof.property_id, proof.qid, "item", qualifiers=qualifiers, references=[*source, *evidence],
+        reference_blocks=[source, *([snak] for snak in evidence)],
+    )
+
+
+def apply_proven_710_owners(items, proofs: PersonProofs) -> None:
+    """Carry a proved 710 role onto its copy before the curator overrides."""
     for item in items:
         if item.entity_type != "manuscript" or len(controls := _controls(item)) != 1:
             continue
@@ -387,20 +460,13 @@ def apply_proven_710_owners(items, proofs: PersonProofs) -> None:
                 if statement.property_id == proof.property_id and statement.value == proof.qid
                 and _statement_values(statement.qualifiers, "P3831") == {proof.role_qid}
             ]
-            shelfmark = [
-                {"property": "P217", "value": next(iter(proof.holding_shelfmarks)), "type": "string"},
-            ] if len(proof.holding_shelfmarks) == 1 else []
+            statement = proven_710_statement(control, proof)
             if matches:
-                if len(matches) == 1 and matches[0].rank != "deprecated" and not _statement_values(matches[0].qualifiers, "P217"):
-                    matches[0].qualifiers.extend(shelfmark)
+                if len(matches) == 1 and matches[0].rank != "deprecated":
+                    if not _statement_values(matches[0].qualifiers, "P217"):
+                        matches[0].qualifiers.extend(q for q in statement.qualifiers if q["property"] == "P217")
                 continue
-
-            (_, aid), = proof.identifiers
-            item.statements.append(WikidataStatement(
-                proof.property_id, proof.qid, "item",
-                qualifiers=[{"property": "P3831", "value": proof.role_qid, "type": "item"}, *shelfmark],
-                references=[*nli_reference(control), {"property": "P854", "value": mazal_authority_url(aid), "type": "url"}],
-            ))
+            item.statements.append(statement)
 
 
 def strip_unproved_person_roles(items, records, proofs: PersonProofs) -> None:

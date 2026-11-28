@@ -161,3 +161,11 @@ The full MARC record can supply a proved link to an existing person when the old
 The builder adds the single proved shelfmark before it applies curator overrides.
 The live audit also requires a human target, the verified MAZAL ID, and a citation for the exact manuscript.
 The person audit counts unresolved personal entries. The holdings checks still cover institutions and current owners.
+
+### Reviewed Ktiv owner entries
+
+`wikidata_reviewed_710_owners.json` records the reviewed MARC 710 field and the MARC fields that prove ownership for each copy.
+The builder and audit compare the exact fields and check the person authority before they use the review.
+They read the official NLI person authority if the local MAZAL index omits it.
+A reviewed sale can prove ownership without a former shelfmark. The builder adds a shelfmark only if a reviewed MARC 942 field gives it.
+The audit requires the reviewed Wikidata person and an exact citation, even when the record has other former owners.

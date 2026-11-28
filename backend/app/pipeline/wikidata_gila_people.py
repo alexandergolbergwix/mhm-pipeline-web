@@ -692,6 +692,9 @@ def _owner_710_case(record, row, variants, target, entities, authorities, contro
     proof = former_owner_710_proof(record, row, variants, authorities)
     role = "former owner"
     names = {_heading(value) for variant in variants for value in marc.values(variant, "a")}
+    accepted_names = {name for heading in names for name in _names(heading)}
+    if proof:
+        accepted_names.update(proof.names)
     matches = []
     proven = []
     for claim in _live_claims(target, "P3342"):
@@ -702,12 +705,15 @@ def _owner_710_case(record, row, variants, target, entities, authorities, contro
             continue
         candidate = entities.get(claim["value"], {})
         named_as = _qualifier_values(claim, "P1932")
-        if named_as and (len(named_as) != 1 or not any(_names(named_as[0]) & _names(name) for name in names)):
+        if named_as and (len(named_as) != 1 or not _names(named_as[0]) & accepted_names):
             continue
         shelfmarks = _qualifier_values(claim, "P217")
+        authority_ids = set(_claim_values(candidate, "P8189"))
         if proof and (not proof.qid or claim["value"] == proof.qid) and (
             not shelfmarks or (len(shelfmarks) == 1 and shelfmarks[0] in proof.holding_shelfmarks)
-        ) and "Q5" in _links(candidate, "P31") and ("P8189", mazal_identifier(candidate)) in proof.identifiers:
+        ) and "Q5" in _links(candidate, "P31") and {
+            ("P8189", aid) for aid in authority_ids - proof.other_mazal_ids
+        } == proof.identifiers:
             proven.append(claim)
             matches.append(claim)
         elif names & _actual_name(candidate, claim):

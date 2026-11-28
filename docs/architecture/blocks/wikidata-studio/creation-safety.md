@@ -64,7 +64,7 @@ The canonical projection also removes a stale HMO P217 and withholds that design
 Both paths retain raw MARC and source review evidence.
 A scoped, reviewed source choice can supply the proven current value.
 The final CREATE check blocks a new manuscript until it has a current P217.
-Current versions: `source-aware-works-v33` and `hmo-wikidata-v36`.
+Current versions: `source-aware-works-v34` and `hmo-wikidata-v37`.
 Deploy the same commit on Heroku and Modal before a new build.
 
 ## Nine-point prevention matrix
