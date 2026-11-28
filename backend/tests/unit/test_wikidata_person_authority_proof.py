@@ -1,11 +1,14 @@
 """Source proof for projected Wikidata person identifiers and role claims."""
 
+import pytest
+
 from app.pipeline.wikidata_gila_authority_reads import MazalPersonAuthority
 from app.pipeline.wikidata_person_authority_proof import (
     collect_person_proofs,
     strip_unproved_person_ids,
     strip_unproved_person_roles,
 )
+from converter.wikidata import troki_author_repair as troki
 from converter.wikidata.item_models import WikidataItem, WikidataStatement
 from converter.wikidata.property_mapping import Q_FORMER_OWNER_ROLE, Q_SENDER_ROLE
 
@@ -109,3 +112,32 @@ def test_unproved_work_author_link_keeps_only_the_attested_name():
         statements=[WikidataStatement("P50", "Q141175664", "item")])
     strip_unproved_person_roles([work], source, collect_person_proofs(source, {}))
     assert [(s.property_id, s.value) for s in work.statements] == [("P2093", ALTIRI)]
+
+
+@pytest.mark.parametrize("difference", [
+    None, "heading", "role", "dates", "authority", "different_work", "different_qid", "other_person",
+])
+def test_troki_work_link_requires_the_full_source_heading_role_and_authority(difference):
+    control = troki.WORK_SOURCE
+    name = "יצחק בן אברהם"
+    source = {control: {"title": troki.WORK_HEBREW_TITLE, "marc_occurrences": [
+        field("100", 1, [
+            ("a", name + ","),
+            ("c", "מטרוקי," if difference != "heading" else "מטולדו,"),
+            ("d", "1533-1594" if difference != "dates" else "1533-1597"),
+            ("e", "author" if difference != "role" else "scribe"),
+        ]),
+    ]}}
+    preferred = name if difference != "authority" else "Some other person"
+    authorities = {troki.AUTHOR_MAZAL_ID: MazalPersonAuthority(frozenset({preferred}), "1533-1594")}
+    work = WikidataItem(
+        entity_type="work",
+        local_id=troki.WORK_LOCAL_ID if difference != "different_work" else "work:other",
+        existing_qid="Q99" if difference == "different_qid" else None,
+        records=[control],
+        labels={"he": troki.WORK_HEBREW_TITLE},
+        statements=[WikidataStatement("P50", troki.AUTHOR_QID if difference != "other_person" else "Q99", "item",
+            qualifiers=[{"property": "P1932", "value": troki.AUTHOR_HEADING, "type": "string"}])],
+    )
+    strip_unproved_person_roles([work], source, collect_person_proofs(source, authorities))
+    assert any(statement.property_id == "P50" for statement in work.statements) is (difference is None)

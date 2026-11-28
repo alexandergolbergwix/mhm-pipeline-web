@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from app.pipeline import marc_occurrences as marc
 from app.pipeline.marc_verify_context import canonical_control_number, index_marc_records
 from converter.authority.evidence import normalize_authority_id
+from converter.wikidata import troki_author_repair as troki
 from converter.wikidata.item_models import WikidataItem, WikidataStatement, merge_statement_references
 
 IDENTIFIER_PROPERTIES = frozenset({"P8189", "P214", "P244", "P227", "P213", "P268"})
@@ -70,6 +71,30 @@ def _public_ownership_note(record, names: frozenset[str]) -> bool:
     return any(f" {name} " in note for note in notes for name in names)
 
 
+def _troki_author_proof(row, variants, title, roles, explicit, authorities) -> PersonProof | None:
+    from app.pipeline.wikidata_gila_people import _exact_life_dates, exact_person_years
+
+    if (
+        title != troki.WORK_HEBREW_TITLE or row["tag"] != "100" or roles != ["author"]
+        or any(marc.values(variant, "t") for variant in variants)
+        or explicit - {("P8189", troki.AUTHOR_MAZAL_ID), ("P214", troki.AUTHOR_VIAF_ID)}
+    ):
+        return None
+    name = " ".join(value.strip(" ,") for code in ("a", "c") for value in marc.values(row, code))
+    profile = authorities.get(troki.AUTHOR_MAZAL_ID)
+    years = _exact_life_dates(variants)
+    if (
+        name != troki.AUTHOR_HEADING or not years or not profile
+        or exact_person_years(profile.dates) != years
+        or not any(_names(marc.values(row, "a")[0]) & _names(label) for label in profile.preferred_names)
+    ):
+        return None
+    return PersonProof(
+        frozenset(_names(name)), "P50", None,
+        frozenset({("P8189", troki.AUTHOR_MAZAL_ID)}), troki.AUTHOR_QID, troki.WORK_QID, title,
+    )
+
+
 def collect_person_proofs(records, authorities, audited=()) -> PersonProofs:
     """Accept exact role occurrences with a direct ID or exact identity dates."""
     from app.pipeline.wikidata_gila_linked_people import ROLE_PROPERTIES
@@ -91,6 +116,7 @@ def collect_person_proofs(records, authorities, audited=()) -> PersonProofs:
     by_control = {}
     for control, record in records.items():
         people = []
+        title = _work_title_key(record.get("title", ""))
         for row, variants in _person_occurrences(record):
             names = frozenset(
                 key for variant in variants for value in marc.values(variant, "a") for key in _names(value)
@@ -101,7 +127,11 @@ def collect_person_proofs(records, authorities, audited=()) -> PersonProofs:
                 continue
             explicit = _authority_ids(variants)
             exact_years = _exact_life_dates(variants)
-            for role in _row_roles(row, variants):
+            roles = _row_roles(row, variants)
+            if exact_troki := _troki_author_proof(row, variants, title, roles, explicit, authorities):
+                people.append(exact_troki)
+                continue
+            for role in roles:
                 prop = "P3342" if role == "sender" else ROLE_PROPERTIES.get(role) or ROLE_TO_PID.get(role)
                 if not prop:
                     continue
@@ -135,9 +165,9 @@ def collect_person_proofs(records, authorities, audited=()) -> PersonProofs:
                             and not _owner_date_conflicts(record, role, profile.dates)):
                         identifiers.add(("P8189", aid))
                 if qid or identifiers:
-                    title = _work_title_key(record.get("title", "")) if prop == "P50" else ""
                     people.append(PersonProof(
-                        names, prop, _ROLE_QUALIFIERS.get(role), frozenset(identifiers), qid, work, title,
+                        names, prop, _ROLE_QUALIFIERS.get(role), frozenset(identifiers), qid, work,
+                        title if prop == "P50" else "",
                     ))
         if people:
             by_control[control] = people
@@ -171,6 +201,8 @@ async def read_person_proofs(db, run_id, records, matches) -> PersonProofs:
         aid for match in matches
         if match.get("approved") is not False and (aid := normalize_authority_id(match.get("mazal_id")))
     )
+    if troki.WORK_SOURCE in source:
+        ids.add(troki.AUTHOR_MAZAL_ID)
     authorities = await read_mazal_people(ids)
     return collect_person_proofs(source, authorities, audited)
 
@@ -259,6 +291,12 @@ def strip_unproved_person_roles(items, records, proofs: PersonProofs) -> None:
     for item in items:
         if item.entity_type not in {"manuscript", "work"}:
             continue
+        work_titles = {
+            _work_title_key(value) for value in item.labels.values()
+        } if item.entity_type == "work" else set()
+        work_qid = item.existing_qid
+        if not work_qid and item.local_id == troki.WORK_LOCAL_ID and troki.WORK_HEBREW_TITLE in work_titles:
+            work_qid = troki.WORK_QID
         retained = []
         lost_author_link = False
         for st in item.statements:
@@ -270,9 +308,6 @@ def strip_unproved_person_roles(items, records, proofs: PersonProofs) -> None:
             person = persons.get(value.removeprefix(_LOCAL)) if value.startswith(_LOCAL) else None
             qid = person.existing_qid if person else value
             roles = _statement_values(st.qualifiers, "P3831")
-            work_titles = {
-                _work_title_key(value) for value in item.labels.values()
-            } if item.entity_type == "work" else set()
             names = {name for v in _statement_values(st.qualifiers, "P1932") for name in _names(v)}
             def supports_role(cn: str) -> bool:
                 if item.entity_type == "manuscript" and any(
@@ -290,7 +325,7 @@ def strip_unproved_person_roles(items, records, proofs: PersonProofs) -> None:
                     and (
                         item.entity_type == "manuscript" if st.property_id != "P50"
                         else item.entity_type == "work" and (
-                            proof.work_qid == item.existing_qid if proof.work_qid
+                            proof.work_qid == work_qid if proof.work_qid
                             else bool(proof.work_title and proof.work_title in work_titles)
                         )
                     )

@@ -4675,3 +4675,6 @@ Check its original records and identifier before the choice replaces the project
 The new automatic projection uses its own proofs before identity merges.
 Keep the authority ID that the reviewed choice proves.
 Keep a source-attested author name as text when the item link lacks proof.
+The exact Troki author link requires MARC 100, the full heading, and the author role.
+Check the exact life dates against the MAZAL record.
+Bind the proof to the reviewed work and author targets.

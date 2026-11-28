@@ -4,7 +4,10 @@ from collections.abc import Mapping
 
 WORK_QID = "Q141175530"
 WORK_LOCAL_ID = "work:חזוק_אמונה"
+WORK_HEBREW_TITLE = "חזוק אמונה"
 AUTHOR_QID = "Q168171"
+AUTHOR_MAZAL_ID = "987007297464205171"
+AUTHOR_VIAF_ID = "67288238"
 AUTHOR_HEADING = "יצחק בן אברהם מטרוקי"
 WORK_SOURCE = "990000621640205171"
 MANUSCRIPT_QID = "Q141747170"
@@ -81,7 +84,7 @@ def work_matches(entity, *, require_missing=False):
     names = _active_claims(entity, "P2093")
     return (
         entity.get("id") == WORK_QID
-        and entity.get("labels", {}).get("he", {}).get("value") == "חזוק אמונה"
+        and entity.get("labels", {}).get("he", {}).get("value") == WORK_HEBREW_TITLE
         and _values(types) == {"Q47461344"}
         and any(_references_record(claim, WORK_SOURCE) for claim in types)
         and _values(names) == {AUTHOR_HEADING}
@@ -118,6 +121,6 @@ def author_matches(entity):
     return (
         entity.get("id") == AUTHOR_QID
         and _values(_active_claims(entity, "P31")) == {"Q5"}
-        and _values(_active_claims(entity, "P8189")) == {"987007297464205171"}
-        and _values(_active_claims(entity, "P214")) == {"67288238"}
+        and _values(_active_claims(entity, "P8189")) == {AUTHOR_MAZAL_ID}
+        and _values(_active_claims(entity, "P214")) == {AUTHOR_VIAF_ID}
     )
