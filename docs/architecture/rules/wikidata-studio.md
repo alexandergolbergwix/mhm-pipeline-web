@@ -4727,3 +4727,12 @@ The live audit requires one claim with the reviewed human target and the exact q
 It checks the identifier, project identity link, or Hebrew sitelink in the review.
 
 See [People, roles, and authority links](../blocks/wikidata-studio/gila-people-coverage.md).
+
+## Rule W-397 — Reject a disproved authority match after source choices
+
+A saved source choice can restore a MAZAL ID after a public repair removes it.
+Record the specific rejected ID for the project person on Wikidata and in HMO.
+At the proof check, remove that ID and the old approval evidence for the same pair.
+Keep valid identifiers for other people. A reviewed claim can still use the project person if the copy proves the role.
+
+See [People, roles, and authority links](../blocks/wikidata-studio/gila-people-coverage.md).

@@ -202,3 +202,7 @@ The builder drops active former-owner claims that lack a proved person target.
 The final check restores the qualifiers and citations from a reviewed MARC 700 or a verified MARC 710 proof.
 It removes dates and citations that an override adds without proof.
 The audit still records the unresolved source case.
+
+An older source choice can preserve an incorrect MAZAL ID after a live repair.
+The person proof check excludes the exact rejected ID for the recorded project person.
+It also removes the stale approval evidence for that ID before it prepares the output.

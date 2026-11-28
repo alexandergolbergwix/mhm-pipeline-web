@@ -240,3 +240,39 @@ def test_reviewed_710_owner_requires_the_reviewed_copy_role_note_and_authority(m
         assert "https://example.org/lot/11" in [r["value"] for r in statement.references]
     else:
         assert not projected
+
+
+@pytest.mark.parametrize("identity", ["public", "bridge"])
+def test_rejected_authority_cannot_return_through_an_older_choice(identity):
+    from app.pipeline.wikidata_person_identity_choice import SOURCE
+    from app.pipeline.wikidata_person_authority_proof import PersonProofs, strip_unproved_person_ids
+
+    aid = "987007298284205171"
+    choice = {
+        "source": SOURCE,
+        "accepted": True,
+        "proof_hash": "old-proof",
+        "nli_authority_id": aid,
+    }
+    item = WikidataItem(
+        local_id="person", entity_type="person",
+        existing_qid="Q141748474" if identity == "public" else None,
+        authority_evidence=[choice],
+        statements=[WikidataStatement("P8189", aid, "external-id")],
+    )
+    if identity == "bridge":
+        item.statements.append(
+            WikidataStatement("P2888", "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1137", "url"),
+        )
+    unrelated = WikidataItem(
+        local_id="other", entity_type="person", authority_evidence=[choice],
+        statements=[WikidataStatement("P8189", aid, "external-id")],
+    )
+
+    result = strip_unproved_person_ids(
+        [item, unrelated], PersonProofs(), reviewed_ids={item.local_id, unrelated.local_id},
+    )
+
+    assert result == [unrelated]
+    assert item.authority_evidence == []
+    assert "P8189" not in {statement.property_id for statement in item.statements}

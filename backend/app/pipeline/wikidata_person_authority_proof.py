@@ -15,7 +15,7 @@ from app.pipeline.wikidata_reviewed_person_roles import _field_digest
 from converter.authority.evidence import normalize_authority_id
 from converter.wikidata import troki_author_repair as troki
 from converter.wikidata.item_models import WikidataItem, WikidataStatement, merge_statement_references
-from converter.wikidata.property_mapping import Q_FORMER_OWNER_ROLE
+from converter.wikidata.property_mapping import Q_FORMER_OWNER_ROLE, hmo_wikibase_item_url
 from converter.wikidata.reviewed_owner_authority import REVIEWED_OWNER_AUTHORITIES
 
 IDENTIFIER_PROPERTIES = frozenset({"P8189", "P214", "P244", "P227", "P213", "P268"})
@@ -23,6 +23,23 @@ _QID = re.compile(r"Q[1-9][0-9]*")
 _LOCAL = "__LOCAL:"
 
 _ADLER_NAME = "Adler, Elkan Nathan"
+
+
+# Each row identifies the same project person on Wikidata and in HMO, then the rejected MAZAL ID.
+_REJECTED_MAZAL_MATCHES = (
+    ("Q141748465", "Q1095", "987007451406105171"),
+    ("Q141748472", "Q1163", "987007305645905171"),
+    ("Q141748474", "Q1137", "987007298284205171"),
+    ("Q141748475", "Q1169", "987007258460505171"),
+    ("Q141748509", "Q1068", "987007593128605171"),
+    ("Q141749919", "Q1211", "987007306870005171"),
+    ("Q141953245", "Q1125", "987007258572605171"),
+    ("Q141953252", "Q1207", "987007316096305171"),
+    ("Q141953254", "Q1214", "987007305889305171"),
+    ("Q141953257", "Q1223", "987007307983105171"),
+)
+_REJECTED_MAZAL_BY_WIKIDATA = {qid: aid for qid, _, aid in _REJECTED_MAZAL_MATCHES}
+_REJECTED_MAZAL_BY_HMO = {hmo_wikibase_item_url(hmo): aid for _, hmo, aid in _REJECTED_MAZAL_MATCHES}
 
 
 @dataclass
@@ -422,6 +439,17 @@ def _item_names(item: WikidataItem) -> set[str]:
     }
 
 
+def _rejected_person_authorities(item: WikidataItem) -> set[str]:
+    rejected = {
+        _REJECTED_MAZAL_BY_HMO[url]
+        for statement in item.statements
+        if statement.property_id == "P2888" and (url := str(statement.value)) in _REJECTED_MAZAL_BY_HMO
+    }
+    if aid := _REJECTED_MAZAL_BY_WIKIDATA.get(item.existing_qid or ""):
+        rejected.add(aid)
+    return rejected
+
+
 def strip_unproved_person_ids(items, proofs: PersonProofs, *, reviewed_ids=frozenset()) -> list[WikidataItem]:
     """Run before identity coalescence, and again after generic overrides."""
     from app.pipeline.wikidata_person_identity_choice import SOURCE
@@ -431,7 +459,15 @@ def strip_unproved_person_ids(items, proofs: PersonProofs, *, reviewed_ids=froze
         if item.entity_type != "person":
             saved.append(item)
             continue
-        identifiers = _identity_ids(item)
+        rejected = _rejected_person_authorities(item)
+        if rejected:
+            item.authority_evidence = [
+                row for row in item.authority_evidence
+                if not (isinstance(row, Mapping) and row.get("source") == SOURCE
+                        and row.get("nli_authority_id") in rejected)
+            ]
+        excluded = {("P8189", aid) for aid in rejected}
+        identifiers = _identity_ids(item) - excluded
         names = _item_names(item)
         trusted = [
             proof for cn in _controls(item) for proof in proofs.by_control.get(cn, ())
@@ -447,6 +483,7 @@ def strip_unproved_person_ids(items, proofs: PersonProofs, *, reviewed_ids=froze
             and row.get("source") == SOURCE and row.get("accepted") is True and row.get("proof_hash")
         ]
         verified.update(("P8189", str(row["nli_authority_id"])) for row in reviewed)
+        verified.difference_update(excluded)
         if not reviewed and not any(proof.qid == item.existing_qid for proof in trusted):
             item.existing_qid = None
         item.statements = [

@@ -1469,3 +1469,7 @@ Verify jobs pass `source` (`legacy`|`canonical`) and `approved_only` with
      Check the exact personal heading and public provenance note for the copy.
      Use the reviewed qualifiers and citations after the builder applies overrides.
      *Why:* a valid owner can still have a false shelfmark or an unsupported citation.
+
+254. **R254 — Reject a disproved authority match after source choices (W-397).**
+     Bind the rejection to the project person and the exact MAZAL ID.
+     Remove the incorrect ID and its old approval evidence before publication.
