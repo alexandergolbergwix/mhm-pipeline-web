@@ -184,3 +184,10 @@ The creation check searches both the published source and the person names for d
 The builder emits a claim for each reviewed person in the source heading.
 The audit checks each live person, the published source URL, and the citation for the exact copy.
 The Yaakov cases require both collectors. The Epstein cases use the YIVO guide to distinguish the Paris collector from the American rabbi.
+
+### Final former-owner check
+
+The builder drops active former-owner claims that lack a proved person target.
+When a MARC 710 proof matches, the final check restores the qualifiers and citations from that proof.
+It removes dates and citations that an override adds without proof.
+The audit still records the unresolved source case.

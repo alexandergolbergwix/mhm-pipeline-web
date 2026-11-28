@@ -533,16 +533,21 @@ def strip_unproved_person_roles(items, records, proofs: PersonProofs) -> None:
         retained = []
         lost_author_link = False
         for st in item.statements:
-            if (st.rank == "deprecated" or st.value_type not in {"item", "wikibase-item", "wikibase-entityid"}
-                    or st.property_id not in role_properties):
+            if st.rank == "deprecated" or st.property_id not in role_properties:
                 retained.append(st)
+                continue
+            roles = _statement_values(st.qualifiers, "P3831")
+            if st.value_type not in {"item", "wikibase-item", "wikibase-entityid"}:
+                if st.property_id != "P3342" or Q_FORMER_OWNER_ROLE not in roles:
+                    retained.append(st)
                 continue
             value = str(st.value)
             person = persons.get(value.removeprefix(_LOCAL)) if value.startswith(_LOCAL) else None
             qid = person.existing_qid if person else value
-            roles = _statement_values(st.qualifiers, "P3831")
             names = {name for v in _statement_values(st.qualifiers, "P1932") for name in _names(v)}
             shelfmarks = _statement_values(st.qualifiers, "P217")
+            owner_proofs = []
+
             def supports_role(cn: str) -> bool:
                 if item.entity_type == "manuscript" and any(
                     proof.person_qid and proof.person_qid == qid and proof.property_id == st.property_id
@@ -566,11 +571,22 @@ def strip_unproved_person_roles(items, records, proofs: PersonProofs) -> None:
                     )
                     and (proof.qid == qid and bool(proof.qid) or person and proof.identifiers & _identity_ids(person))
                 ]
-                return len(matches) == 1
+                if len(matches) != 1:
+                    return False
+                if matches[0].holding_shelfmarks is not None:
+                    owner_proofs.append((cn, matches[0]))
+                return True
 
             controls = _controls_for_statement(st, item)
             if controls and all(supports_role(cn) for cn in controls):
-                retained.append(st)
+                if not owner_proofs:
+                    retained.append(st)
+                elif len(controls) == 1:
+                    (cn, proof), = owner_proofs
+                    verified = proven_710_statement(cn, replace(proof, qid=value))
+                    verified.rank = st.rank
+                    if verified not in retained:
+                        retained.append(verified)
             elif st.property_id == "P50":
                 lost_author_link = True
         if lost_author_link and item.entity_type == "work" and not any(

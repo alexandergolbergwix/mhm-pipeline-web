@@ -4712,5 +4712,7 @@ The builder adds the exact MARC name as P1932. This lets the role pass the draft
 The live audit also checks the person item and the reference for the exact copy.
 A documentary review pins the source URL, names, copies, and exact Wikidata targets.
 For a joint heading, the audit requires one cited former-owner claim for each reviewed person.
+The final check drops active former-owner claims without a person target.
+For a verified MARC 710 target, it takes the qualifiers and citations from the exact proof after overrides.
 
 See [People, roles, and authority links](../blocks/wikidata-studio/gila-people-coverage.md).

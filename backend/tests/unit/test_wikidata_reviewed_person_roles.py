@@ -267,3 +267,42 @@ def test_source_of_an_excerpt_does_not_become_a_letter_sender():
         evidence.get("reason") == "person_role_scope_unresolved"
         for evidence in manuscript.work_candidate_evidence
     )
+
+
+def test_former_owner_gate_rejects_unproved_override_claims():
+    from app.pipeline.wikidata_person_authority_proof import PersonProofs, strip_unproved_person_roles
+
+    role = [{"property": "P3831", "value": Q_FORMER_OWNER_ROLE, "type": "item"}]
+    scribe = WikidataStatement("P11603", None, "somevalue")
+    item = _item(
+        scribe,
+        WikidataStatement("P3342", None, "somevalue", qualifiers=role),
+        WikidataStatement("P3342", None, "novalue", qualifiers=role),
+        WikidataStatement("P3342", PERSON, "item", qualifiers=role),
+    )
+
+    strip_unproved_person_roles([item], {}, PersonProofs())
+
+    assert item.statements[1:] == [scribe]
+
+
+def test_former_owner_gate_rebuilds_reviewed_710_claim_from_its_proof():
+    from app.pipeline.wikidata_person_authority_proof import (
+        PersonProof, PersonProofs, proven_710_statement, strip_unproved_person_roles,
+    )
+
+    proof = PersonProof(
+        frozenset({NAME}), "P3342", Q_FORMER_OWNER_ROLE, frozenset({("P8189", AUTHORITY)}), PERSON,
+        holding_shelfmarks=frozenset({"Ms. 18"}), stated_as=NAME,
+    )
+    expected = proven_710_statement(CONTROL, proof)
+    changed = WikidataStatement(
+        "P3342", PERSON, "item",
+        qualifiers=[*expected.qualifiers, {"property": "P580", "value": "+1950-00-00T00:00:00Z", "type": "time"}],
+        references=[{"property": "P854", "value": "https://example.org/unproved", "type": "url"}],
+    )
+    item = _item(changed, expected)
+
+    strip_unproved_person_roles([item], {}, PersonProofs({CONTROL: [proof]}))
+
+    assert item.statements[1:] == [expected]
