@@ -183,6 +183,10 @@ def test_point5_author_100c_join_former_owner_sender_addressee_and_uncertain_scr
     contrib_names = [c["name"] for c in rec["contributors"]]
     assert "אליהו בן אשר הלוי, אשכנזי" in contrib_names
     assert "משה בן יהודה מבוצ'ץ'" in contrib_names
+    rec["contents"] = [{
+        "title": "אגרת מאת אליהו בן אשר הלוי, אשכנזי אל מינסטר, סבסטין",
+        "source_field": "500", "folio_range": "51א-52א", "candidate_kind": "named_work",
+    }]
 
     rec["marc_authority_matches"] = [
         {
@@ -218,9 +222,11 @@ def test_point5_author_100c_join_former_owner_sender_addressee_and_uncertain_scr
         {"property": "P217", "value": "Ms. 4088", "type": "string"},
     ]
     assert p3342["Q66031"] == [
+        {"property": "P958", "value": "51א-52א", "type": "string"},
         {"property": "P3831", "value": Q_SENDER_ROLE, "type": "item"},
     ]
     assert p3342["Q61073"] == [
+        {"property": "P958", "value": "51א-52א", "type": "string"},
         {"property": "P3831", "value": Q_ADDRESSEE_ROLE, "type": "item"},
     ]
 
@@ -396,6 +402,10 @@ def test_same_person_can_hold_two_source_roles() -> None:
         "001": "990000885680205171", "245$a": "חזוק אמונה",
         "700$a": "אליהו בן אשר|אליהו בן אשר", "700$e": "(ממנו)|former owner",
     })
+    record["contents"] = [{
+        "title": "אגרת מאת אליהו בן אשר", "source_field": "500",
+        "folio_range": "51א-52א", "candidate_kind": "named_work",
+    }]
     item = WikidataItemBuilder().build_manuscript_item(record)
     roles = {
         q["value"] for s in _statements(item, "P3342")

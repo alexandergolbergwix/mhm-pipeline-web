@@ -60,7 +60,7 @@ REVIEWED_OWNER_AUTHORITIES = {
 def reviewed_owner_authority_urls(item: WikidataItem) -> tuple[str, ...]:
     if item.entity_type != "person":
         return ()
-    active = [statement for statement in item.statements if statement.rank != "deprecated"]
+    active = [s for s in item.statements if getattr(s, "rank", "normal") != "deprecated"]
     if {statement.value for statement in active if statement.property_id == "P31"} != {"Q5"}:
         return ()
     sources = [statement for statement in active if statement.property_id == "P973"]

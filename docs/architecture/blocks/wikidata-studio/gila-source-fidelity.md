@@ -33,6 +33,7 @@ The canonical sanitizer enforces the same source boundaries.
 
 `marc_occurrences.py` can attest an unambiguous whole-manuscript role from original 700.
 `person_linking.py` retains an unresolved former owner as a referenced named unknown value, not as P127.
+The reviewed-owner validator accepts the normal default rank on older statement objects.
 The identity remains open. A real component link, a material qualifier, or a family heading prevents this fallback.
 The builder uses the exact NLI annotation term for P11105. It does not give this role to a commentator.
 
