@@ -26,6 +26,12 @@ from converter.wikidata.item_models import (
     snak_identity,
     validate_statement_references,
 )
+from converter.wikidata.property_mapping import (
+    P_EXEMPLAR_OF,
+    P_OBJECT_NAMED_AS,
+    P_SCRIPT_STYLE,
+    P_SOURCING_CIRCUMSTANCES,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -857,9 +863,11 @@ def dedupe_statements(statements: list[WikidataStatement]) -> list[WikidataState
             )
         if rank > current_rank:
             _merge_statement_references(stmt, current)
+            _merge_duplicate_qualifiers(stmt, current)
             best[key] = stmt
         else:
             _merge_statement_references(current, stmt)
+            _merge_duplicate_qualifiers(current, stmt)
     deduped = [best[key] for key in order]
     external_catalog_ids = {
         (str(stmt.value), stmt.rank)
@@ -916,8 +924,43 @@ def _dedupe_value(pid: str, stmt: WikidataStatement) -> str:
     return value
 
 
+_IDENTITY_IGNORED_QUALIFIERS: dict[str, frozenset[str]] = {
+    # An excerpt link is one statement, whether it is sourced or hedged.
+    P_EXEMPLAR_OF: frozenset({P_SOURCING_CIRCUMSTANCES}),
+    # Two script fields naming one script are one statement with both labels.
+    P_SCRIPT_STYLE: frozenset({P_OBJECT_NAMED_AS}),
+}
+_HEDGE_QUALIFIERS = frozenset({P_SOURCING_CIRCUMSTANCES})
+
+
 def _qualifier_identity(stmt: WikidataStatement) -> tuple[str, ...]:
-    return tuple(sorted(snak_identity(qualifier) for qualifier in stmt.qualifiers or []))
+    ignored = _IDENTITY_IGNORED_QUALIFIERS.get(str(stmt.property_id or ""), frozenset())
+    return tuple(
+        sorted(
+            snak_identity(qualifier)
+            for qualifier in stmt.qualifiers or []
+            if qualifier.get("property") not in ignored
+        )
+    )
+
+
+def _has_hedge(stmt: WikidataStatement) -> bool:
+    return any(q.get("property") in _HEDGE_QUALIFIERS for q in stmt.qualifiers or [])
+
+
+def _merge_duplicate_qualifiers(retained: WikidataStatement, removed: WikidataStatement) -> None:
+    """Union the qualifiers of two copies of one claim.
+
+    A hedge (P1480) survives only when both copies carry one. A sourced copy
+    therefore beats a hedged copy of the same link.
+    """
+    keep_hedges = _has_hedge(retained) and _has_hedge(removed)
+    merged: dict[str, dict[str, Any]] = {}
+    for qualifier in [*(retained.qualifiers or []), *(removed.qualifiers or [])]:
+        if qualifier.get("property") in _HEDGE_QUALIFIERS and not keep_hedges:
+            continue
+        merged.setdefault(snak_identity(qualifier), deepcopy(qualifier))
+    retained.qualifiers = list(merged.values())
 
 
 def _statement_semantics(stmt: WikidataStatement) -> tuple[str, int | None, str]:

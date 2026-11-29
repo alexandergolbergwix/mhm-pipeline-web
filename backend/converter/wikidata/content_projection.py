@@ -659,7 +659,6 @@ class ContentProjectionMixin:
                             catalog_title=str(record.get("title") or decision.title).replace(
                                 '""', '"'
                             ),
-                            presumably=True,
                         ),
                         references=ref,
                     )

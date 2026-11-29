@@ -341,7 +341,10 @@ class WorkProjectionMixin:
         # P50 author conflicts with our proposed author (cross-verification
         # pattern reused from person reconciliation).
         existing_qid: str | None = known_work_qid_for_title(title)
-        if existing_qid is None and self._reconciler is not None and not source_scoped:
+        # A source-scoped work without an author stays unreconciled: a title
+        # alone could match an unrelated live work. With an author, the
+        # reconciler's author-conflict check keeps distinct works apart.
+        if existing_qid is None and self._reconciler is not None and (not source_scoped or author_name):
             try:
                 # Resolve author QID from cache when available so the
                 # reconciler can perform author-conflict rejection.

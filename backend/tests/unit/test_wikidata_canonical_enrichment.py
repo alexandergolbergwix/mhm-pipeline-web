@@ -777,3 +777,42 @@ def test_work_merge_keeps_a_sourced_title_that_differs_from_the_label() -> None:
     sourced = [s for s in titles if s.value == "מנחת יהודה - חלק ב"]
     assert len(sourced) == 1
     assert sourced[0].reference_blocks == [[source]]
+
+
+def test_statement_dedup_merges_hedged_and_sourced_copies_of_one_excerpt_link() -> None:
+    qualifiers = [{"property": "P1932", "value": "דרשה על פרשת ויגש", "type": "string"}]
+    hedged = WikidataStatement(
+        property_id="P1574", value="Q142031614", value_type="item",
+        qualifiers=[*qualifiers, {"property": "P1480", "value": "Q18122778", "type": "item"}],
+    )
+    sourced = WikidataStatement(
+        property_id="P1574", value="Q142031614", value_type="item",
+        qualifiers=list(qualifiers),
+    )
+    merged = dedupe_statements([hedged, sourced])
+    assert len(merged) == 1
+    assert [q["property"] for q in merged[0].qualifiers] == ["P1932"]
+
+
+def test_statement_dedup_keeps_a_hedge_when_both_copies_are_hedged() -> None:
+    hedge = {"property": "P1480", "value": "Q18122778", "type": "item"}
+    first = WikidataStatement(
+        property_id="P1574", value="Q9", value_type="item", qualifiers=[hedge],
+    )
+    second = WikidataStatement(
+        property_id="P1574", value="Q9", value_type="item", qualifiers=[dict(hedge)],
+    )
+    merged = dedupe_statements([first, second])
+    assert len(merged) == 1
+    assert [q["property"] for q in merged[0].qualifiers] == ["P1480"]
+
+
+def test_statement_dedup_merges_two_script_labels_into_one_script_claim() -> None:
+    plain = WikidataStatement(property_id="P9302", value="Q121094898", value_type="item")
+    named = WikidataStatement(
+        property_id="P9302", value="Q121094898", value_type="item",
+        qualifiers=[{"property": "P1932", "value": "קראית-אשכנזית", "type": "string"}],
+    )
+    merged = dedupe_statements([plain, named])
+    assert len(merged) == 1
+    assert [q["value"] for q in merged[0].qualifiers] == ["קראית-אשכנזית"]
