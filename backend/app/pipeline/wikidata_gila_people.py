@@ -43,6 +43,7 @@ from converter.wikidata.item_models import WikidataStatement, merge_statement_re
 from converter.wikidata.property_mapping import (
     P_FOLIO, Q_ADDRESSEE_ROLE, Q_FORMER_OWNER_ROLE, Q_SENDER_ROLE, nli_catalog_url, nli_reference,
 )
+from converter.wikidata.role_normalize import marc_relator_code
 
 logger = logging.getLogger(__name__)
 _MARC_NS = "{http://www.loc.gov/MARC21/slim}"
@@ -160,7 +161,7 @@ def _relator(value: str) -> str:
     match = re.fullmatch(r"https?://id\.loc\.gov/vocabulary/relators/([a-z]{3})/?", term)
     if match:
         term = match[1]
-    return _RELATORS.get(term, term)
+    return _RELATORS.get(term) or marc_relator_code(term) or term
 
 
 def _person_occurrences(record: Mapping, *, include_710=False) -> list[tuple[dict, list[dict]]]:
@@ -221,6 +222,8 @@ def _qualifier_values(claim: Mapping, pid: str) -> list:
 
 def _row_roles(row, variants):
     terms = [_relator(value) for variant in variants for code in ("e", "4") for value in marc.values(variant, code)]
+    if "מעיר" in terms:
+        terms = [term for term in terms if term != "annotator"]
     return list(dict.fromkeys(term for term in terms if term)) or [
         {"100": "author", "600": "subject"}.get(row["tag"], "unassigned"),
     ]

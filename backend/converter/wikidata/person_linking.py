@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from collections import defaultdict
+
 from converter.wikidata.item_builder import (
     P_AUTHOR,
     P_INVENTORY_NUMBER,
@@ -78,6 +80,21 @@ class PersonLinkingMixin:
         never as manuscript-side P50 (including somevalue).
         """
         seen_person_keys: set[tuple[str, str]] = set()
+        attested_names: dict[tuple[str, str], set[str]] = defaultdict(set)
+        commentator_names: set[str] = set()
+        for contrib in record.get("contributors") or []:
+            if not isinstance(contrib, dict):
+                continue
+            heading = _strip_name_quotes(str(contrib.get("name") or "")).strip().rstrip(",;:")
+            source_role = str(contrib.get("role") or "")
+            if source_role == "commentator":
+                commentator_names.add(heading)
+            if (
+                contrib.get("field") == "700"
+                and contrib.get("source_role_scope") == "whole_manuscript"
+            ):
+                source_name = _strip_name_quotes(str(contrib.get("raw_name_a") or heading))
+                attested_names[(heading, source_role)].add(source_name.strip().rstrip(",;:"))
 
         def _add_person_statement(
             name: str,
@@ -90,6 +107,13 @@ class PersonLinkingMixin:
                 return
             key = _person_key(name, viaf_uri, mazal_id)
             role_norm = normalize_marc_role(role)
+            clean_name = _strip_name_quotes(name)
+            credited_name = clean_name.strip().rstrip(",;:")
+            if (
+                role_norm == "commentator" and (credited_name, "annotator") in attested_names
+                and credited_name not in commentator_names
+            ):
+                role = role_norm = "annotator"
             claim_key = (key, role_norm)
             if claim_key in seen_person_keys:
                 return
@@ -120,7 +144,12 @@ class PersonLinkingMixin:
             # Q139085958). Re-route institutional names away from authorship.
             if pid == P_AUTHOR and _is_institutional_name(name):
                 pid = "P195"  # collection evidence only — no MS claim below
-            clean_name = _strip_name_quotes(name)
+            source_names = attested_names.get((credited_name, "former owner"), ())
+            exact_former_owner = (
+                role_norm == "former owner" and len(source_names) == 1 and bool(ref)
+            )
+            if exact_former_owner:
+                credited_name = next(iter(source_names))
             # Anonymous authorship must not become manuscript P50 somevalue
             # (Property:P50 forbids any P50 on manuscripts). Keep the signal in
             # MARC/HMO evidence; work projection may still emit P2093 on works.
@@ -241,7 +270,7 @@ class PersonLinkingMixin:
                                 }
                             )
                             break
-            if "?" in str(name):
+            if "?" in str(name) or "？" in str(name):
                 role_qualifiers.append(
                     {
                         "property": P_SOURCING_CIRCUMSTANCES,
@@ -251,6 +280,10 @@ class PersonLinkingMixin:
                 )
 
             if resolved_qid:
+                if exact_former_owner:
+                    role_qualifiers.append({
+                        "property": P_OBJECT_NAMED_AS, "value": credited_name, "type": "string",
+                    })
                 item.statements.append(
                     WikidataStatement(
                         property_id=pid,
@@ -262,19 +295,21 @@ class PersonLinkingMixin:
                 )
             elif (
                 not person_item.labels
-                and pid == "P11603"
-                and source_field[:3] in {"700", "800"}
+                and (exact_former_owner or (pid == "P11603" and source_field[:3] in {"700", "800"}))
                 and not _is_anonymous_name(clean_name)
                 and not _is_role_descriptor(clean_name)
                 and not _is_institutional_name(clean_name)
             ):
+                unambiguous_qualifiers = [
+                    q for q in role_qualifiers if q["property"] != P_INVENTORY_NUMBER
+                ]
                 item.statements.append(WikidataStatement(
                     property_id=pid,
                     value=None,
                     value_type="somevalue",
-                    qualifiers=[*role_qualifiers, {
+                    qualifiers=[*unambiguous_qualifiers, {
                         "property": P_OBJECT_NAMED_AS,
-                        "value": clean_name.strip().rstrip(",;:"),
+                        "value": credited_name,
                         "type": "string",
                     }],
                     references=ref,

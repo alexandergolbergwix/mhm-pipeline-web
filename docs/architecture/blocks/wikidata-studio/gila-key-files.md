@@ -15,7 +15,7 @@
 | `backend/app/main.py` | Registration of the source-review router |
 | `backend/app/models/item_override.py` | Durable `source_review_choices` |
 | `backend/app/migrations/versions/0055_source_review_choices.py` | Nullable JSONB column |
-| `backend/app/pipeline/hmo_canonical_wikidata.py` | Source choices after the canonical merge; version v29 |
+| `backend/app/pipeline/hmo_canonical_wikidata.py` | Source choices and validation after the canonical merge; version v47 |
 | `backend/app/pipeline/wikidata_studio.py` | Override fingerprint and legacy source choices; version v25 |
 | `backend/app/pipeline/wikidata_studio_batches.py` | Source choices in streamed builds |
 | `backend/app/pipeline/wikidata_item_views.py` | Current proof metadata and rebuild state |

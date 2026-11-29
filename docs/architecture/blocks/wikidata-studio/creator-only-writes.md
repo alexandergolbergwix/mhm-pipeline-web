@@ -28,6 +28,10 @@ Old plans and queued jobs cannot bypass these checks.
 The owner-only path caches creator proof only after its authenticated revision and identity checks pass.
 The historical repair executor shares the uploader guard.
 
+The Gila audit checks the actual proposed write QID before it counts an automatic repair.
+For a subject or genre, the work QID can differ from the source manuscript QID.
+The audit reports foreign and unavailable creators as review cases. The final write guard still runs.
+
 ## Reuse and exports
 
 Existing foreign QIDs remain valid statement targets after the normal identity checks.

@@ -36,6 +36,26 @@ def test_public_audit_snapshot_retains_exact_entities_across_batches(tmp_path):
 
 
 @pytest.mark.asyncio
+async def test_creator_preflight_checks_the_work_that_would_receive_the_edit(monkeypatch):
+    audit = {
+        "records": [{"qid": "Q1", "cases": [{
+            "classification": "present_not_transferred", "source_repair": {"qid": "Q2"},
+        }]}],
+        "fact_comparison": {"facts": []},
+        "historical_repair_proposals": [{"qid": "Q3"}],
+    }
+    reader = SimpleNamespace(creator_uid=AsyncMock(side_effect={"Q2": 7327964, "Q3": None}.get))
+    monkeypatch.setattr(worker, "is_cancel_requested", AsyncMock(return_value=False))
+    monkeypatch.setattr(worker, "update_job_progress", AsyncMock())
+
+    foreign, unavailable = await worker._repair_creator_scope(uuid.uuid4(), reader, audit)
+
+    assert foreign == {"Q2"}
+    assert unavailable == {"Q3"}
+    assert {call.args[0] for call in reader.creator_uid.await_args_list} == {"Q2", "Q3"}
+
+
+@pytest.mark.asyncio
 @pytest.mark.parametrize("scope", [
     {"requirement": 5}, {"scope": "people_evidence_batch"}, {"scope": "people_authority"},
     {"scope": "sources_append_only"}, {"scope": "all_requirements"},
@@ -75,6 +95,30 @@ async def test_automatic_repair_requires_admin_and_attaches_to_active_job(sample
 
 
 @pytest.mark.asyncio
+async def test_corpus_preview_queues_without_a_wikidata_credential(
+    sample_run, db_session, monkeypatch,
+):
+    user = await db_session.get(User, sample_run["user_id"])
+    user.role = "admin"
+    await db_session.commit()
+    monkeypatch.setattr(router, "_run_id", lambda: sample_run["run_id"])
+    resolve = AsyncMock(side_effect=ValueError("No credential configured"))
+    monkeypatch.setattr(router.SavedPublicationCredentialResolver, "resolve", resolve)
+    spawn = Mock()
+    monkeypatch.setattr("app.pipeline.run_job_service.spawn_job", spawn)
+
+    response = await sample_run["client"].post("/api/admin/wikidata-gila-repairs/repair-all", json={
+        "scope": "all_requirements", "preview_only": True,
+    })
+
+    assert response.status_code == 200
+    job = await db_session.get(RunJob, spawn.call_args.args[0])
+    assert job.params["_gila_preview_only"] is True
+    assert "_publication_credential" not in job.params
+    resolve.assert_not_awaited()
+
+
+@pytest.mark.asyncio
 async def test_source_preflight_download_uses_saved_marc_audit(sample_run, db_session, monkeypatch):
     run_id = sample_run["run_id"]
     user = await db_session.get(User, sample_run["user_id"])
@@ -97,6 +141,7 @@ async def test_source_preflight_download_uses_saved_marc_audit(sample_run, db_se
         }},
         params={
             "_publication_credential": "private-envelope",
+            "_gila_preview_changes": [{"qid": "Q42", "base_revision": 10, "claims": []}],
             "_gila_corpus_preflight": [{
                 "case_id": "source:note", "control_number": cn, "points": [8], "occurrence": "590:1:1",
                 "status": "source_metadata", "outcome": "unresolved",
@@ -115,6 +160,9 @@ async def test_source_preflight_download_uses_saved_marc_audit(sample_run, db_se
     assert response.status_code == 200
     assert response.json()["cases"][0]["marc"] == field
     assert response.json()["cases"][0]["outcome"] == "unresolved"
+    assert response.json()["preview"] == {
+        "executable": False, "changes": [{"qid": "Q42", "base_revision": 10, "claims": []}],
+    }
     assert "private-envelope" not in response.text
     page = await client.get(endpoint, params={"job_id": str(repair.id), "status": "source_metadata"})
     assert page.status_code == 200
@@ -152,6 +200,31 @@ def test_repair_cycle_selects_maxlag_for_its_write_scope(scope, subjects_only, e
         },
     ))
     assert cycle.write_maxlag == expected
+
+
+@pytest.mark.asyncio
+async def test_corpus_preview_stops_after_the_initial_audit_and_preflight():
+    cycle = RepairCycle(SimpleNamespace(
+        id=uuid.uuid4(), run_id=uuid.uuid4(), project_id=uuid.uuid4(), created_by=uuid.uuid4(),
+        params={"_gila_scope": "all_requirements", "_gila_preview_only": True},
+    ))
+    audit = SimpleNamespace(id=uuid.uuid4(), status="succeeded", result={
+        "email_points": [{"status": "manual_review"}], "reference_blocks": 2,
+    })
+    cycle.stage = AsyncMock(return_value=audit)
+    cycle.people_batch = AsyncMock(return_value=set())
+    cycle.publication = AsyncMock()
+    cycle.references = AsyncMock()
+
+    await cycle.run()
+
+    cycle.stage.assert_awaited_once()
+    cycle.people_batch.assert_awaited_once_with(audit)
+    cycle.publication.assert_not_awaited()
+    cycle.references.assert_not_awaited()
+    assert cycle.result["preview_only"] is True
+    assert cycle.result["audit_id"] == str(audit.id)
+    assert cycle.result["items_published"] == 0
 
 
 @pytest.mark.asyncio
@@ -362,6 +435,7 @@ async def test_worker_streams_the_canonical_source_and_saves_read_only_report(
     }
     batch = AsyncMock(return_value={"Q42": entity})
     monkeypatch.setattr(worker.ReferenceItemReader, "fetch_batch", batch)
+    monkeypatch.setattr(worker.ReferenceItemReader, "creator_uid", AsyncMock(return_value=6935067))
     check_current = wikidata_studio._studio_cache_is_current
     timeout_values = []
 

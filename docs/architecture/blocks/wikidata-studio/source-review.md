@@ -82,6 +82,6 @@ Point 2 retains the difference between Gila's wording and the separate manuscrip
 
 P50 promotion compares compatible work occurrences before it adds an optional credited name.
 One author claim retains both distinct source blocks and the original scope qualifiers.
-Current build versions: `source-aware-works-v37` and `hmo-wikidata-v40`.
+See [build and cache](build-and-cache.md) for the current build versions.
 
 Tests: `test_wikidata_source_choices.py`, `test_wikidata_source_review.py`, and `wikidataSourceReview.spec.tsx`.

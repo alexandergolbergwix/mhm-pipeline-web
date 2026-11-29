@@ -717,12 +717,12 @@ export default function AdminGilaRepairs() {
     }
   }
 
-  async function startAutomatic(scope: RepairScope) {
+  async function startAutomatic(scope: RepairScope, previewOnly = false) {
     if (!state || startingAutomatic || automaticActive) return;
     setStartingAutomatic(true);
     setActionError("");
     try {
-      const repair = await GilaRepairs.repairAll(scope);
+      const repair = await GilaRepairs.repairAll(scope, previewOnly);
       useRunJobs.getState().upsertJob(repair);
       useRunJobs.getState().ensurePolling();
       setState(value => value && {...value, automatic_repair: {
@@ -794,6 +794,11 @@ export default function AdminGilaRepairs() {
         </div>
         <div className="flex flex-wrap gap-2">
           <button className="button-primary"
+            disabled={!state || startingAutomatic || automaticActive || starting || active || preparing || rebuildRequired || Boolean(refreshError)}
+            onClick={() => void startAutomatic("all_requirements", true)}>
+            Preview all repairs
+          </button>
+          <button className="button-ghost"
             disabled={!state || startingAutomatic || automaticActive || starting || active || preparing || Boolean(refreshError)}
             onClick={() => void startAutomatic("all_requirements")}>
             {automaticActive || startingAutomatic ? "Automatic repair in progress" : "Repair all eligible items"}
@@ -832,7 +837,7 @@ export default function AdminGilaRepairs() {
         aria-label="Automatic manuscript repair" aria-live="polite"
         className="space-y-2 rounded-xl border border-glass-line bg-[var(--surface-inset)] p-4">
         <h2 className="font-semibold">{automaticActive ? "Automatic repair in progress"
-          : automatic.status === "succeeded" ? "Repair cycle complete"
+          : automatic.status === "succeeded" ? (automaticResult?.preview_only ? "Read-only preflight complete" : "Repair cycle complete")
             : automatic.status === "cancelled" ? "Repair cycle cancelled" : "Repair cycle stopped"}</h2>
         {automaticActive && <p className="text-sm font-medium">
           {repairPhases[(automatic.progress.phase ?? "").replace(/_\d+$/, "")] ?? "Wait for the worker"}
@@ -847,6 +852,7 @@ export default function AdminGilaRepairs() {
           Next retry at {new Date(automatic.progress.next_attempt_at).toLocaleString()}
         </p>}
         {automaticResult && <>
+          {automaticResult.preview_only && <p className="text-sm">The preview made no edits on Wikidata.</p>}
           {automaticResult.corpus_preflight && <CorpusPreflight key={automatic.id} jobId={automatic.id}
             summary={automaticResult.corpus_preflight} finished={automatic.status === "succeeded"} />}
           {automaticResult.contents_passage_comparison?.after && <ContentsCoverage
@@ -855,7 +861,7 @@ export default function AdminGilaRepairs() {
           {automaticResult.corpus_verified?.map(row => <p key={row.point} className="text-sm">
             Requirement {row.point} · {row.cases.toLocaleString()} repaired cases verified
           </p>)}
-          {!automaticResult.corpus_preflight && <p className="text-sm">{automaticResult.items_published} manuscript or work edits verified
+          {!automaticResult.preview_only && !automaticResult.corpus_preflight && <p className="text-sm">{automaticResult.items_published} manuscript or work edits verified
             · {automaticResult.reference_items_corrected} items with reference repairs verified
             {automaticResult.requirements_verified != null && ` · ${automaticResult.requirements_verified} of 9 requirements verified`}
           </p>}

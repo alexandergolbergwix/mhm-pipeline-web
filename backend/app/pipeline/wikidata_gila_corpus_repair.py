@@ -22,7 +22,7 @@ def corpus_inventory(cases, points=frozenset({5, 8})):
         case["case_id"]: {
             "case_id": case["case_id"],
             "points": [point for point in case["points"] if point in points],
-            "qid": case["qid"] if "qid" in case else None,
+            "qid": case.get("repair_target_qid") or case.get("qid"),
             "control_number": case.get("control_number"),
             "source_field": case.get("source_field"),
             "reason": case.get("completion_reason") or case.get("reason") or "source_evidence_required",
@@ -108,6 +108,33 @@ def source_preflight_archive(rows, records, previous_records):
             "source_url": nli_catalog_url(cn) if cn else None,
         })
     return result
+
+
+def preview_changes(plans: list[PlannedEdit]) -> list[dict]:
+    changes = []
+    for plan in plans:
+        target = plan.target
+        previous = {
+            claim["id"]: claim for group in target["claims"].values() for claim in group
+            if "id" in claim
+        }
+        change = {
+            "qid": target["id"], "page_id": target.get("pageid"),
+            "base_revision": target["lastrevid"],
+            "revisions": plan.revisions, "case_ids": plan.case_ids,
+            "claims": [
+                {"before": previous.get(patch.get("id")), "after": patch} for patch in plan.patches
+            ],
+        }
+        for key, field, value in (
+            ("en_label", "labels", plan.en_label),
+            ("en_description", "descriptions", plan.en_description),
+        ):
+            if value is not None:
+                before = target.get(field, {}).get("en", {}).get("value")
+                change[key] = {"before": before, "after": value}
+        changes.append(change)
+    return changes
 
 
 def _is_current(entities, qid, rev):
@@ -207,6 +234,9 @@ async def plan_sources(cases, records, *, check, progress, inventory, additions_
     proposals = [
         case for case in cases
         if case.get("source_repair") or (not additions_only and case["case_id"].startswith("historical:"))
+        if case.get("completion_reason") not in {
+            "item_has_other_creator", "first_creator_unavailable",
+        }
         if reviewed_corrections is None
         or bool(case.get("source_repair", {}).get("retire_claim")) == reviewed_corrections
     ]

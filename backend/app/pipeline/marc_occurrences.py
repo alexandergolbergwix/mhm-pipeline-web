@@ -236,8 +236,28 @@ def as_marc_fields(record: Mapping[str, object]) -> dict[str, list[MarcField]]:
     return dict(result)
 
 
+def _whole_manuscript_person_field(row: Mapping[str, object]) -> bool:
+    first, second = row["indicators"]
+    local_heading = (
+        values(row, "8") == ["PreferredLanguageHeading"]
+        and values(row, "9") in (["heb"], ["lat"])
+    )
+    allowed = {"0", "1", "2", "4", "a", "c", "d", "e"}
+    if local_heading:
+        allowed.update({"8", "9"})
+    return (
+        row["tag"] == "700" and len(values(row, "a")) == 1
+        and first != "3" and second != "2"
+        and all(
+            not subfield["value"] or subfield["code"] in allowed
+            for subfield in row["subfields"]
+        )
+    )
+
+
 def apply_people(record: dict[str, object]) -> None:
     from app.pipeline.entity_normalize import normalize_entity_text, normalize_role
+    from converter.wikidata.role_normalize import marc_relator_code, normalize_marc_role
 
     groups = {
         "authors": {"100", "110", "111"},
@@ -264,6 +284,9 @@ def apply_people(record: dict[str, object]) -> None:
             if tag not in present:
                 continue
             names, dates, roles, titles = (values(row, c) for c in ("a", "d", "e", "c"))
+            raw_codes = [value for value in values(row, "4") if value.strip()]
+            codes = [marc_relator_code(value) for value in raw_codes]
+            whole_manuscript = _whole_manuscript_person_field(row)
             for i, name in enumerate(names):
                 if not name.strip():
                     continue
@@ -277,7 +300,18 @@ def apply_people(record: dict[str, object]) -> None:
                 role_values = (
                     roles if len(names) == 1 else [roles[i]] if len(roles) == len(names) else []
                 )
-                for role in role_values or ["author" if target == "authors" else "contributor"]:
+                explicit_roles = [
+                    "annotator" if whole_manuscript
+                    and normalize_marc_role(role.rstrip(". ")) == "מעיר"
+                    else normalize_role(role)
+                    for role in role_values if role.strip()
+                ]
+                if not explicit_roles and len(names) == 1 and codes and all(codes) and (
+                    tag == "100" or whole_manuscript
+                ):
+                    explicit_roles = [code for code in codes if code]
+                default_role = "author" if target == "authors" and not raw_codes else "contributor"
+                for role in dict.fromkeys(explicit_roles or [default_role]):
                     entry = {
                         "name": normalize_entity_text(f"{name.rstrip(' ,')} {suffix}".strip()),
                         "field": tag,
@@ -292,7 +326,11 @@ def apply_people(record: dict[str, object]) -> None:
                             else "meeting"
                         )
                     else:
-                        entry["role"] = normalize_role(role)
+                        entry["role"] = role
+                        if whole_manuscript and role in {"former owner", "annotator"} and (
+                            not codes or set(codes) == {role}
+                        ):
+                            entry["source_role_scope"] = "whole_manuscript"
                     if len(dates) == len(names) and dates[i].strip():
                         entry["dates"] = dates[i]
                     if suffix:

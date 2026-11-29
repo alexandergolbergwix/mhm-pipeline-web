@@ -86,6 +86,28 @@ def test_one_role_check_joins_the_script_variant_and_checks_exact_authority():
     assert not people_role_cases(record, manuscript, {"Q42": person})[0]["verified"]
 
 
+def test_named_unknown_former_owner_preserves_role_but_does_not_verify_identity():
+    from converter.wikidata.property_mapping import Q_FORMER_OWNER_ROLE
+
+    field = _field(
+        "700", ("a", "Source Person"), ("9", "lat"), ("e", "former owner"),
+        ("8", "PreferredLanguageHeading"),
+    )
+    record = parse_nli_records(_response(_record(field)), {CONTROL})[CONTROL]
+    former_owner = _claim(None, qualifiers={
+        "P3831": {"id": Q_FORMER_OWNER_ROLE}, "P1932": "Source Person",
+    })
+    former_owner["mainsnak"] = {"snaktype": "somevalue"}
+    manuscript = {"claims": {"P3959": [_claim(CONTROL)], "P3342": [former_owner]}}
+
+    case, = people_role_cases(record, manuscript, {})
+
+    assert case["role_verified"] is True
+    assert case["authority_verified"] is False
+    assert case["verified"] is False
+    assert case["reason"] == "person_authority_needs_evidence"
+
+
 def test_selected_people_release_cannot_include_unselected_or_non_people_edits(monkeypatch):
     rows = [
         {"case_id": "scribe", "local_id": "one", "qid": "Q10", "candidate_qid": "Q99", "points": [5]},

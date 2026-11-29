@@ -126,6 +126,9 @@ class RepairCycle:
         self.run_id = job.run_id
         self.project_id = job.project_id
         self.full_corpus = job.params.get("_gila_scope") == "all_requirements"
+        self.preview_only = job.params.get("_gila_preview_only") is True
+        if self.preview_only and not self.full_corpus:
+            raise ValueError("The corpus preview requires all requirements.")
         self.corpus = self.full_corpus or job.params.get("_gila_scope") == "people_and_sources"
         self.evidence_batch = job.params.get("_gila_scope") == "people_evidence_batch"
         self.authority_batch = job.params.get("_gila_scope") == "people_authority"
@@ -150,7 +153,7 @@ class RepairCycle:
             "reviewed_work_links": (6,), "all_requirements": tuple(range(1, 10)),
         }.get(job.params.get("_gila_scope"), (5, 8))
         self.people_links = dict(job.params.get("_gila_people_links") or {})
-        self.resolver = ExecutionCredentialResolver(
+        self.resolver = None if self.preview_only else ExecutionCredentialResolver(
             job.params["_publication_credential"], publication_id=str(self.run_id),
             execution_id=job.params["_cycle"], actor_id=str(self.actor),
         )
@@ -159,6 +162,13 @@ class RepairCycle:
             "publication_ids": [], "items_published": 0, "reference_items_corrected": 0,
             "exclusions": [], "stages_needing_attention": [],
         }
+        if self.preview_only:
+            self.result["preview_only"] = True
+
+    async def credential(self):
+        if self.resolver is None:
+            raise ValueError("The corpus preview cannot resolve a Wikidata write credential.")
+        return await self.resolver.resolve(f"wikidata:production:{self.actor}")
 
     async def _wait(self, child_id, phase, message, *, full=False):
         last = None
@@ -345,7 +355,7 @@ class RepairCycle:
                 approval = publication.approval_set
         if approval is None:
             raise ValueError("The repair release could not record its approval.")
-        credential = await self.resolver.resolve(f"wikidata:production:{self.actor}")
+        credential = await self.credential()
         check_scope = f"dry-run:{self.id}:{number}"
         checked = await self.stage(
             JOB_KIND_WIKIDATA_PUBLICATION_DRY_RUN, f"dry_run_{number}",
@@ -532,9 +542,6 @@ class RepairCycle:
                 }}
                 await db.commit()
 
-        async def credential():
-            return await self.resolver.resolve(f"wikidata:production:{self.actor}")
-
         async with session_scope() as db:
             previous_receipts = await db.scalars(select(RunJob.params["_gila_people_receipts"]).where(
                 RunJob.run_id == self.run_id, RunJob.kind == JOB_KIND_WIKIDATA_GILA_REPAIR,
@@ -649,18 +656,26 @@ class RepairCycle:
                     for point in self.preflight_points
                 ],
             }
+            preview = {}
+            if self.preview_only:
+                from app.pipeline.wikidata_gila_corpus_repair import preview_changes
+
+                preview["_gila_preview_changes"] = preview_changes(plans)
             async with session_scope() as db:
                 job = await authorize_repair_cycle(db, self.id)
                 job.params = {
                     **job.params, "_gila_corpus_preflight": list(inventory.values()),
+                    **preview,
                     **({CACHE_KEY: evidence.dump()} if self.corpus or self.authority_batch else {}),
                 }
                 job.result = dict(self.result)
                 await db.commit()
             logger.info("Corpus preflight %s completed: %s.", self.id, self.result["corpus_preflight"])
+        if self.preview_only:
+            return set()
         with paced_wikidata_evidence_reads() if self.has_preflight or self.people_only else nullcontext():
             verified = await apply_planned_edits(
-                plans, credential=credential, check=check, check_source=check_source,
+                plans, credential=self.credential, check=check, check_source=check_source,
                 progress=progress, journal=journal, counts=counts, uncertain_qids=uncertain,
                 maxlag=self.write_maxlag,
             )
@@ -685,7 +700,11 @@ class RepairCycle:
         audit = await self.stage(
             JOB_KIND_WIKIDATA_GILA_AUDIT, "initial_audit", "Read Wikidata and check the source.", full=True,
         )
-        if audit.status == "failed" and (audit.progress or {}).get("phase") == "source_rebuild_required":
+        if audit.status == "failed" and (
+            (audit.progress or {}).get("phase") == "source_rebuild_required"
+        ):
+            if self.preview_only:
+                raise ValueError("Rebuild the canonical source before the corpus preview.")
             build = await self.stage(
                 JOB_KIND_WIKIDATA_STUDIO_BUILD, "rebuild", "Rebuild the canonical source.", {
                     "source": "canonical", "approved_only": True, "force_rebuild": True,
@@ -713,6 +732,13 @@ class RepairCycle:
                     raise
                 logger.exception("The bulk person stage stopped.")
                 self.attention("people_evidence", str(exc))
+        if self.preview_only:
+            self.result["audit_id"] = str(audit.id)
+            self.result["requirements_verified"] = sum(
+                point["status"] == "verified" for point in audit.result["email_points"]
+            )
+            self.result["repeated_references"] = audit.result["reference_blocks"]
+            return
         batch = self.result.get("people_batch", {})
         if not self.has_preflight and not self.people_only and not (batch.get("uncertain") or batch.get("service_pause")):
             for scope in (() if self.people_links else ("original", "remaining")):
@@ -840,7 +866,10 @@ async def run_gila_repair_job(job_id: uuid.UUID) -> None:
             await authorize_repair_cycle(db, job_id)
         await finish_job(
             job_id, status="succeeded", result=cycle.result,
-            progress={"phase": "complete", "message": "The verification audit is ready."},
+            progress={"phase": "complete", "message": (
+                "The read-only preflight is ready."
+                if cycle.preview_only else "The verification audit is ready."
+            )},
         )
     except RepairCancelled:
         if cycle:

@@ -425,6 +425,7 @@ def repair_claim_builder():
     # Native serialization needs only the main-wiki data types. A preflight has no login.
     builder = WikidataUploader.__new__(WikidataUploader)
     builder._is_test = False
+    builder._owner_only_session = None
     return lambda statement: builder._build_claim(statement).get_json()
 
 

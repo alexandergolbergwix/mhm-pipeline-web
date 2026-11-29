@@ -96,7 +96,7 @@ Migration `0054_person_identity_choice` must precede the source-choice endpoint.
 Migration `0055_source_review_choices` adds nullable JSONB on item overrides after revision 0054.
 The normal release phase must apply it before the source-review API serves requests.
 Deploy the same committed backend to Heroku and Modal before a new build.
-Expected build versions are `source-aware-works-v37` and `hmo-wikidata-v40`.
+Expected build versions are `source-aware-works-v44` and `hmo-wikidata-v47`.
 The [CREATE guards](../wikidata-studio/creation-safety.md) require both services to use the same release before a new public CREATE.
 Deploy the same release to both services before you rebuild [reviewed work choices](../wikidata-studio/source-choice-scope.md) (W-390).
 

@@ -10,7 +10,7 @@ from app.pipeline.wikidata_source_choices import (
     source_hash,
     validate_choices,
 )
-from app.pipeline.wikidata_source_coverage import source_coverage
+from app.pipeline.wikidata_source_coverage import source_coverage, source_passages
 from converter.wikidata.item_models import WikidataItem
 
 
@@ -174,6 +174,26 @@ def test_catalogue_status_never_counts_as_an_inscription_or_verified_passage():
     assert {row["source_field"] for row in result["passages"]} >= {"500", "590"}
     assert not result["all_passages_verified"]
     assert result["model_decision"]["status"] == "documented_model_difference"
+
+
+def test_source_inventory_keeps_complete_subject_genre_scan_and_inscription_fields():
+    record = {"fields": [
+        {"001": "990001"},
+        {"510": {"subfields": [{"a": "Weisz"}, {"c": "108"}]}},
+        {"650": {"subfields": [{"a": "History"}, {"z": "Hamburg"}]}},
+        {"655": {"subfields": [{"a": "Sermons"}]}},
+        {"730": {"subfields": [{"a": "Titulus"}]}},
+        {"856": {"subfields": [{"u": "https://example.org/manuscript"}]}},
+        {"957": {"subfields": [{"a": "שמואל(?)"}]}},
+    ]}
+
+    passages = {row["source_field"]: row for row in source_passages(record)}
+
+    assert {"510", "650", "655", "730", "856", "957"} <= passages.keys()
+    assert passages["650"]["points"] == [8]
+    assert passages["650"]["source_occurrence"]["subfields"] == [
+        {"code": "a", "value": "History"}, {"code": "z", "value": "Hamburg"},
+    ]
 
 
 def test_rejected_work_match_stays_unresolved_without_a_new_work_item():

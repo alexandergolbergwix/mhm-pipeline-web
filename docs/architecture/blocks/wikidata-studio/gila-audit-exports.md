@@ -6,6 +6,7 @@ Run a fresh audit to prepare the downloads for an older report.
 - **Download verified-only export** includes verified manuscript mappings and verified checks.
   It includes the exact statement ID and value when the check identifies a statement.
   Each check has the audited item revision. A check can verify a mapping or source occurrence.
+  The separate `verified_passages` list contains exact whole-field proof and the source URL.
 - **Download proven claim errors** lists exact statements with a reviewed work-link conflict or an unsupported date qualifier.
   A work-link conflict needs a reviewed source choice for the same occurrence.
   A date qualifier error needs one matching live date and the exact original MARC date text.

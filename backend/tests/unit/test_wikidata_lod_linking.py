@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+from app.pipeline.marc_ingest import prepare_record_for_pipeline
+from app.pipeline.wikidata_studio import finish_native_items
 from converter.wikidata.item_builder import WikidataItemBuilder
+from converter.wikidata.property_mapping import Q_FORMER_OWNER_ROLE
 
 
 def _build(record: dict[str, object]) -> list[object]:
@@ -30,6 +33,58 @@ def _person(name: str, role: str, viaf: str) -> dict[str, object]:
         "name": name, "role": role, "approved": True, "entity_kind": "person",
         "viaf_uri": f"https://viaf.org/viaf/{viaf}",
     }
+
+
+def test_exact_unresolved_former_owner_keeps_the_role_without_a_person_item() -> None:
+    cn = "990000403370205171"
+    record = prepare_record_for_pipeline({"fields": [
+        {"001": cn}, {"245": {"subfields": [{"a": "כתב יד"}]}},
+        {"700": {"subfields": [
+            {"a": "אברהם בן יוסף,"}, {"c": "רבי"}, {"9": "heb"},
+            {"e": "בעלים קודמים"}, {"8": "PreferredLanguageHeading"},
+        ]}},
+        {"700": {"subfields": [{"a": "משה בן יוסף"}, {"e": "בעלים קודמים"}, {"3": "דף א"}]}},
+        {"700": {"subfields": [
+            {"a": "יוסף בן דוד"}, {"e": "בעלים קודמים"}, {"9": "heb"}, {"8": r"1\c"},
+        ]}},
+    ]})
+
+    items = WikidataItemBuilder().build_all([record])
+    projected = finish_native_items(items)["items"]
+    manuscript, = [item for item in projected if item["entity_type"] == "manuscript"]
+    former_owner, = [s for s in manuscript["statements"] if s["property"] == "P3342"]
+    assert former_owner["value_type"] == "somevalue"
+    assert {q["property"]: q["value"] for q in former_owner["qualifiers"]} == {
+        "P3831": Q_FORMER_OWNER_ROLE, "P1932": "אברהם בן יוסף",
+    }
+    assert any(cn in snak["value"] for block in former_owner["reference_blocks"] for snak in block
+               if snak["property"] == "P854")
+    assert not any(issue["severity"] == "error" for issue in manuscript["validation_issues"])
+    assert not [item for item in projected if item["entity_type"] == "person"]
+    assert all(s["property"] != "P127" for s in manuscript["statements"])
+
+
+def test_a_marc_annotation_role_does_not_turn_into_commentary() -> None:
+    record = prepare_record_for_pipeline({"fields": [
+        {"001": "990000403370205171"}, {"245": {"subfields": [{"a": "כתב יד"}]}},
+        {"700": {"subfields": [
+            {"a": "אמסלם, מסעוד"}, {"9": "heb"}, {"e": "מעיר"}, {"8": "PreferredLanguageHeading"},
+        ]}},
+    ]})
+    record["marc_authority_matches"] = [_person("אמסלם, מסעוד", "commentator", "12345")]
+
+    assert record["contributors"][0]["role"] == "annotator"
+    assert _edges(_build(record), "P11105") == ["__LOCAL:viaf:12345"]
+
+
+def test_a_commentator_without_annotation_evidence_does_not_get_p11105() -> None:
+    record = prepare_record_for_pipeline({"fields": [
+        {"001": "990000403370205171"}, {"245": {"subfields": [{"a": "כתב יד"}]}},
+        {"700": {"subfields": [{"a": "אמסלם, מסעוד"}, {"e": "פרשן"}]}},
+    ]})
+    record["marc_authority_matches"] = [_person("אמסלם, מסעוד", "commentator", "12345")]
+
+    assert _edges(_build(record), "P11105") == []
 
 
 class TestApprovedRolesBecomeEdges:

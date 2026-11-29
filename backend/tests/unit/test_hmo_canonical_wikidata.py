@@ -64,6 +64,42 @@ def test_final_canonical_payload_preserves_specific_script_source_wording() -> N
     ) for s in manuscript["statements"])
 
 
+def test_canonical_merge_retains_the_sourced_named_former_owner() -> None:
+    from app.pipeline.wikidata_person_authority_proof import PersonProofs
+    from converter.wikidata.item_builder import WikidataItemBuilder
+    from converter.wikidata.property_mapping import Q_FORMER_OWNER_ROLE
+
+    cn = "990001304360205171"
+    context = canonical_studio_context(
+        marc_records=[{"fields": [
+            {"001": cn}, {"245": {"subfields": [{"a": "כתב יד"}]}},
+            {"700": {"subfields": [
+                {"a": "אברהם בן יוסף"}, {"9": "heb"}, {"e": "בעלים קודמים"},
+                {"8": "PreferredLanguageHeading"},
+            ]}},
+        ]}],
+        person_proofs=PersonProofs(),
+    )
+    legacy = WikidataItemBuilder().build_all(list(context.marc_by_cn.values()))
+    entity = _manuscript_entity(
+        local_id=f"QDraft_MS_{cn}", source_uri=f"https://w3id.org/mhm/ontology#MS_{cn}",
+        control_numbers=[cn],
+    )
+
+    result = build_canonical_studio_result(
+        [entity], context=context, reconcile=False, legacy_native_items=legacy,
+    )
+
+    manuscript, = [row for row in result["items"] if row["entity_type"] == "manuscript"]
+    role, = [row for row in manuscript["statements"] if row["property"] == "P3342"]
+    assert role["value_type"] == "somevalue"
+    assert {q["property"]: q["value"] for q in role["qualifiers"]} == {
+        "P3831": Q_FORMER_OWNER_ROLE, "P1932": "אברהם בן יוסף",
+    }
+    assert role["reference_blocks"]
+    assert not any(issue["severity"] == "error" for issue in manuscript["validation_issues"])
+
+
 def test_final_canonical_payload_does_not_restore_prose_as_a_catalogue_code() -> None:
     from converter.wikidata.item_builder import WikidataItemBuilder
 
@@ -123,6 +159,76 @@ def test_missing_current_holding_cannot_restore_a_microfilm_shelfmark() -> None:
     item = next(row for row in result["items"] if row["entity_type"] == "manuscript")
     assert not [s for s in item["statements"] if s["property"] == "P217"]
     assert "F 39896" not in item["labels"]["en"]
+
+
+def test_resolved_holding_replaces_a_stale_hmo_shelfmark() -> None:
+    from converter.wikidata.item_builder import WikidataItemBuilder
+
+    context = canonical_studio_context(marc_records=[{
+        "001": "990001", "245$a": "חזוק אמונה", "090$a": "F 28726",
+        "942$a": "The Jewish Theological Seminary of America", "942$x": "New York, NY",
+        "942$c": "USA", "942$z": "Ms. 2473", "942$9": "lat",
+    }])
+    legacy = WikidataItemBuilder().build_all(list(context.marc_by_cn.values()))
+    entity = _manuscript_entity(claims=[{
+        "wikidata_property": "P217", "value": "F 28726", "datatype": "string",
+    }])
+
+    result = build_canonical_studio_result(
+        [entity], context=context, reconcile=False, legacy_native_items=legacy,
+    )
+
+    item = next(row for row in result["items"] if row["entity_type"] == "manuscript")
+    shelfmarks = [row for row in item["statements"] if row["property"] == "P217"]
+    assert [row["value"] for row in shelfmarks] == ["Ms. 2473"]
+    assert shelfmarks[0]["reference_blocks"]
+    assert item["labels"]["en"] == (
+        "The Jewish Theological Seminary of America. New York, USA. Ms. 2473"
+    )
+
+
+def test_wrong_resolved_holding_label_blocks_the_canonical_item() -> None:
+    from converter.wikidata.item_builder import WikidataItemBuilder
+
+    context = canonical_studio_context(marc_records=[{
+        "001": "990001", "245$a": "חזוק אמונה", "090$a": "F 28726",
+        "942$a": "The Jewish Theological Seminary of America", "942$x": "New York, NY",
+        "942$c": "USA", "942$z": "Ms. 2473", "942$9": "lat",
+    }])
+    legacy = WikidataItemBuilder().build_all(list(context.marc_by_cn.values()))
+
+    result = build_canonical_studio_result(
+        [_manuscript_entity()], context=context, reconcile=False, legacy_native_items=legacy,
+        overrides={"QDraft_MS_990001": {"labels": {"en": "New York, JTS, F 28726"}}},
+    )
+
+    item = next(row for row in result["items"] if row["entity_type"] == "manuscript")
+    assert any(
+        issue["code"] == "CURRENT_942_LABEL_MISMATCH" and issue["severity"] == "error"
+        for issue in item["validation_issues"]
+    )
+    assert "New York, JTS, F 28726" not in result["quickstatements"]
+
+
+def test_holding_without_location_can_use_the_verified_library_name() -> None:
+    from converter.wikidata.item_builder import WikidataItemBuilder
+
+    context = canonical_studio_context(marc_records=[{
+        "001": "990001", "245$a": "חזוק אמונה",
+        "942$a": "The Jewish Theological Seminary of America",
+        "942$z": "Ms. 2473", "942$9": "lat",
+    }])
+    legacy = WikidataItemBuilder().build_all(list(context.marc_by_cn.values()))
+
+    result = build_canonical_studio_result(
+        [_manuscript_entity()], context=context, reconcile=False, legacy_native_items=legacy,
+    )
+
+    item = next(row for row in result["items"] if row["entity_type"] == "manuscript")
+    assert item["labels"]["en"] == "Jewish Theological Seminary Library, Ms. 2473"
+    assert not any(
+        issue["code"] == "CURRENT_942_LABEL_MISMATCH" for issue in item["validation_issues"]
+    )
 
 
 def test_pending_author_approval_does_not_authorize_discard_of_sourced_claim() -> None:

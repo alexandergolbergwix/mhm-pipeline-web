@@ -10,10 +10,16 @@ from app.pipeline.wikidata_source_choices import candidates, digest, source_hash
 PASSAGE_POINTS = {
     "500": (3, 5, 7, 8),
     "505": (3, 6),
+    "510": (8,),
     "581": (8,),
     "590": (7, 8),
+    "650": (8,),
+    "655": (8,),
+    "730": (3, 6),
     "740": (3, 6),
+    "856": (8,),
     "942": (1, 8),
+    "957": (7, 8),
 }
 PASSAGE_POINTS.update(
     {tag: (5,) for tag in ("100", "110", "111", "600", "700", "710", "711", "800", "880")}

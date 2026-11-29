@@ -4747,3 +4747,27 @@ The creation check requires the exact catalogue URL, name, and manuscript scope.
 The builder keeps the role only for the exact MARC fields in the review.
 
 See [People, roles, and authority links](../blocks/wikidata-studio/gila-people-coverage.md).
+
+## Rule W-399 — A correct value does not cancel a contradiction
+
+The canonical build could retain both the MARC 942 shelfmark and an old microfilm number as P217.
+Remove a conflicting canonical P217 before reconciliation when the current MARC 942 resolves the shelfmark.
+Require one active current shelfmark and the matching English label in the final canonical item.
+Keep the catalogue identifier suffix when the build uses it to distinguish records.
+Rebuild the canonical source with the current fingerprint.
+An audit fact with a known contradiction cannot count as verified or prepare an append-only correction.
+An explicitly reviewed claim replacement still requires the exact revision, claim digest, and creator proof.
+An audit case with a public proof revision cannot pass against a different revision.
+Verify whole fields only for exact unambiguous 001 data or a complete single-subfield 957 inscription.
+
+## Rule W-400 — Keep attested MARC person roles without a guessed identity
+
+The manual review inventory had 449 missing former-owner roles.
+The original 700 fields use the NLI `PreferredLanguageHeading` marker in subfield 8 and the heading language in subfield 9.
+Accept this exact local pair. Other subfield 8 values can link a component and do not establish whole-manuscript scope.
+Use a supported structured relator code when the same field has no role term. Never default an unknown declared role to author.
+For an unambiguous former owner, retain `P3342` with the former-owner qualifier, exact credited name, and source reference.
+Use a named unknown value if no person target has proof. Do not create a person item for that claim.
+The final role guard checks the exact original 700 name, qualifiers, and catalogue reference again.
+Distinguish the attested annotation role `מעיר` from commentary. Keep `פרשן` out of P11105.
+Use `source-aware-works-v44` and `hmo-wikidata-v47` to invalidate prior builds.

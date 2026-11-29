@@ -42,6 +42,7 @@ It checks that the same build and source records remain current before it saves 
 It stores the case inventory in compressed private job parameters.
 `GET /api/admin/wikidata-gila-repairs/cases` returns up to 50 cases per request from the current report.
 A source gap, unresolved identity, or unchecked passage remains visible.
+The open-case list omits original fields that have exact whole-field proof at the current revision.
 Point 6 includes the six old work edits when the build detects their exact signatures (W-356).
 Each case links to source review. The case cannot prepare a repair release.
 The job summary contains counts and requirement states.
@@ -50,8 +51,8 @@ The panel shows the date of the last completed audit during a new check.
 The panel uses the same audit date to show repeated references on project-created and other items.
 If the remaining reference queue finishes after that audit, select **Verify repairs on Wikidata**.
 The next audit reads Wikidata again and checks all nine requirements.
-Select **Repair all eligible items** to start the automatic repair and verification job.
-The job runs the [corpus preflight and repair for requirements 5 and 8](gila-corpus-repair.md).
+Select **Preview all repairs** to inspect the candidates without a public edit.
+Use the [corpus preview and repair workflow](gila-corpus-repair.md) for the separate preview and write modes.
 Select **Prepare eligible release** to review and publish a scoped release manually.
 Review and verify repairs on the same page. See the [repair workspace](manuscript-repair-workspace.md).
 The **Ready to prepare** filter shows only cases with evidence for a repair release.

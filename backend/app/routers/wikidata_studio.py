@@ -70,6 +70,7 @@ from app.pipeline.agent_runner import (
 )
 from app.pipeline.hmo_canonical import normalize_live_entity
 from app.pipeline.hmo_canonical_wikidata import (
+    CURRENT_942_VALIDATION_CODES,
     build_canonical_studio_result,
     canonical_studio_context,
     canonical_wikidata_fingerprint,
@@ -3724,6 +3725,14 @@ async def _build_native_items(
         )
         native: list[Any] = []
         for raw in scoped:
+            if source == "canonical" and any(
+                issue.get("code") in CURRENT_942_VALIDATION_CODES
+                for issue in raw.get("validation_issues") or []
+            ):
+                raise HTTPException(
+                    status_code=409,
+                    detail=f"Review the current MARC 942 before publication: {raw['local_id']}.",
+                )
             override = overrides_by_id.get(str(raw.get("local_id") or ""))
             override_data = override_row_to_dict(override) if override is not None else None
             if override_data is not None:

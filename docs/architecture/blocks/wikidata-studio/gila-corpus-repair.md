@@ -14,6 +14,21 @@ The writer checks the first creator and current revision before every edit.
 The final audit reports before and after counts for all nine requirements.
 The earlier `people_and_sources` scope still covers requirements 5 and 8.
 
+## Preview all requirements without a public edit
+
+Select **Preview all repairs** after the canonical Studio build succeeds.
+The button sends `{"scope":"all_requirements","preview_only":true}` to `POST /api/admin/wikidata-gila-repairs/repair-all`.
+The same `wikidata_gila_repair` job runs the audit and the creator-checked preflight.
+It saves cases and counts. It cannot resolve a write credential, rebuild a stale source, or send a Wikidata edit.
+The preview cannot attach to an active write job. A write cannot attach to an active preview.
+Download the preflight archive to review the cases and their original MARC evidence.
+The preview archive includes the page ID, base revision, and before and after values for each planned change.
+The local claim serializer preserves catalogue retrieval dates without a write session.
+It records the dependent revisions and the case IDs. It marks the preview as non-executable.
+An eligible preview row is a candidate, not approval or a verified public correction.
+The preview retains the actual write QID when it differs from the source manuscript.
+Source plans exclude targets with a foreign or unavailable first creator.
+
 ## Add source evidence for requirement 8
 
 Select **Preflight and repair all sources** to run the same job with scope `sources_append_only`.

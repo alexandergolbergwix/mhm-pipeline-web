@@ -60,11 +60,13 @@ A duplicate check uses the current service response; index delay remains a limit
 `current_shelfmark_requires_review` detects unresolved current 942 evidence.
 Field 090 also cannot supply P217 when field 942 is absent.
 The legacy projection and metadata modules withhold P217 and the field 090 value in labels.
-The canonical projection also removes a stale HMO P217 and withholds that designation component.
+The canonical projection also removes a stale HMO P217 before reconciliation.
+For a resolved current 942, a conflicting English label or active P217 blocks public use of that item.
+When the location is absent, the verified library name remains a valid fallback.
 Both paths retain raw MARC and source review evidence.
 A scoped, reviewed source choice can supply the proven current value.
 The final CREATE check blocks a new manuscript until it has a current P217.
-Current versions: `source-aware-works-v37` and `hmo-wikidata-v40`.
+Current versions: `source-aware-works-v44` and `hmo-wikidata-v47`.
 Deploy the same commit on Heroku and Modal before a new build.
 
 ## Nine-point prevention matrix

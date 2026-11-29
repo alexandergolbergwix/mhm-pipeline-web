@@ -60,6 +60,7 @@ class RepairAllRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     people_links: dict[RepairQid, RepairQid] = Field(default_factory=dict, max_length=50)
     requirement: Literal[5] | None = None
+    preview_only: bool = False
     scope: Literal[
         "people_and_sources", "people_evidence_batch", "people_authority", "sources_append_only", "holdings_and_contents",
         "uniform_titles", "contents", "reviewed_work_links", "all_requirements",
@@ -145,31 +146,41 @@ async def repair_all(auth: Admin, db: Database, body: RepairAllRequest | None = 
     run = await _lookup_run_with_access(db, _run_id(), auth, write=True)
     if body and sum(bool(value) for value in (body.scope, body.requirement, body.people_links)) > 1:
         raise HTTPException(422, "Select one repair scope.")
+    preview_only = bool(body and body.preview_only)
+    if preview_only and body.scope != "all_requirements":
+        raise HTTPException(422, "Select all requirements for a corpus preview.")
     cycle = f"gila-repair:{uuid.uuid4()}"
-    try:
-        credential = await SavedPublicationCredentialResolver(db, auth.user.id, auth.kek).resolve(
-            f"wikidata:production:{auth.user.id}",
+    params = {"_cycle": cycle}
+    if preview_only:
+        params["_gila_preview_only"] = True
+    else:
+        try:
+            resolver = SavedPublicationCredentialResolver(db, auth.user.id, auth.kek)
+            credential = await resolver.resolve(f"wikidata:production:{auth.user.id}")
+        except ValueError as exc:
+            raise HTTPException(409, str(exc)) from exc
+        params["_publication_credential"] = seal_execution_credential(
+            credential, publication_id=str(run.id), execution_id=cycle,
         )
-    except ValueError as exc:
-        raise HTTPException(409, str(exc)) from exc
     try:
         job = await create_job(
             db, project_id=run.project_id, run_id=run.id,
             kind=JOB_KIND_WIKIDATA_GILA_REPAIR, created_by=auth.user.id,
             params={
-                "_cycle": cycle,
+                **params,
                 **({"_gila_people_links": body.people_links} if body and body.people_links else {}),
                 **({"_gila_requirement": body.requirement} if body and body.requirement else {}),
                 **({"_gila_scope": body.scope} if body and body.scope else {}),
-                "_publication_credential": seal_execution_credential(
-                    credential, publication_id=str(run.id), execution_id=cycle,
-                ),
             },
         )
     except ActiveJobError as exc:
         job = await db.get(RunJob, exc.job_id)
         if job is None or job.created_by != auth.user.id:
             raise HTTPException(409, "Another administrator has an active repair job.") from exc
+        if preview_only != (job.params.get("_gila_preview_only") is True):
+            raise HTTPException(
+                409, "Wait for the active job before you change the repair mode.",
+            ) from exc
         if body and body.scope and job.params.get("_gila_scope") != body.scope:
             raise HTTPException(409, "A repair is active for a different scope.") from exc
     return serialise_job(job)
@@ -186,12 +197,13 @@ async def corpus_preflight(
     run = await _lookup_run_with_access(db, _run_id(), auth)
     saved = (await db.execute(select(
         RunJob.params["_gila_corpus_preflight"], RunJob.result["corpus_preflight"],
+        *([RunJob.params["_gila_preview_changes"]] if archive else []),
     ).where(
         RunJob.id == job_id, RunJob.run_id == run.id, RunJob.kind == JOB_KIND_WIKIDATA_GILA_REPAIR,
     ))).one_or_none()
     if saved is None or saved[0] is None:
         raise HTTPException(404, "The corpus preflight is unavailable.")
-    rows, summary = saved
+    rows, summary, *preview = saved
     if archive:
         from app.pipeline.wikidata_gila_corpus_repair import source_preflight_archive
 
@@ -211,7 +223,10 @@ async def corpus_preflight(
                 rows, records[summary["source_audit_id"]], records[summary["baseline_audit_id"]],
             )
 
-        return {"job_id": str(job_id), **summary, "cases": await asyncio.to_thread(archive_cases)}
+        result = {"job_id": str(job_id), **summary, "cases": await asyncio.to_thread(archive_cases)}
+        if preview[0] is not None:
+            result["preview"] = {"executable": False, "changes": preview[0]}
+        return result
     selected = [
         row for row in rows
         if (point is None or int(point) in row["points"]) and (status is None or status == row["status"])

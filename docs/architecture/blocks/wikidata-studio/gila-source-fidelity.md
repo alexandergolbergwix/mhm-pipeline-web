@@ -31,6 +31,11 @@ A generic 751 related place does not prove manuscript attestation or custody.
 Only an explicit attestation role supplies that P7153 qualifier.
 The canonical sanitizer enforces the same source boundaries.
 
+`marc_occurrences.py` can attest an unambiguous whole-manuscript role from original 700.
+`person_linking.py` retains an unresolved former owner as a referenced named unknown value, not as P127.
+The identity remains open. A real component link, a material qualifier, or a family heading prevents this fallback.
+The builder uses the exact NLI annotation term for P11105. It does not give this role to a commentator.
+
 `catalog_references.py` separates a catalogue code from bibliographic prose.
 An explicit `number` or `catalog_code` can supply P528.
 A verified `catalog_qid` supplies P972. A prose citation alone supplies neither an invented code nor a source QID.
@@ -54,6 +59,10 @@ Missing, flat, inconsistent, or mismatched reference blocks require review.
 Source references bind the control number directly or through a supported NLI URL.
 Historical live defects have a separate classification from the three source review classes.
 Zero selected transfer failures does not certify the whole audit.
+
+A full-source audit inventories the original MARC when it has the full record.
+It retains 510, 650, 655, 730, 856, and 957 occurrences with their ordered subfields.
+It keeps a failed full-MARC read in source review, not in the count of absent source data.
 
 ## Historical proposals
 
@@ -90,7 +99,7 @@ It disables reconciliation and performs no production cache write.
 It fails if canonical snapshots are absent instead of substituting a legacy result.
 The report exports fact comparisons, stage traces, historical proposals, and work partition reviews separately.
 The legacy mode remains available for comparison. Neither mode produces a corrected-QID receipt.
-Current versions: `source-aware-works-v37` and `hmo-wikidata-v40`.
+Current versions: `source-aware-works-v44` and `hmo-wikidata-v47`.
 The [completion packet](gila-completion-packet.md) retains date-alignment cases and checks current correction receipts.
 
 Explicit extraction rejection requires migration `0053_extraction_rejection`.

@@ -10,6 +10,10 @@ It separates `verified`, `manual_review`, `repair_required`, and `not_checked`.
 An unresolved work target remains a manual case.
 A known target with an absent supported statement remains a repair case.
 A present value with missing or mismatched references does not pass.
+A known contradiction stays open even if the expected value also appears.
+Do not send an append-only repair for that case. The exact replacement needs separate proof.
+An unaligned person date or role stays in the requirement 5 inventory when full MARC cannot resolve it.
+The packet counts the review once, not again as a public fact.
 
 Each source record needs a unique control number and a current public entity response.
 Each fact needs a unique fact ID and the same revision as its public response.
@@ -24,6 +28,9 @@ The packet does not grant authorization for any public edit.
 It retains historical proposals for the separate guarded executor.
 Each historical proposal must match the current target revision and complete entity digest.
 A changed target becomes `not_checked` instead of a ready correction.
+For a proposed repair, the audit checks the first creator of the actual write target.
+A work target can have a different creator from the manuscript that supplies the source.
+An unavailable creator or a different creator keeps the case out of the automatic repair list.
 
 From the repository root:
 
@@ -57,7 +64,7 @@ The creator check precedes release preparation.
 The release contains only the sourced P50 statement and uses the normal review, dry run, and publish flow.
 A changed source, author, target, or manuscript link stops preparation.
 
-The current build versions are `source-aware-works-v37` and `hmo-wikidata-v40`.
+The current build versions are `source-aware-works-v44` and `hmo-wikidata-v47`.
 A fresh normal build must precede a public source update.
 
 ## Requirement 9 on the audit page
@@ -66,6 +73,14 @@ The card shows the number of verified manuscript mappings and the number of sour
 It also shows current receipts from the repair job that started the final audit.
 The user can inspect the requirement from the same card.
 The card uses separate counts for mappings, passages, and receipts.
+
+The packet can verify a complete original MARC 001 or single-subfield MARC 957 field.
+MARC 001 requires the exact public P3959 and an unambiguous manuscript mapping.
+MARC 957 requires a unique audit case for the complete field and the same public revision.
+Every matched inscription must remain active and cite the exact catalogue record.
+Additional subfields, a stale revision, or an absent reference keep the passage unchecked.
+The passage total stays separate from the structured claim total.
+`source-passages.csv` includes the proof property, revision, and matching statement IDs where available.
 
 See [manuscript audit exports](gila-audit-exports.md) for the two read-only downloads.
 

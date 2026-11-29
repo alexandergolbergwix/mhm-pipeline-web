@@ -77,6 +77,21 @@ def test_a_present_value_with_the_wrong_source_is_not_verified() -> None:
     assert result["cases"][0]["disposition"] == "repair_required"
 
 
+def test_a_present_value_with_a_known_conflicting_claim_is_not_verified() -> None:
+    audit = _audit([_fact(
+        expected_value="Q123", live_status="present", live_provenance="source_bound",
+        contradictions=[{
+            "statement_id": "Q1$old", "error": "work_link_conflicts_with_reviewed_source",
+        }],
+    )])
+
+    result = build_gila_completion_packet(audit, {"Q1": _entity()})
+
+    assert result["cases"][0]["disposition"] == "repair_required"
+    assert result["cases"][0]["completion_reason"] == "source_claim_contradiction"
+    assert result["requirement_coverage"]["verified_claims"] == 0
+
+
 def test_an_audit_for_an_older_public_revision_requires_another_comparison() -> None:
     result = build_gila_completion_packet(
         _audit([_fact(live_status="present", live_provenance="source_bound")]),
@@ -140,6 +155,80 @@ def test_correction_receipts_need_the_exact_current_entity_and_revision() -> Non
     ]
 
 
+@pytest.mark.parametrize("proof_revision, extra_subfield, expected", [
+    (2, False, "verified"), (1, False, "not_checked"), (2, True, "not_checked"),
+])
+def test_passage_needs_current_proof_for_its_entire_original_field(
+    proof_revision, extra_subfield, expected,
+) -> None:
+    quote = 'קולופון (דף א): "שמואל(?)"'
+    subfields = [{"code": "a", "value": quote}]
+    if extra_subfield:
+        subfields.append({"code": "3", "value": "Scope still under review"})
+    occurrence = {"tag": "957", "occurrence": 1, "indicators": [" ", " "], "subfields": subfields}
+    audit = _audit([], [{
+        "point": 8, "classification": "identity_or_scope_uncertain", "occurrence": "957:1:1",
+        "source_value": quote, "property": "P1684", "verified": True,
+        "verified_target_qid": "Q1", "verified_target_revision": proof_revision,
+        "verified_matches": [{"statement_id": "Q1$quote", "value": "שמואל(?)"}],
+    }])
+    audit["records"][0]["source_passages"] = [{
+        "passage_id": "quote", "source_key": "957:1", "source_field": "957",
+        "control_number": "source-1", "source_occurrence": occurrence,
+    }]
+    public = _entity()
+    public["claims"]["P1684"] = [{
+        "id": "Q1$quote", "rank": "normal",
+        "mainsnak": {"datavalue": {"value": {"text": "שמואל(?)", "language": "he"}}},
+        "references": [{"snaks": {"P3959": [public["claims"]["P3959"][0]["mainsnak"]]}}],
+    }]
+
+    result = build_gila_completion_packet(audit, {"Q1": public})
+
+    assert result["source_passages"][0]["disposition"] == expected
+    assert result["requirement_coverage"]["verified_passages"] == (expected == "verified")
+    assert result["requirement_coverage"]["unchecked_passages"] == (expected == "not_checked")
+    if proof_revision != 2:
+        assert result["cases"][0]["disposition"] == "not_checked"
+
+
+def test_passage_identity_requires_the_original_control_field_and_an_unambiguous_mapping() -> None:
+    audit = _audit([])
+    audit["records"][0]["source_passages"] = [{
+        "passage_id": "control-number", "source_key": "001:1", "source_field": "001",
+        "control_number": "source-1",
+        "source_occurrence": {"tag": "001", "occurrence": 1, "data": "source-1", "subfields": []},
+    }]
+    result = build_gila_completion_packet(audit, {"Q1": _entity()})
+    assert result["source_passages"][0]["proof_property"] == "P3959"
+    assert result["source_passages"][0]["live_revision"] == 2
+    result = build_gila_completion_packet(audit, {"Q1": _entity(), "Q2": _entity("Q2")})
+    assert result["source_passages"][0]["status"] == "unchecked_passage"
+
+
+def test_a_verified_inscription_with_no_exact_source_reference_cannot_close_a_field() -> None:
+    audit = _audit([], [{
+        "point": 8, "classification": "identity_or_scope_uncertain", "occurrence": "957:1:1",
+        "source_value": 'קולופון: "שמואל(?)"', "property": "P1684", "verified": True,
+        "verified_target_qid": "Q1", "verified_target_revision": 2,
+        "verified_matches": [{"statement_id": "Q1$quote", "value": "שמואל(?)"}],
+    }])
+    audit["records"][0]["source_passages"] = [{
+        "passage_id": "quote", "source_key": "957:1", "source_field": "957",
+        "control_number": "source-1", "source_occurrence": {"tag": "957", "occurrence": 1,
+            "subfields": [{"code": "a", "value": 'קולופון: "שמואל(?)"'}]},
+    }]
+    public = _entity()
+    public["claims"]["P1684"] = [{
+        "id": "Q1$quote", "rank": "normal",
+        "mainsnak": {"datavalue": {"value": {"text": "שמואל(?)", "language": "he"}}},
+    }]
+
+    result = build_gila_completion_packet(audit, {"Q1": public})
+
+    assert result["source_passages"][0]["status"] == "unchecked_passage"
+
+
 def test_the_packet_rejects_a_duplicate_source_fact_id() -> None:
     with pytest.raises(ValueError, match="unique ID"):
         build_gila_completion_packet(_audit([_fact(), _fact()]), {"Q1": _entity()})
@@ -179,6 +268,23 @@ def test_a_historical_repair_appears_in_the_correction_inventory() -> None:
     assert report["disposition_counts"] == {"manual_review": 1}
     assert report["cases"][0]["completion_reason"] == "item_has_other_creator"
     assert report["email_points"][7]["status"] == "manual_review"
+
+
+def test_source_repair_uses_the_creator_of_the_write_target_not_the_manuscript() -> None:
+    audit = _audit([], [{
+        "point": 8, "classification": "present_not_transferred", "occurrence": "650:1:1",
+        "property": "P921", "source_repair": {"qid": "Q2"},
+    }])
+    result = build_gila_completion_packet(
+        audit, {"Q1": _entity()}, read_only_qids=frozenset({"Q2"}),
+    )
+
+    case = result["cases"][0]
+    assert case["qid"] == "Q1"
+    assert case["repair_target_qid"] == "Q2"
+    assert case["disposition"] == "manual_review"
+    assert case["completion_reason"] == "item_has_other_creator"
+    assert result["requirement_coverage"]["pending_repairs"] == 0
 
 
 def test_a_stale_historical_proposal_cannot_enter_the_ready_correction_inventory() -> None:

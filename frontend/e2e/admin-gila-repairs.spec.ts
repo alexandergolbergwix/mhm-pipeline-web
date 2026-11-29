@@ -95,6 +95,32 @@ test("one click starts an automatic repair and the page restores its result", as
   expect(launched).toBe(1);
 });
 
+test("the corpus preview does not request a repair", async ({page}) => {
+  await installStudioMocks(page, makeBuildResponse());
+  await page.route("**/api/auth/me", route => route.fulfill({json: {
+    id: "admin", role: "admin", name: "Admin", email: "admin@example.com",
+  }}));
+  const job = {id: "preview-1", run_id: TEST_RUN_ID, kind: "wikidata_gila_repair", params: {}, error: null};
+  let launched = false;
+  await page.route("**/api/admin/wikidata-gila-repairs", route => route.fulfill({json: {
+    run_id: TEST_RUN_ID, report: null, job: null,
+    automatic_repair: launched ? {...job, status: "succeeded", progress: {phase: "complete"}, result: {
+      preview_only: true, items_published: 0, reference_items_corrected: 0,
+      exclusions: [], stages_needing_attention: [],
+    }} : null,
+  }}));
+  await page.route("**/api/admin/wikidata-gila-repairs/repair-all", route => {
+    expect(route.request().postDataJSON()).toEqual({scope: "all_requirements", preview_only: true});
+    launched = true;
+    return route.fulfill({json: {...job, status: "queued", progress: {phase: "queued"}}});
+  });
+
+  await page.goto("/admin/wikidata-gila-repairs");
+  await page.getByRole("button", {name: "Preview all repairs"}).click();
+  await expect(page.getByRole("heading", {name: "Read-only preflight complete"})).toBeVisible();
+  await expect(page.getByText("The preview made no edits on Wikidata.")).toBeVisible();
+});
+
 test("the administrator can rebuild the source and retry an audit that stopped", async ({page}) => {
   await installStudioMocks(page, makeBuildResponse());
   await page.route("**/api/auth/me", route => route.fulfill({json: {

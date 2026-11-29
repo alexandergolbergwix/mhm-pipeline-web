@@ -15,7 +15,9 @@ from app.pipeline.wikidata_reviewed_person_roles import _field_digest
 from converter.authority.evidence import normalize_authority_id
 from converter.wikidata import troki_author_repair as troki
 from converter.wikidata.item_models import WikidataItem, WikidataStatement, merge_statement_references
-from converter.wikidata.property_mapping import Q_FORMER_OWNER_ROLE, hmo_wikibase_item_url
+from converter.wikidata.property_mapping import (
+    Q_FORMER_OWNER_ROLE, Q_KTIV, Q_POSSIBLY, hmo_wikibase_item_url, nli_catalog_url,
+)
 from converter.wikidata.reviewed_owner_authority import REVIEWED_OWNER_AUTHORITIES
 
 IDENTIFIER_PROPERTIES = frozenset({"P8189", "P214", "P244", "P227", "P213", "P268"})
@@ -545,6 +547,47 @@ def apply_proven_710_owners(items, proofs: PersonProofs) -> None:
             item.statements.append(statement)
 
 
+def _has_named_former_owner_source(item, statement, records) -> bool:
+    from converter.wikidata.item_builder import _strip_name_quotes
+
+    if (
+        item.entity_type != "manuscript" or statement.value_type != "somevalue"
+        or statement.value is not None or statement.rank != "normal"
+    ):
+        return False
+    names = [q.get("value") for q in statement.qualifiers if q.get("property") == "P1932"]
+    if len(names) != 1 or not isinstance(names[0], str) or not names[0].strip():
+        return False
+    name = names[0]
+    expected = {"P3831": Q_FORMER_OWNER_ROLE, "P1932": name}
+    if "?" in name or "？" in name:
+        expected["P1480"] = Q_POSSIBLY
+    if len(statement.qualifiers) != len(expected) or any(
+        q.get("value") != expected.get(q.get("property")) for q in statement.qualifiers
+    ):
+        return False
+    controls = _controls_for_statement(statement, item)
+    if len(controls) != 1 or controls != {canonical_control_number(cn) for cn in item.records}:
+        return False
+    cn, = controls
+    blocks = statement.reference_blocks or ()
+    if not blocks or any(
+        _statement_values(block, "P854") != {nli_catalog_url(cn)}
+        or _statement_values(block, "P3959") != {cn}
+        or _statement_values(block, "P248") != {Q_KTIV}
+        or any(snak.get("property") not in {"P854", "P3959", "P248", "P813"} for snak in block)
+        for block in blocks
+    ):
+        return False
+    original = {"marc_occurrences": marc.occurrences(records.get(cn, {}), "700")}
+    marc.apply_people(original)
+    return any(
+        row.get("role") == "former owner" and row.get("source_role_scope") == "whole_manuscript"
+        and _strip_name_quotes(row.get("raw_name_a") or row["name"]).strip().rstrip(",;:") == name
+        for row in original.get("contributors", [])
+    )
+
+
 def strip_unproved_person_roles(items, records, proofs: PersonProofs) -> None:
     """Accept only the target proven for this copy's exact role, or its reviewed role."""
     from app.pipeline.wikidata_gila_linked_people import COPY_ROLE_PROPERTIES
@@ -575,7 +618,10 @@ def strip_unproved_person_roles(items, records, proofs: PersonProofs) -> None:
                 continue
             roles = _statement_values(st.qualifiers, "P3831")
             if st.value_type not in {"item", "wikibase-item", "wikibase-entityid"}:
-                if st.property_id != "P3342" or Q_FORMER_OWNER_ROLE not in roles:
+                if (
+                    st.property_id != "P3342" or Q_FORMER_OWNER_ROLE not in roles
+                    or _has_named_former_owner_source(item, st, records)
+                ):
                     retained.append(st)
                 continue
             value = str(st.value)

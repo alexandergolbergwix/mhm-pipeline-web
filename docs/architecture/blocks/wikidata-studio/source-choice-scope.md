@@ -40,7 +40,7 @@ Multiple matching claims require review.
 
 The source candidate reader imports `structured_work_attribution` through `item_builder`.
 The facade export avoids a cycle in a fresh interpreter.
-The build versions are `source-aware-works-v37` and `hmo-wikidata-v40`.
+See [build and cache](build-and-cache.md) for the current build versions.
 Older cached projections require a rebuild.
 This change adds no route, model field, job kind, or foreign-edit exception.
 

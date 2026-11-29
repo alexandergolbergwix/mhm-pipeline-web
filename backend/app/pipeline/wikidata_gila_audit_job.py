@@ -25,9 +25,13 @@ from app.models.wikibase_cloud_write import WikibaseCloudWrite
 from app.pipeline.hmo_canonical_wikidata import filter_public_wikidata_items
 from app.pipeline.marc_verify_context import canonical_control_number, load_run_marc_records
 from app.pipeline.run_job_service import finish_job, is_cancel_requested, update_job_progress
+from app.pipeline.wikidata_evidence_reads import paced_wikidata_evidence_reads
 from app.pipeline.wikidata_gila_audit import build_gila_audit_report
 from app.pipeline.wikidata_gila_authority_cache import AuthorityEvidence, CACHE_KEY
-from app.pipeline.wikidata_gila_completion import build_gila_completion_packet
+from app.pipeline.wikidata_gila_completion import (
+    build_gila_completion_packet,
+    candidate_repair_qids,
+)
 from app.pipeline.wikidata_gila_exports import proven_claim_errors, verified_export
 from app.pipeline.wikidata_qid_ledger import (
     ledger_key_for_item,
@@ -37,7 +41,7 @@ from app.pipeline.wikidata_qid_ledger import (
 from app.pipeline.wikidata_reference_reader import ReferenceItemReader
 from app.pipeline.wikidata_reference_repair_job import load_seed
 from app.pipeline.wikidata_source_choices import source_hash
-from app.publication.reviewed_reference_scope import remaining_reference_inventory
+from app.publication.reviewed_reference_scope import GILA_CREATOR_UID, remaining_reference_inventory
 from app.publication.runtime import PublicationSourceError, StudioCacheProjectionSource
 from converter.wikidata import troki_author_repair as troki
 from converter.wikidata.catalog_references import STALE_CATALOGUE_EDIT
@@ -365,6 +369,7 @@ def _case_inventory(packet, audit):
         "disposition",
         "classification",
         "qid",
+        "repair_target_qid",
         "qids",
         "control_number",
         "source_field",
@@ -378,6 +383,7 @@ def _case_inventory(packet, audit):
         "source_repair",
         "marc_730",
         "holding_label",
+        "contradictions",
         "expected_qualifiers",
         "expected_precision",
         "expected_calendar",
@@ -393,6 +399,10 @@ def _case_inventory(packet, audit):
         if row["disposition"] == "verified":
             continue
         case = {key: row[key] for key in keys if row.get(key) not in (None, "", {})}
+        if not row.get("contradictions"):
+            case.pop("contradictions", None)
+        elif not (case.get("source_repair") or {}).get("retire_claim"):
+            case.pop("source_repair", None)
         case["local_id"] = local_ids.get(row.get("control_number"))
         # Only an exact expected value on a known manuscript can start a
         # normal source-projection release. Identity and historic cases have
@@ -400,6 +410,7 @@ def _case_inventory(packet, audit):
         case["can_prepare"] = (
             row["case_id"].startswith("fact:")
             and row["disposition"] == "repair_required"
+            and not row.get("contradictions")
             and row.get("proposal_status") == "present"
             and row.get("proposal_provenance") == "source_bound"
             and bool(row.get("expected_value"))
@@ -408,6 +419,8 @@ def _case_inventory(packet, audit):
         )
         items.append(case)
     for row in packet["source_passages"]:
+        if row["disposition"] == "verified":
+            continue
         items.append(
             {
                 "case_id": f"passage:{row['passage_id']}",
@@ -532,6 +545,38 @@ def _repeated_reference_counts(entities: PublicAuditSnapshot) -> dict[str, int]:
             )
         )
     }
+
+
+async def _repair_creator_scope(job_id, reader, audit):
+    qids = sorted(qid for qid in candidate_repair_qids(audit) if _live_qid(qid))
+    foreign, unavailable = set(), set()
+
+    async def creator(qid):
+        try:
+            return await reader.creator_uid(qid)
+        except (ValueError, RuntimeError) as exc:
+            logger.warning(
+                "The audit could not check the creator of %s: %s", qid, type(exc).__name__,
+            )
+            return None
+
+    with paced_wikidata_evidence_reads():
+        for offset in range(0, len(qids), 8):
+            if await is_cancel_requested(job_id):
+                raise AuditCancelledError()
+            await update_job_progress(job_id, {
+                "phase": "repair_creators", "processed": offset,
+                "total": len(qids), "unit": "items",
+                "message": "Check the first creator of each proposed write target.",
+            })
+            batch = qids[offset:offset + 8]
+            uids = await asyncio.gather(*(creator(qid) for qid in batch))
+            for qid, uid in zip(batch, uids, strict=True):
+                if uid is None:
+                    unavailable.add(qid)
+                elif uid != GILA_CREATOR_UID:
+                    foreign.add(qid)
+    return frozenset(foreign), frozenset(unavailable)
 
 
 async def run_gila_audit_job(job_id: uuid.UUID) -> None:
@@ -732,12 +777,16 @@ async def _run_audit(job_id: uuid.UUID, entities: PublicAuditSnapshot) -> None:
             {**citation, "control_number": record["control_number"], "qid": record["qid"]}
             for record in audit["records"] for citation in record.get("citation_reconciliations", ())
         ]
+        foreign, unavailable = await _repair_creator_scope(job_id, ReferenceItemReader(), audit)
         packet = await asyncio.to_thread(
             build_gila_completion_packet,
             audit,
             entities,
             repair_receipts=repair_receipts,
-            read_only_qids=frozenset(row["qid"] for row in inventory if not row["creator_matches"]),
+            read_only_qids=foreign | frozenset(
+                row["qid"] for row in inventory if not row["creator_matches"]
+            ),
+            unavailable_creator_qids=unavailable,
         )
         packet["requirement_coverage"]["reconciled_legacy_citations"] = len(citation_reconciliations)
         cases = _case_inventory(packet, audit)

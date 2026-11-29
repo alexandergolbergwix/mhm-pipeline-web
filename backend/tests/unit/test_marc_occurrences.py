@@ -111,6 +111,30 @@ def test_a_person_field_retains_its_titles_and_all_raw_authority_ids():
     assert person["authority_ids_raw"] == ["(NLI)987001", "(VIAF)123"]
 
 
+def test_structured_relator_codes_apply_only_to_their_own_person_field():
+    record = prepare_record_for_pipeline({"fields": [
+        {"001": "990001"},
+        {"100": {"subfields": [{"a": "Name, Editor"}, {"4": "edt"}]}},
+        {"700": {"subfields": [{"a": "Name, Owner"}, {"4": "fmo"}]}},
+        {"700": {"subfields": [{"a": "Name, Annotator"}, {
+            "4": "https://id.loc.gov/vocabulary/relators/ann",
+        }]}},
+        {"700": {"subfields": [{"a": "Name, Other"}]}},
+    ]})
+    assert record["authors"][0]["role"] == "editor"
+    assert [row["role"] for row in record["contributors"]] == [
+        "former owner", "annotator", "contributor",
+    ]
+    assert prepare_record_for_pipeline(record) == record
+
+
+def test_a_declared_but_unknown_relator_never_defaults_to_author():
+    result = prepare_record_for_pipeline({"fields": [
+        {"001": "990001"}, {"100": {"subfields": [{"a": "Name, Other"}, {"4": "unk"}]}},
+    ]})
+    assert result["authors"][0]["role"] == "contributor"
+
+
 def test_flat_content_preparation_is_idempotent_and_replaces_stale_derived_text():
     raw = {
         "001": "990001",

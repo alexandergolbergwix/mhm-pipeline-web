@@ -1477,3 +1477,11 @@ Verify jobs pass `source` (`legacy`|`canonical`) and `approved_only` with
 255. **R255 — Check the exact BnF identifier for a reviewed person (W-398).**
      Bind the review to the exact MARC fields, copy evidence, and authority property.
      Check the BnF identifier for duplicate items and conflicts before public creation.
+
+256. **R256 — Reject conflicts with exact source proof (W-399).** A resolved MARC 942 controls the canonical designation. A known public contradiction keeps the fact open. *Why:* A correct value can coexist with a stale microfilm number or a conflicting claim.
+
+257. **R257 — Keep the corpus preview read-only on Wikidata.** A preview cannot resolve a write credential, rebuild the Studio cache, send an edit, or attach to an active write job. *Why:* An administrator must be able to inspect candidates without authorizing publication.
+
+258. **R258 — Verify complete MARC fields only with current proof (W-399).** The packet accepts an unambiguous 001 identity or an exact single-subfield 957 proof. Additional subfields or stale public revisions keep the field open. *Why:* A checked claim does not prove that the rest of a MARC field is correct.
+
+259. **R259 — Preserve an exact person role without a name-only identity (W-400).** An original 700 occurrence can support a named unknown former owner. It cannot support a new person QID or an inferred whole-manuscript role. *Why:* An unresolved authority does not make an attested role absent.

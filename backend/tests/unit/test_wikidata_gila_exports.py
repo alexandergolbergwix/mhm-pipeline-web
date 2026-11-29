@@ -25,6 +25,11 @@ def test_verified_export_keeps_only_verified_evidence_and_target_statement_ids()
             {"control_number": "unresolved", "disposition": "not_checked"},
         ],
         "cases": [case, {**case, "case_id": "fact:2", "disposition": "manual_review"}],
+        "source_passages": [
+            {"disposition": "verified", "control_number": CN, "source_key": "001:1",
+             "live_revision": 42, "proof_property": "P3959"},
+            {"disposition": "not_checked", "control_number": CN, "source_key": "500:1"},
+        ],
     }
     exported = verified_export(packet, [])
     assert len(exported["manuscripts"]) == 1
@@ -33,6 +38,10 @@ def test_verified_export_keeps_only_verified_evidence_and_target_statement_ids()
     assert check["qid"] == "Q2"
     assert check["revision"] == 44
     assert check["matches"] == [{"statement_id": "Q2$claim", "value": "Q5"}]
+    passage, = exported["verified_passages"]
+    assert passage["source_key"] == "001:1"
+    assert passage["live_revision"] == 42
+    assert CN in passage["source_url"]
 
 
 @pytest.mark.asyncio

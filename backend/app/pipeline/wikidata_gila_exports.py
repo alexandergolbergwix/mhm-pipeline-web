@@ -50,6 +50,10 @@ def verified_export(packet, additional_cases):
         })
     return {
         "manuscripts": list(manuscripts.values()), "verified_checks": checks,
+        "verified_passages": [
+            {**row, "source_url": nli_catalog_url(row["control_number"])}
+            for row in packet.get("source_passages", ()) if row["disposition"] == "verified"
+        ],
         "matched_statement_count": len({
             match["statement_id"] for check in checks for match in check["matches"] if "statement_id" in match
         }),

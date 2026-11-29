@@ -27,6 +27,10 @@ Structured 100/700/710 fields retain their own names, dates, roles, and authorit
 Sparse flat roles and dates produce `person_subfield_reviews`.
 The parser never assigns an unsupported role or date to the first name.
 Original 880 fields remain separate with their linkage subfields.
+The parser reads supported relator codes from the original subfield 4 when the same field has no role term.
+An unknown declared role does not default to author.
+For whole-manuscript proof, the parser accepts only the exact NLI `PreferredLanguageHeading` and `heb` or `lat` pair.
+A real component link or a material qualifier prevents whole-manuscript proof.
 
 Structured 505 fields retain a source key for each title and responsibility.
 Prepared records retain complete 730 occurrences as evidence for related or analytical titles.

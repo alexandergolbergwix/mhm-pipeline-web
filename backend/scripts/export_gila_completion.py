@@ -66,6 +66,7 @@ def export_packet(
         "case_id",
         "control_number",
         "qid",
+        "repair_target_qid",
         "points",
         "disposition",
         "property",
@@ -85,8 +86,11 @@ def export_packet(
         "live_revision",
     ]
     write_csv(output / "all-cases.csv", cases, fields)
-    write_csv(output / "source-passages.csv", packet["source_passages"],
-              ["passage_id", "control_number", "qid", "source_key", "source_field", "source_text", "points", "status", "reason"])
+    write_csv(output / "source-passages.csv", packet["source_passages"], [
+        "passage_id", "control_number", "qid", "source_key", "source_field", "source_text",
+        "points", "status", "reason", "live_revision", "proof_property", "proof_case_id",
+        "proof_statement_ids",
+    ])
     write_csv(
         output / "manual-review.csv",
         [row for row in cases if row["disposition"] == "manual_review"],

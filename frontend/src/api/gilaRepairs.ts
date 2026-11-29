@@ -136,6 +136,7 @@ export type RepairScope = "all_requirements" | "people_and_sources" | "people_ev
 
 export interface AutomaticRepairJob extends AuditJob {
   result: {
+    preview_only?: boolean;
     requirements_verified?: number;
     items_published: number;
     reference_items_corrected: number;
@@ -179,8 +180,8 @@ export const GilaRepairs = {
   start: (afterAudit?: string) => api.post<AuditJob>(
     endpoint + "/start" + (afterAudit ? "?" + new URLSearchParams({after_audit: afterAudit}) : ""), {},
   ),
-  repairAll: (scope: RepairScope = "all_requirements") =>
-    api.post<RunJobSnapshot>(endpoint + "/repair-all", {scope}),
+  repairAll: (scope: RepairScope = "all_requirements", previewOnly = false) =>
+    api.post<RunJobSnapshot>(endpoint + "/repair-all", {...(previewOnly ? {preview_only: true} : {}), scope}),
   preflight: (params: URLSearchParams) =>
     api.get<{items: PreflightCase[]; total: number}>(endpoint + "/preflight?" + params),
   preflightArchive: (jobId: string) =>

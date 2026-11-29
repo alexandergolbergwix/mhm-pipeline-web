@@ -279,7 +279,14 @@ def build_gila_audit_report(
             ))
         else:
             if people_marc is not None:
-                case(5, "absent_in_source", "001", "full_marc_unavailable")
+                case(5, "identity_or_scope_uncertain", "001", "full_marc_unavailable")
+            for review in _rows(record.get("person_subfield_reviews")):
+                field = _text(review.get("source_field"))
+                reason = _text(review.get("reason"))
+                if field and reason in {
+                    "person_date_alignment_unproven", "person_role_alignment_unproven",
+                }:
+                    case(5, "identity_or_scope_uncertain", field, reason)
             scribes = [
                 row
                 for row in _rows(record.get("contributors"))
@@ -444,7 +451,10 @@ def build_gila_audit_report(
                 "citation_reconciliations": citation_reconciliations,
                 "cases": cases,
                 "full_people_source": full_people_source is not None,
-                "source_passages": source_passages(raw),
+                "source_passages": source_passages(
+                    full_people_source
+                    if full_source_coverage and full_people_source is not None else raw,
+                ),
                 "source_review_choices": reviewed_choices,
             }
         )

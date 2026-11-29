@@ -6,6 +6,7 @@ import hashlib
 import json
 import logging
 import re
+import unicodedata
 from collections.abc import Callable, Iterable, Mapping
 from copy import deepcopy
 from dataclasses import dataclass, field, replace
@@ -32,6 +33,7 @@ from converter.wikidata.item_models import (
     snak_identity,
     validate_statement_references,
 )
+from converter.wikidata.item_validator import ValidationIssue
 from converter.wikidata.projection_coverage import STRATEGY_BY_LOCAL_NAME, ProjectionStrategy
 from converter.wikidata.property_mapping import (
     P_AUTHOR,
@@ -79,6 +81,9 @@ _BOILERPLATE_DESCRIPTION = (
 _PERSON_IDENTIFIER_PIDS = frozenset({"P214", "P8189", "P244", "P227", "P213", "P268"})
 
 PUBLIC_WIKIDATA_ENTITY_TYPES = frozenset({"manuscript", "person", "work"})
+CURRENT_942_VALIDATION_CODES = frozenset({
+    "CURRENT_942_SHELFMARK_MISMATCH", "CURRENT_942_LABEL_MISMATCH",
+})
 
 _HARD_REJECT_AUTHORITY_FLAGS = frozenset({
     "placeholder_name",
@@ -389,7 +394,7 @@ def canonical_wikidata_fingerprint(
     # fails: 62-claim spam drowned P31 in the judge prompt).
     # v17 — sole-content-work author fallback and colophon label stripping
     # (Rule W-300); canonical rows built before them must not revalidate.
-    salt = "hmo-wikidata-v46:"  # Require proof for person authorities and roles.
+    salt = "hmo-wikidata-v47:"  # Rebuild with occurrence-bound MARC person roles.
     if enrichment_fingerprint:
         salt = f"{salt}enrich={enrichment_fingerprint}:"
     return hashlib.sha256((salt + payload).encode()).hexdigest()
@@ -1756,6 +1761,7 @@ def build_canonical_studio_result(
             if ov:
                 wikidata_studio._apply_override(item, ov)
 
+    _sanitize_canonical_claims(native_items, context)
     if reconcile and native_items:
         from converter.wikidata.reconciler import (  # noqa: PLC0415
             prewarm_reconciler_for_items,
@@ -1942,7 +1948,7 @@ def build_canonical_studio_result(
     validate_progress = meter.observer()
     for index, item in enumerate(native_items, start=1):
         issue_dicts: list[dict[str, Any]] = []
-        for issue in validate_item(item):
+        for issue in [*validate_item(item), *_resolved_holding_issues(item, context)]:
             sev = issue.severity if hasattr(issue, "severity") else str(issue)
             code = issue.code if hasattr(issue, "code") else ""
             msg = issue.message if hasattr(issue, "message") else str(issue)
@@ -1986,7 +1992,13 @@ def build_canonical_studio_result(
         if on_progress is not None:
             on_progress(done, total, "writing QuickStatements")
 
-    quickstatements = exporter.export(native_items, on_progress=_on_quickstatements)
+    exportable = [
+        item for item, issues in zip(native_items, per_item_issues, strict=True)
+        if not any(issue["code"] in CURRENT_942_VALIDATION_CODES for issue in issues)
+    ]
+    quickstatements = exporter.export(exportable, on_progress=_on_quickstatements)
+    if len(exportable) != len(native_items):
+        quickstatements = "/* Some manuscripts need current MARC 942 review. */\n" + quickstatements
     return {
         "items": serialised,
         "native_items": native_items if return_native else None,
@@ -2446,6 +2458,44 @@ def _drop_conflicted_person_items(
     return [local_id for local_id in dropped if local_id]
 
 
+def _resolved_holding_issues(
+    item: WikidataItem, context: CanonicalStudioContext | None,
+) -> list[ValidationIssue]:
+    if item.entity_type != "manuscript" or context is None or len(item.records) != 1:
+        return []
+    cn = canonical_control_number(item.records[0])
+    record = context.marc_by_cn.get(cn) or {}
+    shelfmark = str(record.get("holding_942_shelfmark") or "").strip()
+    holder = str(record.get("holding_942_name") or "").strip()
+    if not shelfmark or not holder:
+        return []
+
+    from converter.wikidata.holding_institutions import resolve_holder
+    from converter.wikidata.item_builder import manuscript_en_label
+
+    issues = []
+    shelfmarks = [
+        unicodedata.normalize("NFC", str(s.value or "").strip()) for s in item.statements
+        if s.property_id == "P217" and s.rank != "deprecated"
+    ]
+    if shelfmarks != [unicodedata.normalize("NFC", shelfmark)]:
+        issues.append(ValidationIssue(
+            "error", "CURRENT_942_SHELFMARK_MISMATCH",
+            "The item needs exactly one active shelfmark from the resolved current MARC 942.",
+        ))
+    expected = {
+        unicodedata.normalize("NFC", manuscript_en_label(shelfmark, name, record))
+        for name in (holder, resolve_holder(holder).display_name)
+    }
+    label = unicodedata.normalize("NFC", item.labels.get("en") or "")
+    if label not in expected and not any(label == f"{value} · {cn}" for value in expected):
+        issues.append(ValidationIssue(
+            "error", "CURRENT_942_LABEL_MISMATCH",
+            "The English label must match the resolved current MARC 942 holding and shelfmark.",
+        ))
+    return issues
+
+
 def _sanitize_canonical_claims(
     items: list[WikidataItem],
     context: CanonicalStudioContext | None,
@@ -2481,6 +2531,8 @@ def _sanitize_canonical_claims(
             )
             record = context.marc_by_cn.get(cn)
         holder_qid = None
+        current_shelfmark = ""
+        shelfmark_requires_review = False
         expected_script_qids: set[str] | None = None
         expected_instance_qids: set[str] | None = None
         replaced_catalog_values: set[str] = set()
@@ -2493,6 +2545,10 @@ def _sanitize_canonical_claims(
             )
 
             holder_qid = _current_holder_qid(record, _current_holder_names(record))
+            current_shelfmark = unicodedata.normalize(
+                "NFC", str(record.get("holding_942_shelfmark") or "").strip(),
+            )
+            shelfmark_requires_review = current_shelfmark_requires_review(record)
             expected_instance_qids = set(form_builder._determine_instance_type(record))
             expected_script_qids = set()
             st = record.get("script_type")
@@ -2523,8 +2579,12 @@ def _sanitize_canonical_claims(
         for statement in item.statements or []:
             pid = str(statement.property_id or "")
             value = str(statement.value or "")
-            if pid == "P217" and record is not None and current_shelfmark_requires_review(record):
-                continue
+            if pid == "P217":
+                if shelfmark_requires_review or (
+                    current_shelfmark
+                    and unicodedata.normalize("NFC", value.strip()) != current_shelfmark
+                ):
+                    continue
             if pid == "P528" and value in replaced_catalog_values:
                 continue
             if (

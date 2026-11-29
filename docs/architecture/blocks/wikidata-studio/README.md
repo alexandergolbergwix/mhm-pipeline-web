@@ -42,7 +42,7 @@ panel lists all three bulk targets but enables submission only for `dry_run`.
   AI review + autofix.
 - [Production publication](production-publication.md) — immutable Release,
   digest-bound Review, dry-run Plan, queued Execution, and recovery.
-- [Rules](rules.md) — the invariants (R1–R223) and known gaps.
+- [Rules](rules.md) — the invariants (R1–R259) and known gaps.
 - [Local candidate mirror](../caching/wikidata-mirror.md) — full public snapshots and local filters; foreign QIDs remain reference targets only.
 - [Reference blocks](reference-blocks.md) — source grouping, old-data gates, deferred links, test wiki, and export limits (W-304).
 - [CREATE guards](creation-safety.md) — final semantics, fresh identity, current shelfmark, and the nine-point prevention matrix.
@@ -70,7 +70,7 @@ panel lists all three bulk targets but enables submission only for `dry_run`.
 - [Gila audit completion](gila-audit-completion.md) — source-qualified claims,
   the accepted model, and the full-run review report (W-296).
 - [Gila audit risks](gila-audit-risks.md) — open work-identity, folio, and historical reference-data gaps.
-- [Corpus repair for requirements 5 and 8](gila-corpus-repair.md) — preflight, creator checks, and verification.
+- [Corpus preview and repair](gila-corpus-repair.md) — read-only preflight, creator checks, and verification.
 - [Reviewed shelfmark and content repairs](gila-holdings-and-contents.md) — current MARC holdings, original 730 evidence, and exact claim corrections.
 - [Bulk authority and current label repair](gila-authority-and-label-repair.md) — full preflight and receipt counts.
 - [Bulk person repairs](gila-people-batch.md) — exact NLI links and creator checks in the administrator job.

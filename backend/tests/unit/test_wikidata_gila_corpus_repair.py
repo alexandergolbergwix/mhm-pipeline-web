@@ -18,7 +18,8 @@ from app.pipeline.wikidata_gila_sources import _reviewed_source_case, full_sourc
 from app.pipeline.wikidata_gila_execution import semantic_entity
 from app.pipeline.wikidata_source_choices import digest
 from app.publication.reviewed_reference_scope import GILA_CREATOR_UID
-from converter.wikidata.property_mapping import nli_catalog_url
+from converter.wikidata.item_models import WikidataStatement
+from converter.wikidata.property_mapping import nli_catalog_url, nli_reference
 
 CN = "990000403370205171"
 
@@ -49,6 +50,28 @@ def inscription(target):
     assert sum(row["reason"] == "bibliographic_source_identity_unresolved" for row in rows) == 2
     assert any(row["reason"] == "catalogue_status_evidence" for row in rows)
     return {**rows[0], "case_id": f"source:{CN}:evidence:957:1:1", "control_number": CN, "points": [8]}
+
+
+def test_preflight_serializes_a_catalogue_retrieval_date_without_a_login():
+    statement = WikidataStatement("P3342", None, "somevalue", references=nli_reference(CN))
+    claim = repair_claim_builder()(statement)
+    assert claim["mainsnak"]["snaktype"] == "somevalue"
+    assert claim["references"][0]["snaks"]["P813"][0]["datatype"] == "time"
+
+
+def test_preview_reports_exact_changes_without_copying_the_whole_entity():
+    target = item()
+    target["pageid"] = 88
+    target["labels"]["en"] = {"language": "en", "value": "Old label"}
+    existing = target["claims"]["P3959"][0]
+    patch = {**existing, "references": [{"snaks": {"P3959": [existing["mainsnak"]]}}]}
+    plan = PlannedEdit(target, [patch], ["case:one"], {"Q1": 42, "Q2": 15}, en_label="New label")
+
+    assert corpus.preview_changes([plan]) == [{
+        "qid": "Q1", "page_id": 88, "base_revision": 42, "revisions": {"Q1": 42, "Q2": 15},
+        "case_ids": ["case:one"], "claims": [{"before": existing, "after": patch}],
+        "en_label": {"before": "Old label", "after": "New label"},
+    }]
 
 
 def test_exact_marc_inscription_keeps_the_role_folio_and_case_id():
