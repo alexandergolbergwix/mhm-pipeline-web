@@ -4770,4 +4770,4 @@ For an unambiguous former owner, retain `P3342` with the former-owner qualifier,
 Use a named unknown value if no person target has proof. Do not create a person item for that claim.
 The final role guard checks the exact original 700 name, qualifiers, and catalogue reference again.
 Distinguish the attested annotation role `מעיר` from commentary. Keep `פרשן` out of P11105.
-Use `source-aware-works-v44` and `hmo-wikidata-v47` to invalidate prior builds.
+Use `source-aware-works-v44` and `hmo-wikidata-v48` to invalidate prior builds.

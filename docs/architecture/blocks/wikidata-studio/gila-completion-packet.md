@@ -64,7 +64,7 @@ The creator check precedes release preparation.
 The release contains only the sourced P50 statement and uses the normal review, dry run, and publish flow.
 A changed source, author, target, or manuscript link stops preparation.
 
-The current build versions are `source-aware-works-v44` and `hmo-wikidata-v47`.
+The current build versions are `source-aware-works-v44` and `hmo-wikidata-v48`.
 A fresh normal build must precede a public source update.
 
 ## Requirement 9 on the audit page

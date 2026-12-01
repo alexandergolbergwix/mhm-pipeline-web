@@ -1861,3 +1861,26 @@ def test_person_description_drops_a_named_role_and_manuscript_list() -> None:
 
     assert item.descriptions == {"en": "person associated with Hebrew manuscripts"}
     assert entity.to_dict() == before
+
+
+def test_copyright_status_is_always_public_domain() -> None:
+    entity = _manuscript_entity(claims=[{
+        "wikidata_property": "P6216", "value": "Q141754941", "datatype": "wikibase-item",
+    }])
+
+    result = build_canonical_studio_result([entity], context=None, reconcile=False)
+
+    item = next(row for row in result["items"] if row["entity_type"] == "manuscript")
+    copyright_values = [s["value"] for s in item["statements"] if s["property"] == "P6216"]
+    assert copyright_values == ["Q19652"]
+
+
+def test_gittin_tractate_is_not_a_genre() -> None:
+    entity = _manuscript_entity(claims=[{
+        "wikidata_property": "P136", "value": "Q176506", "datatype": "wikibase-item",
+    }])
+
+    result = build_canonical_studio_result([entity], context=None, reconcile=False)
+
+    item = next(row for row in result["items"] if row["entity_type"] == "manuscript")
+    assert not [s for s in item["statements"] if s["property"] == "P136" and s["value"] == "Q176506"]

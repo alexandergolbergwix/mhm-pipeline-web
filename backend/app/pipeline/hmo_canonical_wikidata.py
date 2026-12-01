@@ -105,6 +105,12 @@ _DATE_SUPPRESSING_AUTHORITY_FLAGS = (
 # this filter was silently dropping a perfectly specific biblical subject while
 # believing it dropped a generic one. Verified live 2026-08-05 (Rule W-26).
 _BROAD_MAIN_SUBJECT_QIDS = frozenset({"Q7325"})  # Jewish people
+# The HMO graph gave eight manuscripts a work object for copyright status; every
+# other manuscript in the corpus carries public domain, the only P6216 value the
+# projection writes (live: Q19652 on all eight).
+_PUBLIC_DOMAIN_QID = "Q19652"
+# Gittin (Q176506) is a Mishnah tractate, not a genre; the graph used it as P136.
+_NON_GENRE_QIDS = frozenset({"Q176506"})
 # Bible-book P921 QIDs that require a topical (not person) subject hit (W-170).
 _BIBLE_BOOK_P921_QIDS: dict[str, str] = {
     "Q9184": "Genesis",
@@ -394,7 +400,7 @@ def canonical_wikidata_fingerprint(
     # fails: 62-claim spam drowned P31 in the judge prompt).
     # v17 — sole-content-work author fallback and colophon label stripping
     # (Rule W-300); canonical rows built before them must not revalidate.
-    salt = "hmo-wikidata-v47:"  # Rebuild with occurrence-bound MARC person roles.
+    salt = "hmo-wikidata-v48:"  # Public-domain P6216 and no tractate P136 genre.
     if enrichment_fingerprint:
         salt = f"{salt}enrich={enrichment_fingerprint}:"
     return hashlib.sha256((salt + payload).encode()).hexdigest()
@@ -2644,6 +2650,10 @@ def _sanitize_canonical_claims(
                 fixed = _latin_author_casing(value)
                 if fixed != value:
                     statement.value = fixed
+            if pid == "P136" and value in _NON_GENRE_QIDS:
+                continue
+            if pid == "P6216" and value != _PUBLIC_DOMAIN_QID:
+                statement = replace(statement, value=_PUBLIC_DOMAIN_QID)
             kept.append(statement)
         item.statements = kept
 
