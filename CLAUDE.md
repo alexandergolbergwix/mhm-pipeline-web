@@ -26,7 +26,7 @@ layer. When a shared task, workflow, or rule already exists in the pipeline
 repo, prefer the upstream version unless this repo adds an explicit web-only
 override.
 
-## Architectural rules (W-1…W-398)
+## Architectural rules (W-1…W-401)
 
 Every rule lives in a topic file under
 [docs/architecture/rules/](docs/architecture/rules/). **Read the file for the
@@ -429,6 +429,7 @@ alone; the one-line summaries are pointers, not the invariant.
 - **W-20** — Public endpoints carry the full spam + brute-force stack
 - **W-21** — Every curator decision routes through the entity_event log
 - **W-22** — Project state + history are exportable as one JSON bundle
+- **W-401** — Admin batch approval is a fixed, admin-only route for up to 10 items with event-log rows; never a route that runs uploaded scripts or JSON actions
 
 ### [testing-and-docs.md](docs/architecture/rules/testing-and-docs.md) — Testing + docs-sync gates
 
@@ -452,7 +453,7 @@ line here, and bump the `W-1…W-N` pointer in this heading plus
 | `backend/ontology/` | hebrew-manuscripts.ttl + shacl-shapes.ttl (HMO ontology) |
 | `frontend/src/routes/` | One page per route (RunDetail compatibility redirect, StageExtraction, StageRdf, HmoStudio, WikidataStudio, ResearchAssistant, …) |
 | `frontend/src/components/` | Shared widgets (AgentFlowDiagram, SelectAllVisible, …) |
-| `frontend/src/components/wikidata/` | Studio-specific components: `ItemValidatorBadge`, `ItemApprovalBadge` |
+| `frontend/src/components/wikidata/` | Studio-specific components: `ItemValidatorBadge`, `ItemApprovalBadge`, `AdminItemApprovalPanel` (W-401) |
 | `frontend/src/components/research/` | Research Assistant chat/canvas + map/SPARQL/network panels |
 | `frontend/src/api/` | Per-resource API clients |
 | `frontend/tests/` | Vitest unit tests |

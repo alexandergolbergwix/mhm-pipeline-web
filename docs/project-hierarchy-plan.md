@@ -90,6 +90,7 @@ POST /api/runs/{id}/hmo-studio/upload-manifests
 
 GET  /api/runs/{id}/wikidata-studio               (existing; ?force_rebuild=true bypasses fingerprint cache)
 PATCH /api/runs/{id}/wikidata-studio/items/{local_id}  (existing; payload.approved, remove_statements)
+POST /api/runs/{id}/wikidata-studio/admin/item-approval  (admin only; up to 10 local_ids; Rule W-401)
 POST /api/runs/{id}/wikidata-studio/upload        (existing; ?upload_approved_only=true)
 GET  /api/runs/{id}/wikidata-studio/quickstatements.txt  (existing; ?approved_only=true)
 

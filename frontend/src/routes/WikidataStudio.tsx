@@ -1,4 +1,5 @@
 import {useAuth} from "@/stores/auth";
+import {AdminItemApprovalPanel} from "@/components/wikidata/AdminItemApprovalPanel";
 import {useCallback, useEffect, useMemo, useState} from "react";
 import {Link, useParams} from "react-router-dom";
 
@@ -361,6 +362,8 @@ export default function WikidataStudio() {
             </div>
             <h2 className="text-2xl font-semibold">Review records for Wikidata</h2>
           </Glass>
+
+          {user?.role === "admin" && runId && <AdminItemApprovalPanel runId={runId} />}
 
           <WikidataItemsPanel
             runId={runId}

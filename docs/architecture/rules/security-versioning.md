@@ -119,3 +119,27 @@ Tests: `backend/tests/test_export_router.py` (8). Any addition of
 a new entity type to the export bundle MUST extend
 `/export?entity_types=...` and add a matching
 `test_export_*_filter` case.
+
+### Rule W-401 — Admin batch approval is a fixed action, never uploaded code (added 2026-12-01)
+
+The Studio page shows an admin panel that sets or clears the Approved flag on
+up to 10 items in one request. The route is
+`POST /api/runs/{run_id}/wikidata-studio/admin/item-approval` with the body
+`{"local_ids": [...], "approved": true|false}`.
+
+- The route uses `require_admin`. A user without the admin role gets `403`.
+- The route also checks write access to the run (`_lookup_run_with_access`).
+- The payload model rejects extra fields and more than 10 local IDs (`422`).
+- Each changed item writes one `entity_event` row in the same transaction
+  (Rule W-21). A failure in the event log rolls back the complete batch.
+- The route changes only `WikidataItemOverride.approved`. It never writes to
+  Wikidata. An upload still needs the normal Studio upload and its guards.
+- The frontend shows `AdminItemApprovalPanel` only when `user.role` is `admin`.
+  The backend check is the security boundary; the hidden panel is not.
+
+Do not replace this action with a route that accepts a script, a command list,
+or JSON that names arbitrary actions. Add a new fixed route with its own
+validation and tests for each new admin action.
+
+Tests: `backend/tests/test_admin_item_approval.py` (403 for a non-admin, the
+flag set for an admin, 422 for 11 items).

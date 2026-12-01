@@ -33,6 +33,7 @@ from sqlalchemy import LargeBinary, String, cast, func, select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.session import AuthContext, current_auth
+from app.auth.admin import require_admin
 from app.db import get_session, session_scope
 from app.export.formatters import json_array_stream
 from app.models.event import (
@@ -4772,3 +4773,63 @@ async def _unwrap_user_secret(db: AsyncSession, auth: AuthContext, key_name: str
         )
     except InvalidTag:
         return None
+
+
+class AdminItemApprovalPayload(BaseModel):
+    """Admin-only batch approval for a few Studio items (at most 10)."""
+    model_config = {"extra": "forbid"}
+
+    local_ids: list[str] = Field(min_length=1, max_length=10)
+    approved: bool
+
+
+class AdminItemApprovalResponse(BaseModel):
+    run_id: uuid.UUID
+    approved: bool
+    local_ids: list[str]
+
+
+@router.post(
+    "/{run_id}/wikidata-studio/admin/item-approval",
+    response_model=AdminItemApprovalResponse,
+)
+async def admin_set_item_approval(
+    run_id: uuid.UUID,
+    payload: AdminItemApprovalPayload,
+    auth: AuthContext = Depends(require_admin),
+    db: AsyncSession = Depends(get_session),
+) -> AdminItemApprovalResponse:
+    """Set the Approved flag on up to 10 items, the same as ticking Approved.
+
+    Every change is written to the event log in the same transaction. A log
+    failure raises and rolls back the batch; it never fails silently.
+    """
+    run = await _lookup_run_with_access(db, run_id, auth, write=True)
+    for local_id in payload.local_ids:
+        row = (await db.execute(select(WikidataItemOverride).where(
+            WikidataItemOverride.run_id == run_id,
+            WikidataItemOverride.local_id == local_id,
+        ))).scalar_one_or_none()
+        created = row is None
+        if row is None:
+            row = WikidataItemOverride(
+                run_id=run_id, local_id=local_id, updated_by=auth.user.id,
+            )
+            db.add(row)
+        row.approved = payload.approved
+        row.updated_by = auth.user.id
+        await db.flush()
+        await apply_event(
+            db,
+            project_id=run.project_id,
+            entity_type=ENTITY_TYPE_WIKIDATA_OVERRIDE,
+            entity_id=str(row.id),
+            op=OP_CREATE if created else OP_PATCH,
+            new_state={"local_id": local_id, "approved": payload.approved},
+            actor_id=auth.user.id,
+            message=f"admin item approval ({local_id})",
+        )
+    await db.commit()
+    return AdminItemApprovalResponse(
+        run_id=run_id, approved=payload.approved, local_ids=list(payload.local_ids),
+    )
