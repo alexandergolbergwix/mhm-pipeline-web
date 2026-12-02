@@ -4788,6 +4788,8 @@ The HMO items for the same people held the wrong J9U ID in the VIAF ID property 
   `graph_builder._extract_authority_identifiers`, `authority._viaf_id_from_uri`, and `authority_hardening._viaf_id_from` refuse it.
 - The 13 disproved J9U pairs are in `_REJECTED_MAZAL_MATCHES` (Rule W-397). The proof check removes them from the Wikidata item and from the HMO item.
 - The HMO merge keeps claims that are absent from the new payload. A rebuild alone does not remove the old P272 and P290 values from the 13 HMO items.
-  Remove them with a reviewed repair on the HMO Wikibase.
+  Remove them with a reviewed repair on the HMO Wikibase: `backend/scripts/repair_hmo_j9u_viaf_claims.py`.
+  The read-only mode writes a plan with the exact claim IDs and base revisions. The write mode runs on Heroku,
+  removes only the planned claim IDs, and stops an item that changed after the plan.
 
 The ledger reads edit summaries only. An edit through `wbeditentity` without claim details does not enter the ledger.
