@@ -16,6 +16,7 @@ from typing import Any
 from rdflib import BNode, Graph, Literal, URIRef
 from rdflib.namespace import OWL, RDF, RDFS, XSD
 
+from ..authority.evidence import is_nli_j9u_id
 from ..config.namespaces import CIDOC, HM, LRMOO, bind_namespaces
 from ..config.vocabularies import (
     DATA_CATEGORIES,
@@ -1457,6 +1458,11 @@ class GraphBuilder:
             viaf_plain_match = re.fullmatch(r"\d{5,}", value) if not mazal_match else None
             if mazal_match and not result.get("mazal_id"):
                 result["mazal_id"] = value
+            # A J9U number inside a VIAF URL or a "(VIAF)" label is a corrupt value, not a VIAF cluster.
+            if viaf_uri_match and is_nli_j9u_id(viaf_uri_match.group(1)):
+                viaf_uri_match = None
+            if viaf_id_match and is_nli_j9u_id(viaf_id_match.group(1)):
+                viaf_id_match = None
             if viaf_uri_match:
                 viaf_id = viaf_uri_match.group(1)
                 result["viaf_id"] = viaf_id

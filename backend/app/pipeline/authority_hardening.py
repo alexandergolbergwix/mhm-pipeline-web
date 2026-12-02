@@ -727,7 +727,15 @@ def _viaf_id_from(candidate: dict[str, Any]) -> str:
 
     Accepts either ``viaf_id`` (bare digits, web shape) or a payload
     URI like ``"https://viaf.org/viaf/12345"`` (desktop shape).
+    An NLI J9U number is never a VIAF id.
     """
+    from converter.authority.evidence import is_nli_j9u_id  # noqa: PLC0415
+
+    found = _raw_viaf_id_from(candidate)
+    return "" if is_nli_j9u_id(found) else found
+
+
+def _raw_viaf_id_from(candidate: dict[str, Any]) -> str:
     direct = (candidate.get("viaf_id") or "").strip()
     if direct.isdigit():
         return direct

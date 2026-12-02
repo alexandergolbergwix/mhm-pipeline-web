@@ -35,6 +35,7 @@ from converter.wikidata.item_builder import WikidataItem, WikidataStatement
 from converter.wikidata.item_models import validate_statement_references
 from converter.wikidata.property_mapping import repair_wikidata_time
 from converter.wikidata.reference_retrieval import current_reference_indices, reference_source_key
+from converter.wikidata.removal_ledger import RemovalLedger, parse_removal_ledger
 from converter.wikidata.test_wiki_compat import LocalTargetQid, MappedTestQid
 
 if TYPE_CHECKING:
@@ -47,6 +48,7 @@ _WIKIDATA_SPARQL = "https://query.wikidata.org/sparql"
 _WIKIDATA_URL = "https://www.wikidata.org"
 
 _TEST_API = "https://test.wikidata.org/w/api.php"
+_REMOVAL_LEDGER_MAX_PAGES = 10
 # Bug fix 2026-04-16 (deeper audit Fix #7): the previous value here was the
 # MediaWiki API URL, not a SPARQL endpoint — every SPARQL query in test
 # mode silently failed (got HTML back). test.wikidata.org has its own SPARQL
@@ -679,6 +681,8 @@ class WikidataUploader:
         self._authenticated_user: str | None = None  # Set after first auth
         self._creator_cache: dict[str, str] = {}  # qid → first revision author
         self._is_our_item_cache: dict[str, bool] = {}  # qid → creator-check result
+        self._removal_ledger_cache: dict[str, RemovalLedger] = {}  # qid → claims other editors removed
+        self.removal_ledger_skips: list[dict[str, str]] = []
         self._q3959_cache: dict[str, frozenset[str]] = {}  # qid → remote P3959 values
         self._bot_exclusion_cache: dict[str, bool] = {}
         self._prefetched_entities: dict[str, dict[str, object]] = {}
@@ -1452,10 +1456,20 @@ class WikidataUploader:
         built = 0
         failures: list[str] = []
         built_by_pid: dict[str, list[object]] = {}
+        ledger = self._removal_ledger(str(item.existing_qid)) if item.existing_qid else None
         for stmt in item.statements:
             if getattr(stmt, "rank", None) not in ("normal", "preferred", "deprecated"):
                 prefix = "OWNER_ONLY_METADATA: " if owner_only else ""
                 raise ClaimBuildError([f"{prefix}invalid rank for {stmt.property_id}."])
+            # Another editor removed or changed this claim: never add it again automatically.
+            if (ledger is not None and ledger.blocks(stmt.property_id, stmt.value)
+                    and not self._claim_exists(wbi_item, stmt)):
+                self.removal_ledger_skips.append({
+                    "qid": str(item.existing_qid), "local_id": item.local_id,
+                    "property": stmt.property_id, "value": str(stmt.value),
+                })
+                logger.warning("Removal ledger: skip %s=%s on %s", stmt.property_id, stmt.value, item.existing_qid)
+                continue
             # SAFETY: never add an identity-property value that conflicts with
             # an existing one on a pre-existing item.
             if (
@@ -2126,6 +2140,45 @@ class WikidataUploader:
             logger.warning("Could not get first revision author for %s: %s", qid, exc)
         return None
 
+    def _removal_ledger(self, qid: str) -> RemovalLedger:
+        """Read the edit history of *qid*; fail closed when it cannot be read."""
+        if qid in self._removal_ledger_cache:
+            return self._removal_ledger_cache[qid]
+        creator = self._get_first_revision_author(qid)
+        if not creator:
+            raise ClaimBuildError([f"REMOVAL_LEDGER: cannot read the creator of {qid}."])
+        import requests  # noqa: PLC0415
+
+        api_url = _TEST_API if self._is_test else _WIKIDATA_API
+        params: dict[str, str] = {
+            "action": "query", "prop": "revisions", "titles": qid,
+            "rvprop": "user|comment", "rvlimit": "max", "format": "json",
+        }
+        revisions: list[dict[str, object]] = []
+        try:
+            for _page in range(_REMOVAL_LEDGER_MAX_PAGES):
+                resp = requests.get(
+                    api_url, params=params,
+                    headers={"User-Agent": "MHMPipeline/1.0 (shvedbook@gmail.com)"}, timeout=10,
+                )
+                resp.raise_for_status()
+                data = resp.json()
+                pages = (data.get("query") or {}).get("pages") or {}
+                if data.get("error") or len(pages) != 1:
+                    raise ValueError("unexpected revisions answer")
+                revisions.extend(next(iter(pages.values())).get("revisions") or [])
+                more = data.get("continue")
+                if not more:
+                    break
+                params = {**params, **more}
+            else:
+                raise ValueError("history longer than the page limit")
+        except Exception as exc:
+            raise ClaimBuildError([f"REMOVAL_LEDGER: cannot read the history of {qid}: {exc}"]) from exc
+        ledger = parse_removal_ledger(revisions, creator)
+        self._removal_ledger_cache[qid] = ledger
+        return ledger
+
     def owner_only_target_valid(self, qid: str, control_number: str) -> bool:
         revision = self._owner_only_revision(qid, control_number)
         return type(revision) is int and revision > 0
@@ -2453,6 +2506,7 @@ class WikidataUploader:
             raise ValueError("Cannot share Wikidata caches across unverified accounts or wikis")
         self._creator_cache = other._creator_cache
         self._is_our_item_cache = other._is_our_item_cache
+        self._removal_ledger_cache = other._removal_ledger_cache
         self._q3959_cache = other._q3959_cache
         self._bot_exclusion_cache = other._bot_exclusion_cache
         self._prefetched_entities = other._prefetched_entities

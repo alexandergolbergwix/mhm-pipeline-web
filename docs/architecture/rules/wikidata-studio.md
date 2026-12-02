@@ -4771,3 +4771,23 @@ Use a named unknown value if no person target has proof. Do not create a person 
 The final role guard checks the exact original 700 name, qualifiers, and catalogue reference again.
 Distinguish the attested annotation role `מעיר` from commentary. Keep `פרשן` out of P11105.
 Use `source-aware-works-v44` and `hmo-wikidata-v48` to invalidate prior builds.
+
+## Rule W-402 — Never add a claim again after another editor removes it, and never make a VIAF value from a J9U ID
+
+On 2026-11-10, other editors removed wrong NLI J9U IDs (P8189) from 13 person items that the project created.
+On 2026-11-11, the pipeline added the same IDs again, because an update on a project-created item adds each built claim that is not live.
+The HMO items for the same people held the wrong J9U ID in the VIAF ID property and a VIAF URL made from it.
+
+- The uploader reads the edit history of each existing item before it builds the update (`converter/wikidata/removal_ledger.py`).
+  The history is the ledger. An autocomment `wbremoveclaims-remove:1` from another editor blocks the exact property and value.
+  A changed claim (`wbsetclaimvalue`, `wbsetclaim-update`) or several removed claims block the whole property.
+- The uploader skips a blocked claim that is not live, logs it, and records it in `removal_ledger_skips`.
+  A claim that is still live stays unchanged.
+- The uploader stops the item with `REMOVAL_LEDGER` when it cannot read the creator or the complete history (10 pages of 500 revisions).
+- An NLI J9U ID (`987` and 12 to 17 more digits, `is_nli_j9u_id`) is never a VIAF ID.
+  `graph_builder._extract_authority_identifiers`, `authority._viaf_id_from_uri`, and `authority_hardening._viaf_id_from` refuse it.
+- The 13 disproved J9U pairs are in `_REJECTED_MAZAL_MATCHES` (Rule W-397). The proof check removes them from the Wikidata item and from the HMO item.
+- The HMO merge keeps claims that are absent from the new payload. A rebuild alone does not remove the old P272 and P290 values from the 13 HMO items.
+  Remove them with a reviewed repair on the HMO Wikibase.
+
+The ledger reads edit summaries only. An edit through `wbeditentity` without claim details does not enter the ledger.

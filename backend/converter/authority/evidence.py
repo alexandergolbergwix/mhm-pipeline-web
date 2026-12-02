@@ -16,6 +16,12 @@ _WIKIDATA_QID_RE = re.compile(r"^Q[1-9][0-9]*$", re.IGNORECASE)
 _VIAF_ID_RE = re.compile(r"^[0-9]{4,15}$")
 _AUTHORITY_ID_RE = re.compile(r"^[1-9][0-9]{0,19}$")
 _MAZAL_ID_RE = re.compile(r"^987[0-9]{6,17}$")
+_J9U_ID_RE = re.compile(r"^987[0-9]{12,17}$")
+
+
+def is_nli_j9u_id(value: object) -> bool:
+    """Return True for an NLI J9U authority ID, which is never a VIAF cluster ID."""
+    return bool(_J9U_ID_RE.fullmatch(str(value or "").strip()))
 
 
 @dataclass(frozen=True)

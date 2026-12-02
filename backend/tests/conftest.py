@@ -438,6 +438,21 @@ def _no_pg_listener() -> Iterator[None]:
         realtime.stop_listener = real_stop  # type: ignore[assignment]
 
 
+# ── Helper: no live edit-history reads for the removal ledger ─────────
+
+
+@pytest.fixture(autouse=True)
+def _empty_removal_ledger(monkeypatch) -> None:
+    """Give every uploader an empty removal ledger, so no test reads live Wikidata history.
+
+    A test that checks the ledger itself sets its own ledger on the uploader.
+    """
+    from converter.wikidata.removal_ledger import RemovalLedger
+    from converter.wikidata.uploader import WikidataUploader
+
+    monkeypatch.setattr(WikidataUploader, "_removal_ledger", lambda self, qid: RemovalLedger())
+
+
 # ── Helper: per-test rate-limiter reset ────────────────────────────────
 
 
