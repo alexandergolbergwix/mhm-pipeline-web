@@ -35,6 +35,7 @@ from converter.wikidata.item_builder import WikidataItem, WikidataStatement
 from converter.wikidata.item_models import validate_statement_references
 from converter.wikidata.property_mapping import repair_wikidata_time
 from converter.wikidata.reference_retrieval import current_reference_indices, reference_source_key
+from converter.wikidata.community_deleted import community_deletion_block
 from converter.wikidata.removal_ledger import RemovalLedger, parse_removal_ledger
 from converter.wikidata.test_wiki_compat import LocalTargetQid, MappedTestQid
 
@@ -3540,6 +3541,8 @@ class WikidataUploader:
             UploadResult with QID and status.
         """
         self._check_moratorium_for_live()
+        if not self._is_test and (deleted := community_deletion_block(item)):
+            return UploadResult(local_id=item.local_id, qid=item.existing_qid, status="blocked", message=deleted)
         try:
             for stmt in item.statements or []:
                 _validate_native_statement(

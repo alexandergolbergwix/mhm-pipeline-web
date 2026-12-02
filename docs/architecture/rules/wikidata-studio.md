@@ -4793,3 +4793,15 @@ The HMO items for the same people held the wrong J9U ID in the VIAF ID property 
   removes only the planned claim IDs, and stops an item that changed after the plan.
 
 The ledger reads edit summaries only. An edit through `wbeditentity` without claim details does not enter the ledger.
+
+## Rule W-403 — A person that the community deleted stays blocked until a reviewed version passes
+
+On 2026-12-02, Epìdosis deleted 13 project person items after Geagea showed that their J9U IDs belonged to other people.
+A missing ledger QID blocks a live upload only until a new reconcile, and the test path creates a new item for a missing QID (W-181).
+So a new build could create the same people again automatically.
+
+- `converter/wikidata/community_deleted.py` lists each deleted QID with the HMO item of the same person.
+- The uploader refuses each live write whose target QID or P2888 HMO link is in the list, before any network call (`COMMUNITY_DELETED`).
+- `creation_errors` refuses the same items, so the Publication plan check and its final CREATE also stop them.
+- The test wiki is not blocked, so the pipeline can still prepare and check a reviewed version there.
+- The pipeline stays automatic. A person leaves the list only through a reviewed code change, after the community checks the reviewed version on the talk page.

@@ -27,6 +27,10 @@ def creation_errors(item: WikidataItem) -> list[str]:
         for finding in wikidata_export_quality_findings([item])
         if finding.severity == FindingSeverity.HARD
     ]
+    from converter.wikidata.community_deleted import community_deletion_block  # noqa: PLC0415
+
+    if deleted := community_deletion_block(item):
+        errors.append(deleted)
     if item.entity_type not in PUBLIC_ENTITY_TYPES:
         errors.append("CREATE_ENTITY_TYPE: the public entity type is not supported.")
     active = {
