@@ -304,6 +304,16 @@ Each change, on the same claim ID:
 Plan check (read-only, 2026-12-02): all 3 targets are `ready`. Only Alexander Goldberg IL edited the items, the removal ledger is empty, and the simulated result changes only P3342 on each item.
 Execute mode runs on Heroku with `WIKIDATA_PUBLICATION_LIVE_TOKEN`. It requires the planned revision and claim, creator user ID 6935067 and no bot exclusion, sends one revision-bound `wbeditentity` per item, and verifies the complete entity after the write. An uncertain outcome stops the batch.
 
+**Result (2026-12-02, Heroku v925):** all 3 edits are `verified`. The first run was refused before the edit (`maxlag`), and nothing was written. The second run succeeded.
+
+| Manuscript | Before revision | After revision |
+|---|---|---|
+| Q141362081 | 2575831861 | 2576979760 |
+| Q141175885 | 2575831848 | 2576979771 |
+| Q141175891 | 2575831852 | 2576979791 |
+
+A separate read-only check confirmed each claim: `somevalue`, the exact P1932 name, P3831 = Q136357543, two NLI URLs and no HMO URL.
+
 ## 7. Decisions for Alexander
 
 | Decision | Options |
