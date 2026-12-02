@@ -7,7 +7,7 @@ from converter.wikidata.uploader import WikidataUploader
 def _person(*, existing_qid=None, hmo="Q1187"):
     return WikidataItem(
         local_id="QDraft_Person_261", entity_type="person", existing_qid=existing_qid,
-        labels={"he": "אהרן אמטו"}, descriptions={"en": "person associated with Hebrew manuscripts"},
+        labels={"he": "אהרן אמיטו"}, descriptions={"en": "person associated with Hebrew manuscripts"},
         statements=[
             WikidataStatement("P31", "Q5", "item"),
             WikidataStatement("P2888", f"https://mhm-hmo.wikibase.cloud/wiki/Item:{hmo}", "url"),

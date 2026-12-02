@@ -257,6 +257,33 @@ Rules W-382 and W-384 describe this check, but no code does the alias and date s
 2. Run a dry run for the 13 items. Confirm that no wrong J9U ID and no VIAF URL appears.
 3. Test each change on test.wikidata.org before any live write.
 
+### 6.5 Notability gate and dry run on the 13 people (2026-12-02)
+
+Geagea's second point: `99…` numbers are catalogue records (P3959), and a person with only manuscript mentions does not meet notability.
+Rules W-404 (the NLI number classifier) and W-405 (the notability gate) answer it. Alexander chose rules 2a/2b/2c for the gate.
+
+The dry run (`scripts/person_notability_dry_run.py`) used read-only evidence: `run_records` (the exact heading and the inverted form, all runs), `authority_matches`, `mazal_authorities` and the Wikidata P3959 search.
+Evidence and report: [geagea-13-dry-run-2026-12-02/](geagea-13-dry-run-2026-12-02/).
+
+| Check | Result |
+|---|---|
+| Notability gate | 12 HOLD_FOR_REVIEW ("manuscript mention only"), 1 CREATE (Treves, rule c) |
+| CREATE allowed after all checks | 0 (Treves: W-403 deletion block and `NO_IDENTIFIER`) |
+| Authority IDs left after the proof gate | 0 of 24 candidates |
+| NLI catalogue numbers in an authority property | 0 |
+| VIAF values made from an NLI number | 0 |
+| Exact NLI authority record for a catalogue heading | none of the 13 |
+
+Findings:
+
+1. Each wrong J9U record names a different person (for example 987007257211705171 is אהרן, active 13th–14th century). No Mazal person record has any of the 13 catalogue headings.
+2. Treves (טריביש, משה בן יעקב) is in two NLI records: 990038384110205171 (signatory, Q141175901) and 990000629890205171 (contributor, Q141746962). Rule (c) passes. Before a CREATE, a curator must confirm that both records name the same person, and the community must review the item on the talk page (W-403). The export quality gate also reports `NO_IDENTIFIER`: a person without an authority ID needs a reviewed scholarly entry for the exact manuscript scope (W-383). So rule (c) alone does not create Treves today.
+3. al-San'ani has two approved `authority_matches` rows with J9U 987007597467905171 (run fcd47b6a, match 8c882433-70ea-4b83-b753-cd480a281538, and run a8512d19, match 81254b8a-722b-4dc7-a622-376d8cba6ab9). This record is not in the Mazal copy, so nothing proves it. The proof gate drops it. Unapprove both rows after review (this is a database write).
+4. דוד סולל has the role "subject" only, so no manuscript role links him.
+5. Spelling: the NLI 700 heading is "אמטו, אהרן". Geagea writes אהרן אמיטו. Use אמיטו in replies; the code keeps the exact source form, because the checks match the MARC heading.
+
+The reply to Geagea waits for the deploy of W-404/W-405 and for this result, because it states that the check exists in the pipeline. It also replaces the earlier commitment to "2–3 items first".
+
 ## 7. Decisions for Alexander
 
 | Decision | Options |
@@ -272,4 +299,6 @@ Rules W-382 and W-384 describe this check, but no code does the alias and date s
 - W-324: the pipeline edits only items that the project created.
 - W-393: a person identifier needs exact proof.
 - W-397: a disproved authority match stays rejected.
+- W-404: an NLI catalogue record number is never an authority ID.
+- W-405: a new person needs notability evidence before CREATE.
 - W-402: the pipeline never adds back a claim that another editor removed, and never makes a VIAF value from a J9U ID.

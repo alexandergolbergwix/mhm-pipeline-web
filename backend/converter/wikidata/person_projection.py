@@ -659,8 +659,10 @@ class PersonProjectionMixin:
         # being attached to person items, causing the Property talk:P8189
         # /Duplicates/humans page to flood with false-positive duplicates.
         # P8189's format URL is nli.org.il/en/authorities/$1 — authority-only.
+        from converter.authority.evidence import is_nli_j9u_id  # noqa: PLC0415 (import cycle)
+
         mazal_str = str(mazal_id) if mazal_id else ""
-        if mazal_str and mazal_str.startswith("9870") and not is_org and identifiers_trusted:
+        if mazal_str and is_nli_j9u_id(mazal_str) and not is_org and identifiers_trusted:
             person.statements.append(
                 WikidataStatement(
                     property_id=P_NLI_J9U_ID,
@@ -668,19 +670,16 @@ class PersonProjectionMixin:
                     value_type="external-id",
                 )
             )
-        elif mazal_str and not mazal_str.startswith("9870"):
-            # Bibliographic ID (990…) or unknown prefix — do NOT attach P8189.
-            # Could be logged for offline review.
-            pass
+        # A catalogue record (99…) or an unknown number never becomes P8189 (Rule W-404).
 
         j9u_from_viaf = str(match_info.get("j9u_id") or "").strip()
         if (
             j9u_from_viaf
-            and j9u_from_viaf.startswith("987")
+            and is_nli_j9u_id(j9u_from_viaf)
             and not is_org
             and identifiers_trusted
         ):
-            if not (mazal_str and mazal_str.startswith("9870")):
+            if not (mazal_str and is_nli_j9u_id(mazal_str)):
                 person.statements.append(
                     WikidataStatement(
                         property_id=P_NLI_J9U_ID,

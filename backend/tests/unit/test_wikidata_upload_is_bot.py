@@ -4,11 +4,20 @@ from __future__ import annotations
 
 from types import SimpleNamespace
 
+import pytest
 import requests
 from wikibaseintegrator.wbi_exceptions import MWApiError
 
 from converter.wikidata.item_models import WikidataItem
 from converter.wikidata.uploader import WikidataUploader
+
+
+@pytest.fixture(autouse=True)
+def _notable_person(monkeypatch):
+    """These tests check the write process; the notability gate has its own tests (Rule W-405)."""
+    from app.pipeline import wikidata_person_notability as gate
+
+    monkeypatch.setattr(gate, "person_notability", lambda *_a, **_k: gate.NotabilityDecision("CREATE", "test"))
 
 
 def test_upload_item_default_is_bot_false(monkeypatch) -> None:

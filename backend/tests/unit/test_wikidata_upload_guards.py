@@ -65,7 +65,7 @@ def _manuscript(nnl: str | None = "990001234", *, label: str = "Jerusalem, NLI, 
                  statements=stmts, existing_qid=qid, local_id=nnl or "ms")
 
 
-def _person(*, viaf: str | None = "111", nli: str | None = "9870555",
+def _person(*, viaf: str | None = "111", nli: str | None = "987007555555505171",
             label: str = "ישראל ישראלי", qid: str = "") -> _Item:
     stmts: list[_Stmt] = []
     if viaf:
@@ -169,12 +169,12 @@ def test_sparql_outage_blocks_creation_fail_closed():
 
 
 def test_person_uses_conflict_checked_identifier_path():
-    item = _person(viaf="111", nli="9870555")
+    item = _person(viaf="111", nli="987007555555505171")
     rec = _FakeReconciler(person_map={"111": "Q900"})
 
     prepared = wu._prepare_for_upload([item], rec)
 
-    assert rec.person_calls == [("111", "9870555", None, None, None)]
+    assert rec.person_calls == [("111", "987007555555505171", None, None, None)]
     assert prepared[0].existing_qid == "Q900"
     assert prepared[0].blocked is False
 

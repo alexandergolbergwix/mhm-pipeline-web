@@ -235,8 +235,8 @@ def reviewed_scribe_authority_urls(item: WikidataItem) -> tuple[str, ...]:
     if not profile or item.labels.get("he") != profile.hebrew_name or set(item.records) != profile.controls:
         return ()
     if (
-        {statement.value for statement in active if statement.property_id == "P31"} != {"Q5"}
-        or {statement.value for statement in active if statement.property_id == "P106"} != {"Q916292"}
+        {str(statement.value) for statement in active if statement.property_id == "P31"} != {"Q5"}
+        or {str(statement.value) for statement in active if statement.property_id == "P106"} != {"Q916292"}
     ):
         return ()
     if url == _CJA_ENTRY:

@@ -1,0 +1,4 @@
+{
+  "_comment": "Rule W-405 (c): curator-reviewed independent published sources (biography or scholarly work) that name the person. A catalogue entry is a mention, not an independent source. Each entry needs name, control_numbers (NLI records that name the person), kind, an https url, reviewed_by and names_person: true.",
+  "sources": []
+}

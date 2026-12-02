@@ -653,12 +653,12 @@ class DesktopMatcher(AuthorityMatcher):
     def _viaf_id_from_uri(uri: str | None) -> str:
         if not uri:
             return ""
-        from converter.authority.evidence import is_nli_j9u_id  # noqa: PLC0415
+        from converter.authority.evidence import is_nli_number  # noqa: PLC0415
 
         raw = str(uri).strip()
         match = re.search(r"/viaf/(\d+)", raw)
         found = raw if raw.isdigit() else match.group(1) if match else ""
-        return "" if is_nli_j9u_id(found) else found
+        return "" if is_nli_number(found) else found
 
     @staticmethod
     def _primary_author_from_marc(marc_record: dict[str, Any]) -> str | None:

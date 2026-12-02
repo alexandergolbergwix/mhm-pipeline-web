@@ -1265,6 +1265,10 @@ def test_upload_item_does_not_adopt_label_conflict_without_test_ledger(monkeypat
 
 
 def test_upload_item_uniquifies_foreign_label_conflict(monkeypatch) -> None:
+    from app.pipeline import wikidata_person_notability as gate
+
+    # This test checks the label conflict; the gate has its own tests (Rule W-405).
+    monkeypatch.setattr(gate, "person_notability", lambda *_a, **_k: gate.NotabilityDecision("CREATE", "test"))
     up = WikidataUploader(
         token="Alexander Goldberg IL@MHMPipelineTest:diagpasswordxxxxxxxx",
         is_test=True,

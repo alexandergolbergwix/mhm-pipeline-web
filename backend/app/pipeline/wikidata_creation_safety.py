@@ -16,7 +16,13 @@ if TYPE_CHECKING:
 PUBLIC_ENTITY_TYPES = frozenset({"manuscript", "person", "work"})
 
 
-def creation_errors(item: WikidataItem) -> list[str]:
+def creation_errors(item: WikidataItem, *, manuscript_links=None) -> list[str]:
+    """Return the reasons to refuse a public CREATE of *item*.
+
+    ``manuscript_links`` are the corpus links for a person (Rule W-405); without
+    them a person can pass the notability gate only through an authority or a
+    reviewed independent source.
+    """
     from app.pipeline.wikidata_export_quality_gate import (
         FindingSeverity,
         wikidata_export_quality_findings,
@@ -31,6 +37,12 @@ def creation_errors(item: WikidataItem) -> list[str]:
 
     if deleted := community_deletion_block(item):
         errors.append(deleted)
+    if item.entity_type == "person":
+        from app.pipeline.wikidata_person_notability import person_notability  # noqa: PLC0415
+
+        decision = person_notability(item, manuscript_links=manuscript_links)
+        if decision.result != "CREATE":
+            errors.append(decision.render())
     if item.entity_type not in PUBLIC_ENTITY_TYPES:
         errors.append("CREATE_ENTITY_TYPE: the public entity type is not supported.")
     active = {

@@ -25,6 +25,11 @@ import re
 from dataclasses import dataclass, field
 from typing import Any
 
+from converter.authority.evidence import (
+    PERSON_AUTHORITY_PROPERTIES,
+    authority_value_fits,
+    identify_nli_identifier,
+)
 from converter.wikidata.catalog_references import STALE_CATALOGUE_EDIT, STALE_CATALOGUE_EDIT_MESSAGE
 from converter.wikidata.reviewed_owner_authority import reviewed_owner_authority_urls
 from converter.wikidata.reviewed_scribe_authority import reviewed_scribe_authority_urls
@@ -278,9 +283,9 @@ def validate_item(item: Any) -> list[ValidationIssue]:
             _REF_P3959,
         ))
 
-    # 8. P8189 value doesn't start with the authority prefix 9870
+    # 8. P8189 takes only an NLI J9U authority ID (Rule W-404)
     for val in _stmt_values(item, "P8189"):
-        if val and not val.startswith("9870"):
+        if val and not authority_value_fits("P8189", val):
             issues.append(ValidationIssue(
                 "error", "P8189_BAD_PREFIX",
                 f"P8189 value {val!r} must start with '9870…' "
@@ -289,6 +294,17 @@ def validate_item(item: Any) -> list[ValidationIssue]:
                 "not people.",
                 _REF_P8189,
             ))
+
+    # 8b. Other authority properties never take an NLI number (Rule W-404)
+    for pid in sorted(PERSON_AUTHORITY_PROPERTIES - {"P8189"}):
+        for val in _stmt_values(item, pid):
+            if val and not authority_value_fits(pid, val):
+                issues.append(ValidationIssue(
+                    "error", "NLI_NUMBER_IN_AUTHORITY",
+                    f"{pid} value {val!r} is an NLI {identify_nli_identifier(val)} number. "
+                    "An NLI catalogue record goes only to P3959 and a J9U ID only to P8189.",
+                    _REF_P8189,
+                ))
 
     # 9. VIAF ID attached to an organisation
     if etype != "person" and _stmt_values(item, "P214"):

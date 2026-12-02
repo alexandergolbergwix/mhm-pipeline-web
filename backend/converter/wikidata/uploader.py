@@ -684,6 +684,8 @@ class WikidataUploader:
         self._is_our_item_cache: dict[str, bool] = {}  # qid → creator-check result
         self._removal_ledger_cache: dict[str, RemovalLedger] = {}  # qid → claims other editors removed
         self.removal_ledger_skips: list[dict[str, str]] = []
+        # Person local_id → manuscript role links in the batch; None = no corpus context (Rule W-405).
+        self._manuscript_links: dict[str, tuple] | None = None
         self._q3959_cache: dict[str, frozenset[str]] = {}  # qid → remote P3959 values
         self._bot_exclusion_cache: dict[str, bool] = {}
         self._prefetched_entities: dict[str, dict[str, object]] = {}
@@ -2508,6 +2510,7 @@ class WikidataUploader:
         self._creator_cache = other._creator_cache
         self._is_our_item_cache = other._is_our_item_cache
         self._removal_ledger_cache = other._removal_ledger_cache
+        self._manuscript_links = other._manuscript_links
         self._q3959_cache = other._q3959_cache
         self._bot_exclusion_cache = other._bot_exclusion_cache
         self._prefetched_entities = other._prefetched_entities
@@ -3640,10 +3643,22 @@ class WikidataUploader:
                 local_id=item.local_id, qid=item.existing_qid, status="blocked",
                 message="Test UPDATE target lacks exact test-ledger proof.",
             )
+        links = (
+            None if self._manuscript_links is None
+            else self._manuscript_links.get(item.local_id, ())
+        )
+        if self._is_test and not item.existing_qid and item.entity_type == "person":
+            from app.pipeline.wikidata_person_notability import person_notability  # noqa: PLC0415
+
+            # The test wiki applies the same notability gate as live (Rule W-405).
+            decision = person_notability(item, manuscript_links=links)
+            if decision.result != "CREATE":
+                return UploadResult(local_id=item.local_id, status="blocked",
+                                    message="Refusing CREATE: " + decision.render())
         if not self._is_test and not item.existing_qid:
             from app.pipeline.wikidata_creation_safety import creation_errors
 
-            errors = creation_errors(item)
+            errors = creation_errors(item, manuscript_links=links)
             if errors:
                 return UploadResult(
                     local_id=item.local_id, status="blocked",
@@ -4212,6 +4227,9 @@ class WikidataUploader:
         results: list[UploadResult] = []
         items = sort_items_for_upload(list(items))
         total = len(items)
+        from app.pipeline.wikidata_person_notability import manuscript_links_for  # noqa: PLC0415
+
+        self._manuscript_links = manuscript_links_for(items)
         if self._is_test:
             self.warm_test_maps_for_items(items)
 

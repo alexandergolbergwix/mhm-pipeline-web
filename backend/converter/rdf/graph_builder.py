@@ -16,7 +16,7 @@ from typing import Any
 from rdflib import BNode, Graph, Literal, URIRef
 from rdflib.namespace import OWL, RDF, RDFS, XSD
 
-from ..authority.evidence import is_nli_j9u_id
+from ..authority.evidence import is_nli_number
 from ..config.namespaces import CIDOC, HM, LRMOO, bind_namespaces
 from ..config.vocabularies import (
     DATA_CATEGORIES,
@@ -1455,13 +1455,17 @@ class GraphBuilder:
             viaf_id_match = re.search(r"\(VIAF\)\s*(\d+)", value, re.IGNORECASE)
             # Mazal / NLI authority system numbers (987…) before bare-digit VIAF.
             mazal_match = re.fullmatch(r"987\d+", value)
-            viaf_plain_match = re.fullmatch(r"\d{5,}", value) if not mazal_match else None
+            # An NLI catalogue record (99…) is a P3959 value, never an authority or VIAF ID.
+            viaf_plain_match = (
+                re.fullmatch(r"\d{5,}", value)
+                if not mazal_match and not is_nli_number(value) else None
+            )
             if mazal_match and not result.get("mazal_id"):
                 result["mazal_id"] = value
-            # A J9U number inside a VIAF URL or a "(VIAF)" label is a corrupt value, not a VIAF cluster.
-            if viaf_uri_match and is_nli_j9u_id(viaf_uri_match.group(1)):
+            # An NLI number inside a VIAF URL or a "(VIAF)" label is a corrupt value, not a VIAF cluster.
+            if viaf_uri_match and is_nli_number(viaf_uri_match.group(1)):
                 viaf_uri_match = None
-            if viaf_id_match and is_nli_j9u_id(viaf_id_match.group(1)):
+            if viaf_id_match and is_nli_number(viaf_id_match.group(1)):
                 viaf_id_match = None
             if viaf_uri_match:
                 viaf_id = viaf_uri_match.group(1)

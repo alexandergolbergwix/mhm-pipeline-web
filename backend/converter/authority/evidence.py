@@ -10,18 +10,60 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 import re
-from typing import Iterable
+from typing import Iterable, Literal
 
 _WIKIDATA_QID_RE = re.compile(r"^Q[1-9][0-9]*$", re.IGNORECASE)
 _VIAF_ID_RE = re.compile(r"^[0-9]{4,15}$")
 _AUTHORITY_ID_RE = re.compile(r"^[1-9][0-9]{0,19}$")
 _MAZAL_ID_RE = re.compile(r"^987[0-9]{6,17}$")
 _J9U_ID_RE = re.compile(r"^987[0-9]{12,17}$")
+# An NLI catalogue record (Alma MMS ID): 99…, institution suffix 5171. Wikidata P3959.
+_CATALOGUE_RECORD_RE = re.compile(r"^99[0-9]{10,16}5171$")
+
+NliIdentifierKind = Literal["authority_j9u", "catalogue_record", "unknown"]
+
+#: Authority-identifier properties on a person. An NLI catalogue record never goes here,
+#: and an NLI J9U ID goes only to P8189.
+PERSON_AUTHORITY_PROPERTIES = frozenset({"P8189", "P214", "P244", "P227", "P213", "P268"})
+
+
+def identify_nli_identifier(value: object) -> NliIdentifierKind:
+    """Classify an NLI number: 987… is an authority (J9U), 99…5171 is a catalogue record."""
+    text = str(value or "").strip()
+    if _J9U_ID_RE.fullmatch(text):
+        return "authority_j9u"
+    if _CATALOGUE_RECORD_RE.fullmatch(text):
+        return "catalogue_record"
+    return "unknown"
 
 
 def is_nli_j9u_id(value: object) -> bool:
     """Return True for an NLI J9U authority ID, which is never a VIAF cluster ID."""
-    return bool(_J9U_ID_RE.fullmatch(str(value or "").strip()))
+    return identify_nli_identifier(value) == "authority_j9u"
+
+
+def is_nli_catalogue_record(value: object) -> bool:
+    """Return True for an NLI catalogue record number, which is never an authority ID."""
+    return identify_nli_identifier(value) == "catalogue_record"
+
+
+def is_nli_number(value: object) -> bool:
+    """Return True for any NLI number (J9U or catalogue record); neither is a VIAF ID."""
+    return identify_nli_identifier(value) != "unknown"
+
+
+def authority_value_fits(property_id: str, value: object) -> bool:
+    """Return False when an NLI number is in the wrong authority property (Rule W-404).
+
+    P8189 takes only a J9U ID. P214, P244, P227, P213 and P268 never take an NLI number.
+    A property outside PERSON_AUTHORITY_PROPERTIES is not checked here.
+    """
+    if property_id not in PERSON_AUTHORITY_PROPERTIES:
+        return True
+    kind = identify_nli_identifier(value)
+    if property_id == "P8189":
+        return kind == "authority_j9u"
+    return kind == "unknown"
 
 
 @dataclass(frozen=True)
@@ -60,8 +102,8 @@ def normalize_viaf_id(value: object) -> str | None:
     text = str(value or "").strip().rstrip("/")
     if "/viaf/" in text.lower():
         text = text.rsplit("/", 1)[-1]
-    # 987007… values are NLI/Mazal authority identifiers, not VIAF clusters.
-    if text.startswith("987007"):
+    # NLI J9U (987…) and catalogue record (99…) numbers are not VIAF clusters.
+    if text.startswith("987007") or is_nli_number(text):
         return None
     return text if _VIAF_ID_RE.fullmatch(text) else None
 

@@ -1,0 +1,573 @@
+{
+  "summary": {
+    "people": 13,
+    "results": {
+      "CREATE": 1,
+      "HOLD_FOR_REVIEW": 12,
+      "SKIP": 0
+    },
+    "create_allowed": 0,
+    "authority_ids_left_after_proof_gate": 0,
+    "nli_record_numbers_in_authority_properties": 0,
+    "viaf_values_from_nli_numbers": 0
+  },
+  "people": [
+    {
+      "heading": "אמטו, אהרן",
+      "label": "אהרן אמטו",
+      "deleted_qid": "Q141758224",
+      "hmo_qid": "Q1187",
+      "records": [
+        "990000776020205171"
+      ],
+      "roles": {
+        "990000776020205171": "former owner"
+      },
+      "manuscripts": {
+        "990000776020205171": "Q141175745"
+      },
+      "authority_ids_before": [
+        "P214=86224841",
+        "P8189=987007257211705171"
+      ],
+      "authority_ids_with_wrong_kind": [],
+      "authority_ids_after_proof_gate": [],
+      "viaf_values_from_graph_builder": [],
+      "community_deleted": "COMMUNITY_DELETED: this person was Q141758224, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+      "notability": {
+        "result": "HOLD_FOR_REVIEW",
+        "reason": "manuscript mention only",
+        "evidence": [
+          "NLI records: 1",
+          "identifying: role P3342",
+          "manuscript on Wikidata: Q141175745"
+        ],
+        "missing": [
+          "proved authority record (NLI, VIAF, LCNAF ...)",
+          "reviewed independent published source",
+          "a second distinct NLI record"
+        ]
+      },
+      "create_allowed": false,
+      "create_errors": [
+        "NO_IDENTIFIER person:אמטו, אהרן: Person item needs a supported authority identifier or a reviewed scholarly entry for its exact manuscript scope.",
+        "COMMUNITY_DELETED: this person was Q141758224, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+        "NOTABILITY_HOLD_FOR_REVIEW: manuscript mention only; evidence: NLI records: 1, identifying: role P3342, manuscript on Wikidata: Q141175745; missing: proved authority record (NLI, VIAF, LCNAF ...), reviewed independent published source, a second distinct NLI record"
+      ]
+    },
+    {
+      "heading": "אלחמדי, יוסף בן דוד",
+      "label": "יוסף בן דוד אלחמדי",
+      "deleted_qid": "Q141953245",
+      "hmo_qid": "Q1125",
+      "records": [
+        "990001875220205171"
+      ],
+      "roles": {
+        "990001875220205171": "former owner"
+      },
+      "manuscripts": {
+        "990001875220205171": "Q141175891"
+      },
+      "authority_ids_before": [
+        "P214=23699933",
+        "P8189=987007258572605171"
+      ],
+      "authority_ids_with_wrong_kind": [],
+      "authority_ids_after_proof_gate": [],
+      "viaf_values_from_graph_builder": [],
+      "community_deleted": "COMMUNITY_DELETED: this person was Q141953245, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+      "notability": {
+        "result": "HOLD_FOR_REVIEW",
+        "reason": "manuscript mention only",
+        "evidence": [
+          "NLI records: 1",
+          "identifying: role P3342",
+          "manuscript on Wikidata: Q141175891"
+        ],
+        "missing": [
+          "proved authority record (NLI, VIAF, LCNAF ...)",
+          "reviewed independent published source",
+          "a second distinct NLI record"
+        ]
+      },
+      "create_allowed": false,
+      "create_errors": [
+        "NO_IDENTIFIER person:אלחמדי, יוסף בן דוד: Person item needs a supported authority identifier or a reviewed scholarly entry for its exact manuscript scope.",
+        "COMMUNITY_DELETED: this person was Q141953245, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+        "NOTABILITY_HOLD_FOR_REVIEW: manuscript mention only; evidence: NLI records: 1, identifying: role P3342, manuscript on Wikidata: Q141175891; missing: proved authority record (NLI, VIAF, LCNAF ...), reviewed independent published source, a second distinct NLI record"
+      ]
+    },
+    {
+      "heading": "פשא, יצחק בן משה",
+      "label": "יצחק בן משה פשא",
+      "deleted_qid": "Q141953231",
+      "hmo_qid": "Q1119",
+      "records": [
+        "990000864590205171"
+      ],
+      "roles": {
+        "990000864590205171": "former owner"
+      },
+      "manuscripts": {
+        "990000864590205171": "Q141175776"
+      },
+      "authority_ids_before": [
+        "P214=13522985",
+        "P8189=987007260765205171"
+      ],
+      "authority_ids_with_wrong_kind": [],
+      "authority_ids_after_proof_gate": [],
+      "viaf_values_from_graph_builder": [],
+      "community_deleted": "COMMUNITY_DELETED: this person was Q141953231, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+      "notability": {
+        "result": "HOLD_FOR_REVIEW",
+        "reason": "manuscript mention only",
+        "evidence": [
+          "NLI records: 1",
+          "identifying: role P3342",
+          "manuscript on Wikidata: Q141175776"
+        ],
+        "missing": [
+          "proved authority record (NLI, VIAF, LCNAF ...)",
+          "reviewed independent published source",
+          "a second distinct NLI record"
+        ]
+      },
+      "create_allowed": false,
+      "create_errors": [
+        "NO_IDENTIFIER person:פשא, יצחק בן משה: Person item needs a supported authority identifier or a reviewed scholarly entry for its exact manuscript scope.",
+        "COMMUNITY_DELETED: this person was Q141953231, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+        "NOTABILITY_HOLD_FOR_REVIEW: manuscript mention only; evidence: NLI records: 1, identifying: role P3342, manuscript on Wikidata: Q141175776; missing: proved authority record (NLI, VIAF, LCNAF ...), reviewed independent published source, a second distinct NLI record"
+      ]
+    },
+    {
+      "heading": "טריביש, משה בן יעקב",
+      "label": "משה בן יעקב טריביש",
+      "deleted_qid": "Q141953258",
+      "hmo_qid": "Q1245",
+      "records": [
+        "990000629890205171",
+        "990038384110205171"
+      ],
+      "roles": {
+        "990000629890205171": "contributor",
+        "990038384110205171": "signatory"
+      },
+      "manuscripts": {
+        "990000629890205171": "Q141746962",
+        "990038384110205171": "Q141175901"
+      },
+      "authority_ids_before": [
+        "P214=29456237",
+        "P8189=987007265556505171"
+      ],
+      "authority_ids_with_wrong_kind": [],
+      "authority_ids_after_proof_gate": [],
+      "viaf_values_from_graph_builder": [],
+      "community_deleted": "COMMUNITY_DELETED: this person was Q141953258, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+      "notability": {
+        "result": "CREATE",
+        "reason": "(c) two or more NLI records, identifying data, and a manuscript on Wikidata",
+        "evidence": [
+          "NLI records: 2",
+          "identifying: role P1891",
+          "identifying: role P767",
+          "manuscript on Wikidata: Q141175901",
+          "manuscript on Wikidata: Q141746962"
+        ],
+        "missing": []
+      },
+      "create_allowed": false,
+      "create_errors": [
+        "NO_IDENTIFIER person:טריביש, משה בן יעקב: Person item needs a supported authority identifier or a reviewed scholarly entry for its exact manuscript scope.",
+        "COMMUNITY_DELETED: this person was Q141953258, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page."
+      ]
+    },
+    {
+      "heading": "קזני, יהודה בן זרחיה",
+      "label": "יהודה בן זרחיה קזני",
+      "deleted_qid": "Q141953233",
+      "hmo_qid": "Q1129",
+      "records": [
+        "990000856010205171"
+      ],
+      "roles": {
+        "990000856010205171": "mentioned"
+      },
+      "manuscripts": {
+        "990000856010205171": "Q141175772"
+      },
+      "authority_ids_before": [
+        "P214=31896198",
+        "P8189=987007297849505171"
+      ],
+      "authority_ids_with_wrong_kind": [],
+      "authority_ids_after_proof_gate": [],
+      "viaf_values_from_graph_builder": [],
+      "community_deleted": "COMMUNITY_DELETED: this person was Q141953233, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+      "notability": {
+        "result": "HOLD_FOR_REVIEW",
+        "reason": "manuscript mention only",
+        "evidence": [
+          "NLI records: 1",
+          "identifying: role P3342",
+          "manuscript on Wikidata: Q141175772"
+        ],
+        "missing": [
+          "proved authority record (NLI, VIAF, LCNAF ...)",
+          "reviewed independent published source",
+          "a second distinct NLI record"
+        ]
+      },
+      "create_allowed": false,
+      "create_errors": [
+        "NO_IDENTIFIER person:קזני, יהודה בן זרחיה: Person item needs a supported authority identifier or a reviewed scholarly entry for its exact manuscript scope.",
+        "COMMUNITY_DELETED: this person was Q141953233, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+        "NOTABILITY_HOLD_FOR_REVIEW: manuscript mention only; evidence: NLI records: 1, identifying: role P3342, manuscript on Wikidata: Q141175772; missing: proved authority record (NLI, VIAF, LCNAF ...), reviewed independent published source, a second distinct NLI record"
+      ]
+    },
+    {
+      "heading": "דה-פריס, יעקב בן יצחק",
+      "label": "יעקב בן יצחק דה-פריס",
+      "deleted_qid": "Q141953254",
+      "hmo_qid": "Q1214",
+      "records": [
+        "990001406710205171"
+      ],
+      "roles": {
+        "990001406710205171": "former owner"
+      },
+      "manuscripts": {
+        "990001406710205171": "Q141175808"
+      },
+      "authority_ids_before": [
+        "P214=297394112",
+        "P8189=987007305889305171"
+      ],
+      "authority_ids_with_wrong_kind": [],
+      "authority_ids_after_proof_gate": [],
+      "viaf_values_from_graph_builder": [],
+      "community_deleted": "COMMUNITY_DELETED: this person was Q141953254, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+      "notability": {
+        "result": "HOLD_FOR_REVIEW",
+        "reason": "manuscript mention only",
+        "evidence": [
+          "NLI records: 1",
+          "identifying: role P3342",
+          "manuscript on Wikidata: Q141175808"
+        ],
+        "missing": [
+          "proved authority record (NLI, VIAF, LCNAF ...)",
+          "reviewed independent published source",
+          "a second distinct NLI record"
+        ]
+      },
+      "create_allowed": false,
+      "create_errors": [
+        "NO_IDENTIFIER person:דה-פריס, יעקב בן יצחק: Person item needs a supported authority identifier or a reviewed scholarly entry for its exact manuscript scope.",
+        "COMMUNITY_DELETED: this person was Q141953254, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+        "NOTABILITY_HOLD_FOR_REVIEW: manuscript mention only; evidence: NLI records: 1, identifying: role P3342, manuscript on Wikidata: Q141175808; missing: proved authority record (NLI, VIAF, LCNAF ...), reviewed independent published source, a second distinct NLI record"
+      ]
+    },
+    {
+      "heading": "הוניק, יצחק בן אלכסנדר",
+      "label": "יצחק בן אלכסנדר הוניק",
+      "deleted_qid": "Q141953257",
+      "hmo_qid": "Q1223",
+      "records": [
+        "990001253400205171"
+      ],
+      "roles": {
+        "990001253400205171": "former owner"
+      },
+      "manuscripts": {
+        "990001253400205171": "Q141362081"
+      },
+      "authority_ids_before": [
+        "P214=265659489",
+        "P8189=987007307983105171"
+      ],
+      "authority_ids_with_wrong_kind": [],
+      "authority_ids_after_proof_gate": [],
+      "viaf_values_from_graph_builder": [],
+      "community_deleted": "COMMUNITY_DELETED: this person was Q141953257, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+      "notability": {
+        "result": "HOLD_FOR_REVIEW",
+        "reason": "manuscript mention only",
+        "evidence": [
+          "NLI records: 1",
+          "identifying: role P3342",
+          "manuscript on Wikidata: Q141362081"
+        ],
+        "missing": [
+          "proved authority record (NLI, VIAF, LCNAF ...)",
+          "reviewed independent published source",
+          "a second distinct NLI record"
+        ]
+      },
+      "create_allowed": false,
+      "create_errors": [
+        "NO_IDENTIFIER person:הוניק, יצחק בן אלכסנדר: Person item needs a supported authority identifier or a reviewed scholarly entry for its exact manuscript scope.",
+        "COMMUNITY_DELETED: this person was Q141953257, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+        "NOTABILITY_HOLD_FOR_REVIEW: manuscript mention only; evidence: NLI records: 1, identifying: role P3342, manuscript on Wikidata: Q141362081; missing: proved authority record (NLI, VIAF, LCNAF ...), reviewed independent published source, a second distinct NLI record"
+      ]
+    },
+    {
+      "heading": "יוסף החזן בן יהודה",
+      "label": "יוסף החזן בן יהודה",
+      "deleted_qid": "Q141953259",
+      "hmo_qid": "Q1030",
+      "records": [
+        "990000825080205171"
+      ],
+      "roles": {
+        "990000825080205171": "signatory"
+      },
+      "manuscripts": {
+        "990000825080205171": "Q141175769"
+      },
+      "authority_ids_before": [
+        "P8189=987007309253605171"
+      ],
+      "authority_ids_with_wrong_kind": [],
+      "authority_ids_after_proof_gate": [],
+      "viaf_values_from_graph_builder": [],
+      "community_deleted": "COMMUNITY_DELETED: this person was Q141953259, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+      "notability": {
+        "result": "HOLD_FOR_REVIEW",
+        "reason": "manuscript mention only",
+        "evidence": [
+          "NLI records: 1",
+          "identifying: role P1891",
+          "manuscript on Wikidata: Q141175769"
+        ],
+        "missing": [
+          "proved authority record (NLI, VIAF, LCNAF ...)",
+          "reviewed independent published source",
+          "a second distinct NLI record"
+        ]
+      },
+      "create_allowed": false,
+      "create_errors": [
+        "NO_IDENTIFIER person:יוסף החזן בן יהודה: Person item needs a supported authority identifier or a reviewed scholarly entry for its exact manuscript scope.",
+        "COMMUNITY_DELETED: this person was Q141953259, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+        "NOTABILITY_HOLD_FOR_REVIEW: manuscript mention only; evidence: NLI records: 1, identifying: role P1891, manuscript on Wikidata: Q141175769; missing: proved authority record (NLI, VIAF, LCNAF ...), reviewed independent published source, a second distinct NLI record"
+      ]
+    },
+    {
+      "heading": "דהבני, יחיא",
+      "label": "יחיא דהבני",
+      "deleted_qid": "Q141953256",
+      "hmo_qid": "Q1215",
+      "records": [
+        "990001827870205171"
+      ],
+      "roles": {
+        "990001827870205171": "signatory"
+      },
+      "manuscripts": {
+        "990001827870205171": "Q141175885"
+      },
+      "authority_ids_before": [
+        "P214=28332776",
+        "P8189=987007309747205171"
+      ],
+      "authority_ids_with_wrong_kind": [],
+      "authority_ids_after_proof_gate": [],
+      "viaf_values_from_graph_builder": [],
+      "community_deleted": "COMMUNITY_DELETED: this person was Q141953256, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+      "notability": {
+        "result": "HOLD_FOR_REVIEW",
+        "reason": "manuscript mention only",
+        "evidence": [
+          "NLI records: 1",
+          "identifying: role P1891",
+          "manuscript on Wikidata: Q141175885"
+        ],
+        "missing": [
+          "proved authority record (NLI, VIAF, LCNAF ...)",
+          "reviewed independent published source",
+          "a second distinct NLI record"
+        ]
+      },
+      "create_allowed": false,
+      "create_errors": [
+        "NO_IDENTIFIER person:דהבני, יחיא: Person item needs a supported authority identifier or a reviewed scholarly entry for its exact manuscript scope.",
+        "COMMUNITY_DELETED: this person was Q141953256, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+        "NOTABILITY_HOLD_FOR_REVIEW: manuscript mention only; evidence: NLI records: 1, identifying: role P1891, manuscript on Wikidata: Q141175885; missing: proved authority record (NLI, VIAF, LCNAF ...), reviewed independent published source, a second distinct NLI record"
+      ]
+    },
+    {
+      "heading": "סולל, דוד",
+      "label": "דוד סולל",
+      "deleted_qid": "Q141412152",
+      "hmo_qid": "Q1085",
+      "records": [
+        "990000776020205171"
+      ],
+      "roles": {
+        "990000776020205171": "subject"
+      },
+      "manuscripts": {
+        "990000776020205171": "Q141175745"
+      },
+      "authority_ids_before": [
+        "P214=97576092",
+        "P8189=987007312004505171"
+      ],
+      "authority_ids_with_wrong_kind": [],
+      "authority_ids_after_proof_gate": [],
+      "viaf_values_from_graph_builder": [],
+      "community_deleted": "COMMUNITY_DELETED: this person was Q141412152, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+      "notability": {
+        "result": "HOLD_FOR_REVIEW",
+        "reason": "manuscript mention only",
+        "evidence": [
+          "NLI records: 1"
+        ],
+        "missing": [
+          "proved authority record (NLI, VIAF, LCNAF ...)",
+          "reviewed independent published source",
+          "a second distinct NLI record",
+          "dates, place or role",
+          "a linking manuscript that is on Wikidata"
+        ]
+      },
+      "create_allowed": false,
+      "create_errors": [
+        "NO_IDENTIFIER person:סולל, דוד: Person item needs a supported authority identifier or a reviewed scholarly entry for its exact manuscript scope.",
+        "COMMUNITY_DELETED: this person was Q141412152, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+        "NOTABILITY_HOLD_FOR_REVIEW: manuscript mention only; evidence: NLI records: 1; missing: proved authority record (NLI, VIAF, LCNAF ...), reviewed independent published source, a second distinct NLI record, dates, place or role, a linking manuscript that is on Wikidata"
+      ]
+    },
+    {
+      "heading": "גברא, יחיא בן דוד",
+      "label": "יחיא בן דוד גברא",
+      "deleted_qid": "Q141953252",
+      "hmo_qid": "Q1207",
+      "records": [
+        "990001827870205171"
+      ],
+      "roles": {
+        "990001827870205171": "former owner"
+      },
+      "manuscripts": {
+        "990001827870205171": "Q141175885"
+      },
+      "authority_ids_before": [
+        "P8189=987007316096305171"
+      ],
+      "authority_ids_with_wrong_kind": [],
+      "authority_ids_after_proof_gate": [],
+      "viaf_values_from_graph_builder": [],
+      "community_deleted": "COMMUNITY_DELETED: this person was Q141953252, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+      "notability": {
+        "result": "HOLD_FOR_REVIEW",
+        "reason": "manuscript mention only",
+        "evidence": [
+          "NLI records: 1",
+          "identifying: role P3342",
+          "manuscript on Wikidata: Q141175885"
+        ],
+        "missing": [
+          "proved authority record (NLI, VIAF, LCNAF ...)",
+          "reviewed independent published source",
+          "a second distinct NLI record"
+        ]
+      },
+      "create_allowed": false,
+      "create_errors": [
+        "NO_IDENTIFIER person:גברא, יחיא בן דוד: Person item needs a supported authority identifier or a reviewed scholarly entry for its exact manuscript scope.",
+        "COMMUNITY_DELETED: this person was Q141953252, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+        "NOTABILITY_HOLD_FOR_REVIEW: manuscript mention only; evidence: NLI records: 1, identifying: role P3342, manuscript on Wikidata: Q141175885; missing: proved authority record (NLI, VIAF, LCNAF ...), reviewed independent published source, a second distinct NLI record"
+      ]
+    },
+    {
+      "heading": "אלצנעאני, יהודה בן משה בן סעדיה",
+      "label": "יהודה בן משה בן סעדיה אלצנעאני",
+      "deleted_qid": "Q141953246",
+      "hmo_qid": "Q1181",
+      "records": [
+        "990001219490205171"
+      ],
+      "roles": {
+        "990001219490205171": "former owner"
+      },
+      "manuscripts": {
+        "990001219490205171": "Q141175796"
+      },
+      "authority_ids_before": [
+        "P8189=987007358126105171",
+        "P8189=987007597467905171"
+      ],
+      "authority_ids_with_wrong_kind": [],
+      "authority_ids_after_proof_gate": [],
+      "viaf_values_from_graph_builder": [],
+      "community_deleted": "COMMUNITY_DELETED: this person was Q141953246, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+      "notability": {
+        "result": "HOLD_FOR_REVIEW",
+        "reason": "manuscript mention only",
+        "evidence": [
+          "NLI records: 1",
+          "identifying: role P3342",
+          "manuscript on Wikidata: Q141175796"
+        ],
+        "missing": [
+          "proved authority record (NLI, VIAF, LCNAF ...)",
+          "reviewed independent published source",
+          "a second distinct NLI record"
+        ]
+      },
+      "create_allowed": false,
+      "create_errors": [
+        "NO_IDENTIFIER person:אלצנעאני, יהודה בן משה בן סעדיה: Person item needs a supported authority identifier or a reviewed scholarly entry for its exact manuscript scope.",
+        "COMMUNITY_DELETED: this person was Q141953246, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+        "NOTABILITY_HOLD_FOR_REVIEW: manuscript mention only; evidence: NLI records: 1, identifying: role P3342, manuscript on Wikidata: Q141175796; missing: proved authority record (NLI, VIAF, LCNAF ...), reviewed independent published source, a second distinct NLI record"
+      ]
+    },
+    {
+      "heading": "משריטי, מכיר",
+      "label": "מכיר משריטי",
+      "deleted_qid": "Q141953263",
+      "hmo_qid": "Q1072",
+      "records": [
+        "990000856010205171"
+      ],
+      "roles": {
+        "990000856010205171": "mentioned"
+      },
+      "manuscripts": {
+        "990000856010205171": "Q141175772"
+      },
+      "authority_ids_before": [
+        "P214=291578007",
+        "P8189=987007412341105171"
+      ],
+      "authority_ids_with_wrong_kind": [],
+      "authority_ids_after_proof_gate": [],
+      "viaf_values_from_graph_builder": [],
+      "community_deleted": "COMMUNITY_DELETED: this person was Q141953263, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+      "notability": {
+        "result": "HOLD_FOR_REVIEW",
+        "reason": "manuscript mention only",
+        "evidence": [
+          "NLI records: 1",
+          "identifying: role P3342",
+          "manuscript on Wikidata: Q141175772"
+        ],
+        "missing": [
+          "proved authority record (NLI, VIAF, LCNAF ...)",
+          "reviewed independent published source",
+          "a second distinct NLI record"
+        ]
+      },
+      "create_allowed": false,
+      "create_errors": [
+        "NO_IDENTIFIER person:משריטי, מכיר: Person item needs a supported authority identifier or a reviewed scholarly entry for its exact manuscript scope.",
+        "COMMUNITY_DELETED: this person was Q141953263, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+        "NOTABILITY_HOLD_FOR_REVIEW: manuscript mention only; evidence: NLI records: 1, identifying: role P3342, manuscript on Wikidata: Q141175772; missing: proved authority record (NLI, VIAF, LCNAF ...), reviewed independent published source, a second distinct NLI record"
+      ]
+    }
+  ]
+}

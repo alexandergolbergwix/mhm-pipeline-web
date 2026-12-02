@@ -4806,3 +4806,30 @@ So a new build could create the same people again automatically.
 - The test wiki is not blocked, so the pipeline can still prepare and check a reviewed version there.
 - The pipeline stays automatic. A person leaves the list only through a reviewed code change, after the community checks the reviewed version on the talk page.
 - No reviewed role in `wikidata_reviewed_role_sources.json` may point to a deleted person. Use the W-400 named unknown value (`somevalue` with the exact name in P1932) instead. A test enforces this.
+
+## Rule W-404 — An NLI catalogue record number is never an authority ID
+
+On 2026-12-02, Geagea showed that `99…` numbers are NLI catalogue records (P3959), not NLI authority IDs (P8189).
+The graph builder also read every bare number of five or more digits as a VIAF ID and a VIAF URL, so a catalogue record number could become a fake VIAF ID.
+
+- `converter/authority/evidence.py` has one classifier, `identify_nli_identifier(value)`. It returns `authority_j9u` (987…), `catalogue_record` (99…5171) or `unknown`.
+- `authority_value_fits(pid, value)` is the one check for the authority properties. P8189 takes only a J9U ID. P214, P244, P227, P213 and P268 never take an NLI number.
+- The graph builder (`_extract_authority_identifiers`), `authority.py`, `authority_hardening.py` and `normalize_viaf_id` never make a VIAF ID or a VIAF URL from an NLI number.
+- The person builder adds P8189 only for a J9U ID. The W-393 proof gate (`strip_unproved_person_ids`) drops an NLI number in the wrong property, even when a proof lists it.
+- The validator reports `P8189_BAD_PREFIX` and `NLI_NUMBER_IN_AUTHORITY`.
+- A J9U ID still needs the W-393 exact proof, and the W-397 rejected pairs stay rejected. Tests: `tests/unit/test_nli_identifier_classifier.py`.
+
+## Rule W-405 — A new person needs notability evidence before CREATE
+
+On 2026-12-02, Geagea wrote that a person who is only mentioned in manuscript records gives an item with only a name and P31, which does not meet Wikidata notability.
+`app/pipeline/wikidata_person_notability.py` gives each person CREATE one result:
+
+- `CREATE` — (a) a proved NLI J9U ID; (b) a proved ID in another authority database, or a W-383/W-395 reviewed person entry in another database; (c) a reviewed independent published source (a biography or a scholarly work) in `wikidata_reviewed_person_sources.json`, bound to the exact name and NLI record; or (c) two or more distinct NLI records, plus dates, a place or a role, plus a link from a manuscript that is already on Wikidata.
+- `HOLD_FOR_REVIEW` — "manuscript mention only". The person stays blocked. The manuscript keeps the name as a W-400 named unknown value.
+- `SKIP` — no name, or no authority and no source record.
+
+A catalogue entry is a mention, not an independent source.
+`creation_errors` and the test-wiki upload both apply the gate, and the upload receipt shows the result, the evidence and what is missing.
+Without corpus context (a single-item or Publication check), rule (c) with two records cannot pass, so the gate fails closed.
+The W-403 deletion block still applies to a person that passes.
+`scripts/person_notability_dry_run.py` runs all the checks on an evidence file without writes. The 13 deleted people: `docs/audits/geagea-13-dry-run-2026-12-02/`.

@@ -1,0 +1,438 @@
+{
+  "_source": "Read-only queries on 2026-12-02: run_records (exact heading and inverted form, all runs), authority_matches, mazal_authorities, and Wikidata haswbstatement:P3959. proofs is empty for every person: no Mazal person record has the catalogue heading, and each candidate J9U record names a different person.",
+  "people": [
+    {
+      "heading": "אמטו, אהרן",
+      "label": "אהרן אמטו",
+      "deleted_qid": "Q141758224",
+      "hmo_qid": "Q1187",
+      "records": [
+        "990000776020205171"
+      ],
+      "roles": {
+        "990000776020205171": "former owner"
+      },
+      "manuscripts": {
+        "990000776020205171": "Q141175745"
+      },
+      "candidates": [
+        {
+          "mazal_id": "987007257211705171",
+          "viaf_id": "",
+          "wikidata_qid": "",
+          "approved": false,
+          "rows": 4
+        },
+        {
+          "mazal_id": "987007257211705171",
+          "viaf_id": "86224841",
+          "wikidata_qid": "Q2820057",
+          "approved": false,
+          "rows": 2
+        }
+      ],
+      "proofs": []
+    },
+    {
+      "heading": "אלחמדי, יוסף בן דוד",
+      "label": "יוסף בן דוד אלחמדי",
+      "deleted_qid": "Q141953245",
+      "hmo_qid": "Q1125",
+      "records": [
+        "990001875220205171"
+      ],
+      "roles": {
+        "990001875220205171": "former owner"
+      },
+      "manuscripts": {
+        "990001875220205171": "Q141175891"
+      },
+      "candidates": [
+        {
+          "mazal_id": "987007258572605171",
+          "viaf_id": "",
+          "wikidata_qid": "",
+          "approved": false,
+          "rows": 1
+        },
+        {
+          "mazal_id": "987007258572605171",
+          "viaf_id": "23699933",
+          "wikidata_qid": "Q16130567",
+          "approved": false,
+          "rows": 1
+        }
+      ],
+      "proofs": []
+    },
+    {
+      "heading": "פשא, יצחק בן משה",
+      "label": "יצחק בן משה פשא",
+      "deleted_qid": "Q141953231",
+      "hmo_qid": "Q1119",
+      "records": [
+        "990000864590205171"
+      ],
+      "roles": {
+        "990000864590205171": "former owner"
+      },
+      "manuscripts": {
+        "990000864590205171": "Q141175776"
+      },
+      "candidates": [
+        {
+          "mazal_id": "987007260765205171",
+          "viaf_id": "",
+          "wikidata_qid": "",
+          "approved": false,
+          "rows": 3
+        },
+        {
+          "mazal_id": "987007260765205171",
+          "viaf_id": "13522985",
+          "wikidata_qid": "Q461521",
+          "approved": false,
+          "rows": 2
+        }
+      ],
+      "proofs": []
+    },
+    {
+      "heading": "טריביש, משה בן יעקב",
+      "label": "משה בן יעקב טריביש",
+      "deleted_qid": "Q141953258",
+      "hmo_qid": "Q1245",
+      "records": [
+        "990000629890205171",
+        "990038384110205171"
+      ],
+      "roles": {
+        "990000629890205171": "contributor",
+        "990038384110205171": "signatory"
+      },
+      "manuscripts": {
+        "990000629890205171": "Q141746962",
+        "990038384110205171": "Q141175901"
+      },
+      "candidates": [
+        {
+          "mazal_id": "987007265556505171",
+          "viaf_id": "",
+          "wikidata_qid": "",
+          "approved": false,
+          "rows": 3
+        },
+        {
+          "mazal_id": "987007265556505171",
+          "viaf_id": "29456237",
+          "wikidata_qid": "Q324313",
+          "approved": false,
+          "rows": 2
+        }
+      ],
+      "proofs": []
+    },
+    {
+      "heading": "קזני, יהודה בן זרחיה",
+      "label": "יהודה בן זרחיה קזני",
+      "deleted_qid": "Q141953233",
+      "hmo_qid": "Q1129",
+      "records": [
+        "990000856010205171"
+      ],
+      "roles": {
+        "990000856010205171": "mentioned"
+      },
+      "manuscripts": {
+        "990000856010205171": "Q141175772"
+      },
+      "candidates": [
+        {
+          "mazal_id": "987007297849505171",
+          "viaf_id": "",
+          "wikidata_qid": "",
+          "approved": false,
+          "rows": 1
+        },
+        {
+          "mazal_id": "987007297849505171",
+          "viaf_id": "31896198",
+          "wikidata_qid": "Q6914213",
+          "approved": false,
+          "rows": 1
+        }
+      ],
+      "proofs": []
+    },
+    {
+      "heading": "דה-פריס, יעקב בן יצחק",
+      "label": "יעקב בן יצחק דה-פריס",
+      "deleted_qid": "Q141953254",
+      "hmo_qid": "Q1214",
+      "records": [
+        "990001406710205171"
+      ],
+      "roles": {
+        "990001406710205171": "former owner"
+      },
+      "manuscripts": {
+        "990001406710205171": "Q141175808"
+      },
+      "candidates": [
+        {
+          "mazal_id": "987007305889305171",
+          "viaf_id": "",
+          "wikidata_qid": "",
+          "approved": false,
+          "rows": 1
+        },
+        {
+          "mazal_id": "987007305889305171",
+          "viaf_id": "297394112",
+          "wikidata_qid": "Q121484127",
+          "approved": false,
+          "rows": 1
+        }
+      ],
+      "proofs": []
+    },
+    {
+      "heading": "הוניק, יצחק בן אלכסנדר",
+      "label": "יצחק בן אלכסנדר הוניק",
+      "deleted_qid": "Q141953257",
+      "hmo_qid": "Q1223",
+      "records": [
+        "990001253400205171"
+      ],
+      "roles": {
+        "990001253400205171": "former owner"
+      },
+      "manuscripts": {
+        "990001253400205171": "Q141362081"
+      },
+      "candidates": [
+        {
+          "mazal_id": "987007307983105171",
+          "viaf_id": "",
+          "wikidata_qid": "",
+          "approved": false,
+          "rows": 1
+        },
+        {
+          "mazal_id": "987007307983105171",
+          "viaf_id": "",
+          "wikidata_qid": "Q12259852",
+          "approved": false,
+          "rows": 2
+        },
+        {
+          "mazal_id": "987007307983105171",
+          "viaf_id": "265659489",
+          "wikidata_qid": "Q12259852",
+          "approved": false,
+          "rows": 1
+        }
+      ],
+      "proofs": []
+    },
+    {
+      "heading": "יוסף החזן בן יהודה",
+      "label": "יוסף החזן בן יהודה",
+      "deleted_qid": "Q141953259",
+      "hmo_qid": "Q1030",
+      "records": [
+        "990000825080205171"
+      ],
+      "roles": {
+        "990000825080205171": "signatory"
+      },
+      "manuscripts": {
+        "990000825080205171": "Q141175769"
+      },
+      "candidates": [
+        {
+          "mazal_id": "987007309253605171",
+          "viaf_id": "",
+          "wikidata_qid": "",
+          "approved": false,
+          "rows": 1
+        },
+        {
+          "mazal_id": "987007309253605171",
+          "viaf_id": "",
+          "wikidata_qid": "Q8051291",
+          "approved": false,
+          "rows": 1
+        }
+      ],
+      "proofs": []
+    },
+    {
+      "heading": "דהבני, יחיא",
+      "label": "יחיא דהבני",
+      "deleted_qid": "Q141953256",
+      "hmo_qid": "Q1215",
+      "records": [
+        "990001827870205171"
+      ],
+      "roles": {
+        "990001827870205171": "signatory"
+      },
+      "manuscripts": {
+        "990001827870205171": "Q141175885"
+      },
+      "candidates": [
+        {
+          "mazal_id": "987007309747205171",
+          "viaf_id": "",
+          "wikidata_qid": "",
+          "approved": false,
+          "rows": 1
+        },
+        {
+          "mazal_id": "987007309747205171",
+          "viaf_id": "28332776",
+          "wikidata_qid": "Q6609840",
+          "approved": false,
+          "rows": 1
+        }
+      ],
+      "proofs": []
+    },
+    {
+      "heading": "סולל, דוד",
+      "label": "דוד סולל",
+      "deleted_qid": "Q141412152",
+      "hmo_qid": "Q1085",
+      "records": [
+        "990000776020205171"
+      ],
+      "roles": {
+        "990000776020205171": "subject"
+      },
+      "manuscripts": {
+        "990000776020205171": "Q141175745"
+      },
+      "candidates": [
+        {
+          "mazal_id": "987007312004505171",
+          "viaf_id": "",
+          "wikidata_qid": "",
+          "approved": false,
+          "rows": 1
+        },
+        {
+          "mazal_id": "987007312004505171",
+          "viaf_id": "97576092",
+          "wikidata_qid": "Q1176777",
+          "approved": false,
+          "rows": 1
+        }
+      ],
+      "proofs": []
+    },
+    {
+      "heading": "גברא, יחיא בן דוד",
+      "label": "יחיא בן דוד גברא",
+      "deleted_qid": "Q141953252",
+      "hmo_qid": "Q1207",
+      "records": [
+        "990001827870205171"
+      ],
+      "roles": {
+        "990001827870205171": "former owner"
+      },
+      "manuscripts": {
+        "990001827870205171": "Q141175885"
+      },
+      "candidates": [
+        {
+          "mazal_id": "987007316096305171",
+          "viaf_id": "",
+          "wikidata_qid": "",
+          "approved": false,
+          "rows": 1
+        },
+        {
+          "mazal_id": "987007316096305171",
+          "viaf_id": "",
+          "wikidata_qid": "Q50424301",
+          "approved": false,
+          "rows": 1
+        }
+      ],
+      "proofs": []
+    },
+    {
+      "heading": "אלצנעאני, יהודה בן משה בן סעדיה",
+      "label": "יהודה בן משה בן סעדיה אלצנעאני",
+      "deleted_qid": "Q141953246",
+      "hmo_qid": "Q1181",
+      "records": [
+        "990001219490205171"
+      ],
+      "roles": {
+        "990001219490205171": "former owner"
+      },
+      "manuscripts": {
+        "990001219490205171": "Q141175796"
+      },
+      "candidates": [
+        {
+          "mazal_id": "987007358126105171",
+          "viaf_id": "",
+          "wikidata_qid": "Q111719671",
+          "approved": false,
+          "rows": 3
+        },
+        {
+          "mazal_id": "987007597467905171",
+          "viaf_id": "",
+          "wikidata_qid": "",
+          "approved": false,
+          "rows": 1
+        },
+        {
+          "mazal_id": "987007597467905171",
+          "viaf_id": "",
+          "wikidata_qid": "",
+          "approved": true,
+          "rows": 1
+        }
+      ],
+      "proofs": []
+    },
+    {
+      "heading": "משריטי, מכיר",
+      "label": "מכיר משריטי",
+      "deleted_qid": "Q141953263",
+      "hmo_qid": "Q1072",
+      "records": [
+        "990000856010205171"
+      ],
+      "roles": {
+        "990000856010205171": "mentioned"
+      },
+      "manuscripts": {
+        "990000856010205171": "Q141175772"
+      },
+      "candidates": [
+        {
+          "mazal_id": "987007412341105171",
+          "viaf_id": "",
+          "wikidata_qid": "",
+          "approved": false,
+          "rows": 4
+        },
+        {
+          "mazal_id": "987007412341105171",
+          "viaf_id": "291578007",
+          "wikidata_qid": "Q118927343",
+          "approved": false,
+          "rows": 2
+        }
+      ],
+      "proofs": []
+    }
+  ]
+}

@@ -12,7 +12,7 @@ from pathlib import Path
 from app.pipeline import marc_occurrences as marc
 from app.pipeline.marc_verify_context import canonical_control_number, index_marc_records
 from app.pipeline.wikidata_reviewed_person_roles import _field_digest
-from converter.authority.evidence import normalize_authority_id
+from converter.authority.evidence import authority_value_fits, normalize_authority_id
 from converter.wikidata import troki_author_repair as troki
 from converter.wikidata.item_models import WikidataItem, WikidataStatement, merge_statement_references
 from converter.wikidata.property_mapping import (
@@ -479,6 +479,8 @@ def strip_unproved_person_ids(items, proofs: PersonProofs, *, reviewed_ids=froze
                         and row.get("nli_authority_id") in rejected)
             ]
         excluded = {("P8189", aid) for aid in rejected}
+        # Rule W-404: an NLI number in the wrong authority property is never proof.
+        excluded |= {(pid, value) for pid, value in _identity_ids(item) if not authority_value_fits(pid, value)}
         identifiers = _identity_ids(item) - excluded
         names = _item_names(item)
         trusted = [
@@ -496,6 +498,7 @@ def strip_unproved_person_ids(items, proofs: PersonProofs, *, reviewed_ids=froze
         ]
         verified.update(("P8189", str(row["nli_authority_id"])) for row in reviewed)
         verified.difference_update(excluded)
+        verified = {(pid, value) for pid, value in verified if authority_value_fits(pid, value)}
         if not reviewed and not any(proof.qid == item.existing_qid for proof in trusted):
             item.existing_qid = None
         item.statements = [
