@@ -62,6 +62,8 @@ The external audit supplied the manuscript IDs for items 1 and 6 to 13. The cont
 
 ## 4. Open: Wikidata items (live writes on wikidata.org)
 
+**State on 2026-12-02 09:18 UTC: Epìdosis deleted all 13 Wikidata items** after Geagea's request on the user talk page. Epìdosis wrote that they can be recreated with appropriate references, and suggested creating 2–3 items first for review by Geagea and Epìdosis. So steps 4.1 to 4.4 now apply to new items that a person creates by hand, 2–3 at a time, after review. Before any live upload, block the 13 local IDs, so that the pipeline cannot create them again automatically.
+
 Each step in this section is a live write. Each step needs explicit approval from Alexander.
 The pipeline must make each change through the items builder and its creator-only guards (W-324). It must not edit an item that another user created.
 
