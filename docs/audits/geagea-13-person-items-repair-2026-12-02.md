@@ -56,6 +56,7 @@ The external audit supplied the manuscript IDs for items 1 and 6 to 13. The cont
 | D3 | A J9U ID is never a VIAF ID or a VIAF URL (`is_nli_j9u_id`) | `evidence.py`, `graph_builder.py`, `authority.py`, `authority_hardening.py`, commit `9a0b7895` |
 | Deploy | Heroku `v920` and Modal `mhm-jobs` with the fixes; tests: 4,135 unit and 1,015 route tests pass | 2026-12-02 |
 | C1, C2 | 26 claims removed from the 13 HMO items: each P272 wrong J9U ID and each P290 VIAF URL | `backend/scripts/repair_hmo_j9u_viaf_claims.py`, Heroku `v921`, 13 receipts `removed`, a new read shows 0 J9U values |
+| C3 | 15 wrong approved authority rows unapproved, with 15 `entity_event` records | Resolver route, 2026-12-02 (section 5.1) |
 | C (extra) | Q1181 had P290 = Q111719671 (Judah ben Saadia, Nagid of Egypt, died 1078), a different person. Removed | `--same-as` mode, Heroku `v922`, revision 171089 |
 | B4 check | The two possible duplicates are different people (see step 4.3) | `wbgetentities` read, 2026-12-02 |
 
@@ -119,7 +120,8 @@ The next HMO item upload can write that ID again in another HMO property (for ex
    - Run `fcd47b6a` also has an approved row for "אהרן בן יוסף," (author) with 987007257211705171. That ID belongs to Aaron ben Joseph ha-Levi, so this match can be correct. Review it separately; do not reject it with the 13 people.
    - Runs `3494ebf5`, `47e03437`, `a8512d19`, and `f4e8e4b3` have the same wrong IDs in rows that are not approved. The canonical build reads only approved rows.
    - The same wrong IDs also appear in rows for other names (for example צרפתי, יוסף בן אהרן). Those rows are not approved.
-2. Unapprove the 15 wrong approved rows below. The row for אלצנעאני also holds the Q111719671 link, and the `fcd47b6a` rows also hold the wrong QIDs Q2820057 and Q118927343, so the same 15 unapprovals remove them.
+2. Done 2026-12-02: the curator unapproved the 15 rows below through the resolver route (13 in `48ba6c13`, 2 in `fcd47b6a`; both calls returned 200). A read-only check shows 0 of the 15 rows approved, 15 `authority_match.patch` events in `project_events`, and only the separate-review row still approved with a wrong value. The resolver also reported that other, older conflicts remain in run `fcd47b6a`; they are not part of this repair.
+   The 15 wrong approved rows: The row for אלצנעאני also holds the Q111719671 link, and the `fcd47b6a` rows also hold the wrong QIDs Q2820057 and Q118927343, so the same 15 unapprovals remove them.
    - Path: `POST /api/runs/{run_id}/hmo-studio/authority-conflicts/resolve` with `{"keep_match_ids": [], "unapprove_match_ids": [...]}`, one call for each run. The resolver accepts explicit rows outside a collision group, and it calls `_apply_approval` and `_record_match_event` for each row, so the `entity_event` log records each change (W-21). It does not need `legacy_authority_mutations_enabled`.
    - The call needs a curator session with write access to the run.
    - No path can approve the rows again: re-enrichment, verify jobs, auto-approve, and bulk approve return 410 while `legacy_authority_mutations_enabled` is off.
