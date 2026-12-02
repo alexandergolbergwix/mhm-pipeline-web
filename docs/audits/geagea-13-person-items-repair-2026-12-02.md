@@ -31,10 +31,10 @@ His remaining objection: each item has only a name, and its only source is the p
 | # | Wikidata | HMO | Name | Wrong J9U ID | The ID belongs to | Manuscript |
 |---|---|---|---|---|---|---|
 | 1 | Q141758224 | Q1187 | אהרן אמיטו | 987007257211705171 | Aaron ha-Levi (Q2820057) | 990000776020205171 |
-| 2 | Q141953245 | Q1125 | יוסף בן דוד אלחמדי | 987007258572605171 | Yosef Ben-David (Q16130567) | to find |
-| 3 | Q141953231 | Q1119 | יצחק בן משה פשא | 987007260765205171 | Profiat Duran (Q461521) | to find |
-| 4 | Q141953258 | Q1245 | משה בן יעקב טריביש | 987007265556505171 | Maharil (Q324313) | to find |
-| 5 | Q141953233 | Q1129 | יהודה בן זרחיה קזני | 987007297849505171 | Yehuda Zerachia Segal (Q6914213) | to find |
+| 2 | Q141953245 | Q1125 | יוסף בן דוד אלחמדי | 987007258572605171 | Yosef Ben-David (Q16130567) | 990001875220205171 |
+| 3 | Q141953231 | Q1119 | יצחק בן משה פשא | 987007260765205171 | Profiat Duran (Q461521) | 990000864590205171 |
+| 4 | Q141953258 | Q1245 | משה בן יעקב טריביש | 987007265556505171 | Maharil (Q324313) | 990038384110205171 |
+| 5 | Q141953233 | Q1129 | יהודה בן זרחיה קזני | 987007297849505171 | Yehuda Zerachia Segal (Q6914213) | 990000856010205171 |
 | 6 | Q141953254 | Q1214 | יעקב בן יצחק דה-פריס | 987007305889305171 | יצחק פרידמן מהוסיאטין (Q121484127) | 990001406710205171 |
 | 7 | Q141953257 | Q1223 | יצחק בן אלכסנדר הוניק | 987007307983105171 | אלכסנדר סנדר אייכנשטיין (Q12259852) | 990001253400205171 |
 | 8 | Q141953259 | Q1030 | יוסף החזן בן יהודה | 987007309253605171 | Yehuda Heller Kahana (Q8051291) | 990000825080205171 |
@@ -44,7 +44,7 @@ His remaining objection: each item has only a name, and its only source is the p
 | 12 | Q141953246 | Q1181 | יהודה בן משה בן סעדיה אלצנעאני | 987007358126105171 | יהודה בן סעדיה (Q111719671) | 990001219490205171 |
 | 13 | Q141953263 | Q1072 | מכיר משיריטי | 987007412341105171 | מכיר בן יצחק (Q118927343) | 990000856010205171 |
 
-The external audit supplied the manuscript IDs. Confirm each one on the NLI page before you use it.
+The external audit supplied the manuscript IDs for items 1 and 6 to 13. The control numbers of the authority rows (step 5.1) supplied items 2 to 5, and they agree with the audit for the other items. Confirm each one on the NLI page before you use it.
 
 ## 3. Done
 
@@ -73,7 +73,6 @@ This step answers Geagea's objection.
 3. Add a reference to the Hebrew name statement (P1559): stated in (P248) = Ktiv (Q118384267), and reference URL (P854) = the NLI permalink.
 4. Add the role of the person in the manuscript, if the record states it.
 5. If a Wikidata item for the manuscript exists, link the person from that item, but only if the project created that item.
-6. Find the manuscript for items 2, 3, 4, and 5 in the HMO record ("linked to manuscript 99…").
 
 If no manuscript record names a person, request deletion of that item yourself. All 13 items are project creations.
 
@@ -120,7 +119,32 @@ The next HMO item upload can write that ID again in another HMO property (for ex
    - Run `fcd47b6a` also has an approved row for "אהרן בן יוסף," (author) with 987007257211705171. That ID belongs to Aaron ben Joseph ha-Levi, so this match can be correct. Review it separately; do not reject it with the 13 people.
    - Runs `3494ebf5`, `47e03437`, `a8512d19`, and `f4e8e4b3` have the same wrong IDs in rows that are not approved. The canonical build reads only approved rows.
    - The same wrong IDs also appear in rows for other names (for example צרפתי, יוסף בן אהרן). Those rows are not approved.
-2. Mark each wrong approved match (16 rows for the 13 people, and the Q111719671 row) as rejected through the curator decision path, so that the `entity_event` log records it (W-21).
+2. Unapprove the 15 wrong approved rows below. The row for אלצנעאני also holds the Q111719671 link, and the `fcd47b6a` rows also hold the wrong QIDs Q2820057 and Q118927343, so the same 15 unapprovals remove them.
+   - Path: `POST /api/runs/{run_id}/hmo-studio/authority-conflicts/resolve` with `{"keep_match_ids": [], "unapprove_match_ids": [...]}`, one call for each run. The resolver accepts explicit rows outside a collision group, and it calls `_apply_approval` and `_record_match_event` for each row, so the `entity_event` log records each change (W-21). It does not need `legacy_authority_mutations_enabled`.
+   - The call needs a curator session with write access to the run.
+   - No path can approve the rows again: re-enrichment, verify jobs, auto-approve, and bulk approve return 410 while `legacy_authority_mutations_enabled` is off.
+
+   | Run | Match ID | Manuscript | Name | Wrong value |
+   |---|---|---|---|---|
+   | 48ba6c13 | 8093dae0-501b-49bd-87eb-451a7d34979b | 990000776020205171 | אמטו, אהרן | 987007257211705171 |
+   | 48ba6c13 | 43cebd7e-c438-466e-83bb-69a0f033e9ad | 990001875220205171 | אלחמדי, יוסף בן דוד | 987007258572605171 |
+   | 48ba6c13 | 6b7c25b5-0198-417f-86de-a06c385d47dc | 990000864590205171 | פשא, יצחק בן משה | 987007260765205171 |
+   | 48ba6c13 | 3828ebeb-be78-4fda-8322-c271017270d8 | 990038384110205171 | טריביש, משה בן יעקב | 987007265556505171 |
+   | 48ba6c13 | 8197c56b-59a7-497a-a9bc-f93eebe09e40 | 990000856010205171 | קזני, יהודה בן זרחיה | 987007297849505171 |
+   | 48ba6c13 | ae11d7ab-e6b6-47ea-8b7b-1db157941a24 | 990001406710205171 | דה-פריס, יעקב בן יצחק | 987007305889305171 |
+   | 48ba6c13 | 37ce0579-51b7-4982-8fa3-bf81b2f05400 | 990001253400205171 | הוניק, יצחק בן אלכסנדר | 987007307983105171 |
+   | 48ba6c13 | accaa3a3-6e11-45a9-bfde-9d10dff8877c | 990000825080205171 | יוסף החזן בן יהודה | 987007309253605171 |
+   | 48ba6c13 | 84e4c782-2acd-4d5c-a481-89c8f50731db | 990001827870205171 | דהבני, יחיא | 987007309747205171 |
+   | 48ba6c13 | 8554d514-91b1-453a-9787-fc132c4eefac | 990000776020205171 | סולל, דוד | 987007312004505171 |
+   | 48ba6c13 | 05957492-711d-4428-8dd9-17a5c717c64d | 990001827870205171 | גברא, יחיא בן דוד | 987007316096305171 |
+   | 48ba6c13 | a25aeaee-4330-4639-a348-7ac53171a303 | 990001219490205171 | אלצנעאני, יהודה בן משה בן סעדיה | 987007358126105171, Q111719671 |
+   | 48ba6c13 | 5426551c-17aa-41aa-b250-9374bc6394fe | 990000856010205171 | משריטי, מכיר | 987007412341105171 |
+   | fcd47b6a | 325f3328-720a-49bf-a965-52d32ad36b52 | 990000776020205171 | אמטו, אהרן | 987007257211705171, Q2820057 |
+   | fcd47b6a | 42943aad-b1d8-4f76-b1ae-caabc0ceeac3 | 990000856010205171 | משריטי, מכיר | 987007412341105171, Q118927343 |
+
+   Run IDs: `48ba6c13-115c-4763-bff1-c08b9031b518` and `fcd47b6a-1538-4a85-b526-e8fe579d6495`.
+
+   Separate review, not in the list: run `fcd47b6a`, match `689e4669-bbc6-41ac-9352-32008af92b78`, "אהרן בן יוסף," (author) in 990000825080205171, with 987007257211705171 and Q2820057 (Aaron ben Joseph ha-Levi). Confirm the author of that manuscript before you change it.
 3. Add a guard to the HMO build: a J9U ID in `_REJECTED_MAZAL_MATCHES` must not reach the HMO item.
 4. Add a guard for the same-as link Q1181 → Q111719671, so that a new HMO upload does not write it again.
 
