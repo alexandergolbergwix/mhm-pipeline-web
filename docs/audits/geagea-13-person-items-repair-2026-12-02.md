@@ -284,6 +284,26 @@ Findings:
 
 The reply to Geagea waits for the deploy of W-404/W-405 and for this result, because it states that the check exists in the pipeline. It also replaces the earlier commitment to "2–3 items first".
 
+### 6.6 Repair of the 3 live links to deleted items (prepared 2026-12-02)
+
+Three project manuscripts still have a P3342 claim whose value is a deleted person item.
+`backend/scripts/repair_deleted_person_links.py` changes each claim to the builder statement: the W-400 named unknown value.
+
+| Manuscript | Claim | Deleted item | Name (P1932) | Revision |
+|---|---|---|---|---|
+| Q141362081 | `$523DA9BB-6411-463B-A4BA-601572E16D31` | Q141953257 | הוניק, יצחק בן אלכסנדר | 2575831861 |
+| Q141175885 | `$986F8681-948F-42AC-A1EE-A9CE737537BE` | Q141953252 | גברא, יחיא בן דוד | 2575831848 |
+| Q141175891 | `$E776CDCA-678D-4D08-B2C0-D1B566549444` | Q141953245 | אלחמדי, יוסף בן דוד | 2575831852 |
+
+Each change, on the same claim ID:
+
+1. The main value changes from the deleted item to "unknown value" (`somevalue`).
+2. The reference loses the HMO URL (`https://mhm-hmo.wikibase.cloud/wiki/Item:Q…`).
+3. The qualifiers P1932 and P3831 (former owner), the rank, P248 Ktiv, P3959 and the two NLI URLs stay the same.
+
+Plan check (read-only, 2026-12-02): all 3 targets are `ready`. Only Alexander Goldberg IL edited the items, the removal ledger is empty, and the simulated result changes only P3342 on each item.
+Execute mode runs on Heroku with `WIKIDATA_PUBLICATION_LIVE_TOKEN`. It requires the planned revision and claim, creator user ID 6935067 and no bot exclusion, sends one revision-bound `wbeditentity` per item, and verifies the complete entity after the write. An uncertain outcome stops the batch.
+
 ## 7. Decisions for Alexander
 
 | Decision | Options |
