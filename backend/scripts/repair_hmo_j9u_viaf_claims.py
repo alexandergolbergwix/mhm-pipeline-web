@@ -39,6 +39,15 @@ _AUDIT_WIKIDATA_QIDS = (
 TARGETS = tuple(
     (hmo, j9u) for wikidata, hmo, j9u in _REJECTED_MAZAL_MATCHES if wikidata in _AUDIT_WIKIDATA_QIDS
 )
+# HMO item → a "same as" Wikidata link to a different person (--same-as mode).
+# Q111719671 is Judah ben Saadia, Nagid of Egypt (died 1078); the project item for Q1181 is Q141953246.
+WRONG_SAME_AS = (("Q1181", "https://www.wikidata.org/entity/Q111719671"),)
+
+
+def expected_claims(row: Mapping[str, Any]) -> dict[str, str]:
+    if row.get("wrong_same_as"):
+        return {_SAME_AS: row["wrong_same_as"]}
+    return {_VIAF_ID: row["wrong_j9u"], _SAME_AS: f"https://viaf.org/viaf/{row['wrong_j9u']}"}
 
 
 def _value(claim: Mapping[str, Any]) -> object:
@@ -58,10 +67,11 @@ def read_entities(qids: list[str]) -> dict[str, Mapping[str, Any]]:
     return payload["entities"]
 
 
-def plan_item(hmo: str, j9u: str, entity: Mapping[str, Any]) -> dict[str, Any]:
+def plan_item(hmo: str, j9u: str, entity: Mapping[str, Any], *, same_as: str = "") -> dict[str, Any]:
     """Return the exact claims to remove, or the reason the item is refused."""
     claims = entity.get("claims") or {}
-    expected = {_VIAF_ID: j9u, _SAME_AS: f"https://viaf.org/viaf/{j9u}"}
+    target = {"wrong_same_as": same_as} if same_as else {"wrong_j9u": j9u}
+    expected = expected_claims(target)
     remove: list[dict[str, str]] = []
     problems: list[str] = []
     for pid, value in expected.items():
@@ -73,14 +83,23 @@ def plan_item(hmo: str, j9u: str, entity: Mapping[str, Any]) -> dict[str, Any]:
     if entity.get("id") != hmo or "missing" in entity or type(entity.get("lastrevid")) is not int:
         problems.append("the item is missing or has no revision")
     return {
-        "hmo_qid": hmo, "wrong_j9u": j9u, "base_revid": entity.get("lastrevid"),
+        "hmo_qid": hmo, **target, "base_revid": entity.get("lastrevid"),
         "remove": remove, "refused": problems,
     }
 
 
-def build_plan() -> list[dict[str, Any]]:
+def build_plan(*, same_as: bool = False) -> list[dict[str, Any]]:
+    if same_as:
+        entities = read_entities([hmo for hmo, _ in WRONG_SAME_AS])
+        return [plan_item(hmo, "", entities.get(hmo) or {}, same_as=url) for hmo, url in WRONG_SAME_AS]
     entities = read_entities([hmo for hmo, _ in TARGETS])
     return [plan_item(hmo, j9u, entities.get(hmo) or {}) for hmo, j9u in TARGETS]
+
+
+def _summary(row: Mapping[str, Any]) -> str:
+    if row.get("wrong_same_as"):
+        return f"remove the same-as link {row['wrong_same_as']} to a different person (Rule W-402)"
+    return f"remove disproved J9U {row['wrong_j9u']} and the VIAF URL made from it (Rule W-402)"
 
 
 def execute(plan: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -92,7 +111,8 @@ def execute(plan: list[dict[str, Any]]) -> list[dict[str, Any]]:
     live = read_entities([row["hmo_qid"] for row in plan])
     receipts: list[dict[str, Any]] = []
     for row in plan:
-        current = plan_item(row["hmo_qid"], row["wrong_j9u"], live.get(row["hmo_qid"]) or {})
+        current = plan_item(row["hmo_qid"], row.get("wrong_j9u", ""), live.get(row["hmo_qid"]) or {},
+                            same_as=row.get("wrong_same_as", ""))
         if row["refused"] or current["refused"] or current != row:
             receipts.append({**row, "status": "stopped", "reason": "the live item changed after the plan"})
             continue
@@ -100,9 +120,7 @@ def execute(plan: list[dict[str, Any]]) -> list[dict[str, Any]]:
             "action": "wbremoveclaims",
             "claim": "|".join(claim["claim_id"] for claim in row["remove"]),
             "baserevid": str(row["base_revid"]),
-            "summary": wikibase_edit_summary(
-                f"remove disproved J9U {row['wrong_j9u']} and the VIAF URL made from it (Rule W-402)"
-            ),
+            "summary": wikibase_edit_summary(_summary(row)),
             "bot": "1",
             "token": writer._get_csrf_token(),
             "format": "json",
@@ -119,6 +137,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--execute", action="store_true", help="remove the claims in --plan")
     parser.add_argument("--plan", type=Path, help="a plan written by the read-only mode")
+    parser.add_argument("--same-as", action="store_true", help="plan the wrong same-as links instead")
     parser.add_argument("--out", type=Path, required=True)
     args = parser.parse_args(argv)
     if args.execute:
@@ -126,11 +145,11 @@ def main(argv: list[str] | None = None) -> int:
             parser.error("--execute requires --plan")
         rows = execute(json.loads(args.plan.read_text()))
     else:
-        rows = build_plan()
+        rows = build_plan(same_as=args.same_as)
     args.out.write_text(json.dumps(rows, ensure_ascii=False, indent=2))
     for row in rows:
         status = row.get("status") or ("refused" if row["refused"] else "planned")
-        print(row["hmo_qid"], row["wrong_j9u"], f"rev {row['base_revid']}", status,
+        print(row["hmo_qid"], row.get("wrong_j9u") or row.get("wrong_same_as"), f"rev {row['base_revid']}", status,
               [claim["claim_id"] for claim in row["remove"]], row["refused"] or "")
     return 1 if any(row["refused"] or row.get("status") in ("stopped", "failed") for row in rows) else 0
 

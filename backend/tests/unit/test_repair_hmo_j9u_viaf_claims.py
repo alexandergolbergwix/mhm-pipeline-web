@@ -34,3 +34,11 @@ def test_a_missing_or_duplicated_claim_refuses_the_item():
 
 def test_a_different_item_is_refused():
     assert plan_item("Q1187", _J9U, {"id": "Q9", "lastrevid": 7, "claims": {}})["refused"]
+
+
+def test_the_same_as_plan_removes_only_the_wrong_wikidata_link():
+    wrong = "https://www.wikidata.org/entity/Q111719671"
+    entity = {"id": "Q1181", "lastrevid": 9, "claims": {"P290": [_claim("x", wrong), _claim("y", "https://example.org/k")]}}
+    row = plan_item("Q1181", "", entity, same_as=wrong)
+    assert row["refused"] == [] and row["wrong_same_as"] == wrong and "wrong_j9u" not in row
+    assert [claim["claim_id"] for claim in row["remove"]] == ["x"]
