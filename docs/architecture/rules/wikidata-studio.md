@@ -4805,3 +4805,4 @@ So a new build could create the same people again automatically.
 - `creation_errors` refuses the same items, so the Publication plan check and its final CREATE also stop them.
 - The test wiki is not blocked, so the pipeline can still prepare and check a reviewed version there.
 - The pipeline stays automatic. A person leaves the list only through a reviewed code change, after the community checks the reviewed version on the talk page.
+- No reviewed role in `wikidata_reviewed_role_sources.json` may point to a deleted person. Use the W-400 named unknown value (`somevalue` with the exact name in P1932) instead. A test enforces this.

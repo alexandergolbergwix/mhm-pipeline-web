@@ -399,13 +399,11 @@
       "note_field": "561:2",
       "note_digest": "579ffc5aba2f00a95cffebcaa65387a1a6b95de453f7b2dd7c98f1bedc6cd263",
       "property_id": "P3342",
-      "person_qid": "Q141953257",
+      "person_qid": null,
       "role_qid": "Q136357543",
       "urls": [
-        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001253400205171&scope=KTIV&vid=KTIV",
-        "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1223"
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001253400205171&scope=KTIV&vid=KTIV"
       ],
-      "identity_url": "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1223",
       "legacy_digest": "031140232b0ac90b21151eaf67c7cc94a695bfcec0a44c9bce9f5698e42e2ba6"
     }
   ],
@@ -537,13 +535,11 @@
       "note_field": "561:1",
       "note_digest": "b12fe7b613636d9bbfa482b5c6c0e0454e967a2fa65fa8ef158444d35b30f411",
       "property_id": "P3342",
-      "person_qid": "Q141953252",
+      "person_qid": null,
       "role_qid": "Q136357543",
       "urls": [
-        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001827870205171&scope=KTIV&vid=KTIV",
-        "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1207"
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001827870205171&scope=KTIV&vid=KTIV"
       ],
-      "identity_url": "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1207",
       "legacy_digest": "dbc0d1d6627df54b8a3055a893e46ccdc2a56aa787f9994dfd6b246164eaf77a"
     }
   ],
@@ -571,13 +567,11 @@
       "note_field": "561:3",
       "note_digest": "97bae5df50423dc8ca72a70d0343543e543dcd3420c9085f995f1d8db3dd80db",
       "property_id": "P3342",
-      "person_qid": "Q141953245",
+      "person_qid": null,
       "role_qid": "Q136357543",
       "urls": [
-        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001875220205171&scope=KTIV&vid=KTIV",
-        "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1125"
+        "https://www.nli.org.il/he/discover/manuscripts/hebrew-manuscripts/itempage?docId=PNX_MANUSCRIPTS990001875220205171&scope=KTIV&vid=KTIV"
       ],
-      "identity_url": "https://mhm-hmo.wikibase.cloud/wiki/Item:Q1125",
       "legacy_digest": "ea8039730133de21e844e3044640d87aaa48a2e3fa4af7971b484b1327f5fe7a"
     }
   ],

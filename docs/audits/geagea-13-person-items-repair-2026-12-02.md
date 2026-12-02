@@ -134,6 +134,26 @@ Proposed manuscript change on Q141175796: add P88 (commissioned by) or P127 (own
 
 **Builder path:** W-154 omits a person without an external identifier. W-383 and W-398 allow a reviewed published source as the identity, through `REVIEWED_OWNER_AUTHORITIES` in `converter/wikidata/reviewed_owner_authority.py` (exact URL, exact labels, exact manuscript records). Add one entry for each confirmed person, rebuild only the selected records, and run the test upload to test.wikidata.org with the curator session. W-403 does not block the test wiki.
 
+### 4.1b Findings during preparation (2026-12-02)
+
+**Three live manuscripts point to deleted people.** The builder emitted these links from reviewed roles in `wikidata_reviewed_role_sources.json`:
+
+| Manuscript | Claim ID | Deleted person |
+|---|---|---|
+| Q141362081 (990001253400205171) | `Q141362081$523DA9BB-6411-463B-A4BA-601572E16D31` | Q141953257 (הוניק, יצחק בן אלכסנדר) |
+| Q141175885 (990001827870205171) | `Q141175885$986F8681-948F-42AC-A1EE-A9CE737537BE` | Q141953252 (גברא, יחיא בן דוד) |
+| Q141175891 (990001875220205171) | `Q141175891$E776CDCA-678D-4D08-B2C0-D1B566549444` | Q141953245 (אלחמדי, יוסף בן דוד) |
+
+- Done (local): the three reviewed roles now give a named unknown value (W-400) with the NLI reference, and no HMO site URL. A test keeps reviewed roles away from deleted people.
+- Open: repair the three live claims on the manuscripts. Each is a live write on a project-created manuscript and needs approval. Use an exact claim repair (revision, claim ID, creator proof), not a full item update.
+
+**The builder has no CREATE path for a person whose identity source is independent.**
+- Reviewed roles with a `person_qid` link to an existing person. Without one, they give a named unknown value (W-400).
+- The entries that created the 13 deleted items used the HMO item URL as `identity_url`. That is the project site, which Geagea does not accept as a source.
+- `REVIEWED_OWNER_AUTHORITIES` binds an independent URL, but only for MARC 710 owners that already have a QID.
+
+Next step (a new session): add a reviewed person-creation entry that binds the exact MARC fields (digests), the exact name forms, the English label and description, an independent identity URL, and the role property on the manuscript (P1891 for Treves, P88 for al-San'ani). The builder then emits the person with that source and the manuscript claim to the local person. `creation_errors` accepts the person only through that entry. Test on test.wikidata.org first. Section 4.1a has the evidence for both people.
+
 ### 4.2 Item 3 (Q141953231): the probable correct J9U ID
 
 1. Open https://www.nli.org.il/en/authorities/987015168052505171 by hand.
