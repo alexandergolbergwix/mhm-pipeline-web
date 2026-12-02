@@ -4824,12 +4824,13 @@ The graph builder also read every bare number of five or more digits as a VIAF I
 On 2026-12-02, Geagea wrote that a person who is only mentioned in manuscript records gives an item with only a name and P31, which does not meet Wikidata notability.
 `app/pipeline/wikidata_person_notability.py` gives each person CREATE one result:
 
-- `CREATE` — (a) a proved NLI J9U ID; (b) a proved ID in another authority database, or a W-383/W-395 reviewed person entry in another database; (c) a reviewed independent published source (a biography or a scholarly work) in `wikidata_reviewed_person_sources.json`, bound to the exact name and NLI record; or (c) two or more distinct NLI records, plus dates, a place or a role, plus a link from a manuscript that is already on Wikidata.
+- `CREATE` — (a) a proved NLI J9U ID; (b) a proved ID in another authority database, or a W-383/W-395 reviewed person entry in another database; or (c) a reviewed independent published source (a biography or a scholarly work) in `wikidata_reviewed_person_sources.json`, bound to the exact name and NLI record.
 - `HOLD_FOR_REVIEW` — "manuscript mention only". The person stays blocked. The manuscript keeps the name as a W-400 named unknown value.
+- `HOLD_FOR_REVIEW` — "candidate": two or more distinct NLI records, dates, a place or a role, and a link from a manuscript on Wikidata. Catalogue records alone never create a person (curator decision, 2026-12-02); the candidate needs a reviewed scholarly entry. The gate then agrees with the `NO_IDENTIFIER` check (W-383).
 - `SKIP` — no name, or no authority and no source record.
 
 A catalogue entry is a mention, not an independent source.
 `creation_errors` and the test-wiki upload both apply the gate, and the upload receipt shows the result, the evidence and what is missing.
-Without corpus context (a single-item or Publication check), rule (c) with two records cannot pass, so the gate fails closed.
+Without corpus context (a single-item or Publication check), the gate cannot show the candidate evidence, and it still holds the person.
 The W-403 deletion block still applies to a person that passes.
 `scripts/person_notability_dry_run.py` runs all the checks on an evidence file without writes. The 13 deleted people: `docs/audits/geagea-13-dry-run-2026-12-02/`.

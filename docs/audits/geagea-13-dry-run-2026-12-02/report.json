@@ -2,8 +2,8 @@
   "summary": {
     "people": 13,
     "results": {
-      "CREATE": 1,
-      "HOLD_FOR_REVIEW": 12,
+      "CREATE": 0,
+      "HOLD_FOR_REVIEW": 13,
       "SKIP": 0
     },
     "create_allowed": 0,
@@ -167,8 +167,8 @@
       "viaf_values_from_graph_builder": [],
       "community_deleted": "COMMUNITY_DELETED: this person was Q141953258, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
       "notability": {
-        "result": "CREATE",
-        "reason": "(c) two or more NLI records, identifying data, and a manuscript on Wikidata",
+        "result": "HOLD_FOR_REVIEW",
+        "reason": "candidate: two or more NLI records, but no reviewed scholarly entry",
         "evidence": [
           "NLI records: 2",
           "identifying: role P1891",
@@ -176,12 +176,15 @@
           "manuscript on Wikidata: Q141175901",
           "manuscript on Wikidata: Q141746962"
         ],
-        "missing": []
+        "missing": [
+          "reviewed scholarly entry (W-383) or reviewed independent published source"
+        ]
       },
       "create_allowed": false,
       "create_errors": [
         "NO_IDENTIFIER person:טריביש, משה בן יעקב: Person item needs a supported authority identifier or a reviewed scholarly entry for its exact manuscript scope.",
-        "COMMUNITY_DELETED: this person was Q141953258, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page."
+        "COMMUNITY_DELETED: this person was Q141953258, deleted on Wikidata (User talk:Alexander Goldberg IL#items to deletion (deleted by Epìdosis, 2026-12-02)); recreate it only after review on the talk page.",
+        "NOTABILITY_HOLD_FOR_REVIEW: candidate: two or more NLI records, but no reviewed scholarly entry; evidence: NLI records: 2, identifying: role P1891, identifying: role P767, manuscript on Wikidata: Q141175901, manuscript on Wikidata: Q141746962; missing: reviewed scholarly entry (W-383) or reviewed independent published source"
       ]
     },
     {

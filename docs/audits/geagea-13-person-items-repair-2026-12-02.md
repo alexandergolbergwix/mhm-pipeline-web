@@ -267,8 +267,8 @@ Evidence and report: [geagea-13-dry-run-2026-12-02/](geagea-13-dry-run-2026-12-0
 
 | Check | Result |
 |---|---|
-| Notability gate | 12 HOLD_FOR_REVIEW ("manuscript mention only"), 1 CREATE (Treves, rule c) |
-| CREATE allowed after all checks | 0 (Treves: W-403 deletion block and `NO_IDENTIFIER`) |
+| Notability gate | 13 HOLD_FOR_REVIEW: 12 "manuscript mention only", 1 "candidate" (Treves) |
+| CREATE allowed after all checks | 0 |
 | Authority IDs left after the proof gate | 0 of 24 candidates |
 | NLI catalogue numbers in an authority property | 0 |
 | VIAF values made from an NLI number | 0 |
@@ -277,7 +277,7 @@ Evidence and report: [geagea-13-dry-run-2026-12-02/](geagea-13-dry-run-2026-12-0
 Findings:
 
 1. Each wrong J9U record names a different person (for example 987007257211705171 is אהרן, active 13th–14th century). No Mazal person record has any of the 13 catalogue headings.
-2. Treves (טריביש, משה בן יעקב) is in two NLI records: 990038384110205171 (signatory, Q141175901) and 990000629890205171 (contributor, Q141746962). Rule (c) passes. Before a CREATE, a curator must confirm that both records name the same person, and the community must review the item on the talk page (W-403). The export quality gate also reports `NO_IDENTIFIER`: a person without an authority ID needs a reviewed scholarly entry for the exact manuscript scope (W-383). So rule (c) alone does not create Treves today.
+2. Treves (טריביש, משה בן יעקב) is in two NLI records: 990038384110205171 (signatory, Q141175901) and 990000629890205171 (contributor, Q141746962). The gate marks him as a candidate. Curator decision (2026-12-02): he also needs a reviewed scholarly entry. Before a CREATE, a curator must confirm that both records name the same person, a reviewed scholarly entry must exist, and the community must review the item on the talk page (W-403).
 3. al-San'ani has two `authority_matches` rows with J9U 987007597467905171. Only one is approved: run fcd47b6a, match 8c882433-70ea-4b83-b753-cd480a281538 (approved 2026-06-20). The row in run a8512d19 (match 81254b8a-722b-4dc7-a622-376d8cba6ab9) is not approved. This J9U record is not in the Mazal copy, so nothing proves it, and the proof gate drops it. Done 2026-12-02: the curator unapproved the row through the resolver route (200). A read-only check shows 0 of the 5 al-San'ani rows approved and one `authority_match.patch` event at 13:37:44 UTC.
 4. דוד סולל has the role "subject" only, so no manuscript role links him.
 5. Spelling: the NLI 700 heading is "אמטו, אהרן". Geagea writes אהרן אמיטו. Use אמיטו in replies; the code keeps the exact source form, because the checks match the MARC heading.

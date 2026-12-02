@@ -10,6 +10,7 @@ from app.pipeline import wikidata_person_notability as gate
 from app.pipeline.wikidata_creation_safety import creation_errors
 from app.pipeline.wikidata_person_notability import (
     MENTION_ONLY,
+    SCHOLARLY_ENTRY_NEEDED,
     ManuscriptLink,
     _parse_source,
     manuscript_links_for,
@@ -113,14 +114,18 @@ def test_the_reviewed_source_file_loads() -> None:
     assert isinstance(reviewed_person_sources(), tuple)
 
 
-def test_two_records_and_a_manuscript_on_wikidata_give_create() -> None:
+def test_two_records_and_a_manuscript_on_wikidata_stay_held_without_a_scholarly_entry() -> None:
     item = _person(records=(RECORD, OTHER_RECORD))
 
     on_wikidata = person_notability(item, manuscript_links=[ManuscriptLink("m", "Q141175796", "P3342")], sources=())
     not_on_wikidata = person_notability(item, manuscript_links=[ManuscriptLink("m", None, "P3342")], sources=())
     no_context = person_notability(item, manuscript_links=None, sources=())
 
-    assert on_wikidata.result == "CREATE"
+    assert on_wikidata.result == "HOLD_FOR_REVIEW"
+    assert on_wikidata.reason == SCHOLARLY_ENTRY_NEEDED
+    assert "manuscript on Wikidata: Q141175796" in on_wikidata.evidence
+    with_source = person_notability(item, manuscript_links=[], sources=[_parse_source(_source())])
+    assert with_source.result == "CREATE"
     assert not_on_wikidata.result == "HOLD_FOR_REVIEW"
     assert "a linking manuscript that is on Wikidata" in not_on_wikidata.missing
     assert no_context.result == "HOLD_FOR_REVIEW"

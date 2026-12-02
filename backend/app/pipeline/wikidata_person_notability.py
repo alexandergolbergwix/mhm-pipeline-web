@@ -6,11 +6,14 @@ an item does not meet notability, and the community deletes it. This gate gives
 each person CREATE one of three results:
 
 * ``CREATE`` — (a) a proved NLI J9U authority ID; (b) a proved ID in another
-  authority database (VIAF, LCNAF, GND, ISNI, BnF); (c1) a reviewed independent
-  published source that names the person; or (c2) two or more distinct NLI
-  records, identifying data, and a link from a manuscript that is on Wikidata.
+  authority database (VIAF, LCNAF, GND, ISNI, BnF) or a reviewed person entry
+  (W-383 / W-395); or (c) a reviewed independent published source that names
+  the person.
 * ``HOLD_FOR_REVIEW`` — the person is only mentioned in manuscript records. The
-  manuscript keeps the name as "unknown value" with P1932 (Rule W-400).
+  manuscript keeps the name as "unknown value" with P1932 (Rule W-400). A person
+  with two or more distinct NLI records, identifying data and a link from a
+  manuscript on Wikidata is a review candidate, but stays held until a reviewed
+  scholarly entry exists (curator decision, 2026-12-02).
 * ``SKIP`` — no name or no source record; there is nothing to review.
 
 The gate reads identifiers after the W-393 proof gate. It still drops an NLI
@@ -44,6 +47,7 @@ _PLACE_PIDS = frozenset({"P19", "P20", "P551", "P937"})
 ROLE_PIDS = frozenset({"P50", "P88", "P127", "P170", "P767", "P1891", "P3342", "P11603"})
 _LOCAL = "__LOCAL:"
 MENTION_ONLY = "manuscript mention only"
+SCHOLARLY_ENTRY_NEEDED = "candidate: two or more NLI records, but no reviewed scholarly entry"
 
 
 @dataclass(frozen=True)
@@ -220,9 +224,10 @@ def person_notability(
     evidence += [f"identifying: {value}" for value in identifying]
     evidence += [f"manuscript on Wikidata: {qid}" for qid in on_wikidata]
     if len(records) >= 2 and identifying and on_wikidata:
+        # Curator decision 2026-12-02: catalogue records alone never create a person.
         return NotabilityDecision(
-            "CREATE", "(c) two or more NLI records, identifying data, and a manuscript on Wikidata",
-            evidence=tuple(evidence),
+            "HOLD_FOR_REVIEW", SCHOLARLY_ENTRY_NEEDED, evidence=tuple(evidence),
+            missing=("reviewed scholarly entry (W-383) or reviewed independent published source",),
         )
 
     missing = ["proved authority record (NLI, VIAF, LCNAF ...)", "reviewed independent published source"]
