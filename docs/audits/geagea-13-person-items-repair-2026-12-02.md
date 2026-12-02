@@ -79,6 +79,61 @@ This step answers Geagea's objection.
 
 If no manuscript record names a person, request deletion of that item yourself. All 13 items are project creations.
 
+### 4.1a The first reviewed people (prepared 2026-12-02)
+
+These people have the strongest evidence. The other people are only "mentioned" in a list, or a 700 field names them as former owners with no other evidence. Wikidata search found no existing item for these names.
+Each new item links to an existing project manuscript item, so it is not an item with a name only.
+
+**1. Moses ben Jacob Treves (משה בן יעקב טריויס), signatory, Venice 1677**
+
+| Evidence | Value |
+|---|---|
+| Manuscript | NLI 990038384110205171, "כתב סמיכה לרבנות לר' יהודה בריאל", Venice 1677; Wikidata Q141175901 |
+| Holder | The Jewish Theological Seminary of America, `B (NS) PP 489` |
+| Exact source text | 500$a: "חתומים בתוספת המלצות בכתב ידם: שלמה חי סארוול, יעקב בן משה הלוי, משה בן יעקב טריויס" |
+| 700 heading | "טריביש, משה בן יעקב", role "(חותם)" |
+| Independent source | JTS Library, "A New Rabbi in 17th-Century Italy" (2016), https://www.jtsa.edu/torah/a-new-rabbi-in-17th-century-italy/ — the same document (caption `B (NS) PP489`); "Three eminent rabbis of the Venetian community signed the document". The page does not name the signers |
+| Do not use | The 700$c "הלוי" and 700$d "נפטר 1692" values: the record does not state which 700 name they belong to (W-322) |
+
+Proposed item: P31 = Q5; he label "משה בן יעקב טריויס", alias "משה בן יעקב טריביש"; description "17th-century rabbi in Venice, signatory of the 1677 ordination of Judah Briel"; P106 = rabbi, with the JTS reference; P1559 with the NLI record reference.
+Proposed manuscript change on Q141175901: add P1891 (signatory) = the new person, P1932 = "משה בן יעקב טריויס", with the NLI record reference. Q141175901 already has P1891 for אליקום בן משה.
+Judah Briel already has an item (Q25493274). Q141175901 can also link to him.
+
+**2. Judah ben Moses ben Saadia al-San'ani (יהודה בן משה בן סעדיה אלצנעאני), the manuscript was written for him, 1650**
+
+| Evidence | Value |
+|---|---|
+| Manuscript | NLI 990001219490205171, "תכלאל", 1650; Wikidata Q141175796 |
+| Holder | The British Library, `Or. 2417` |
+| Exact source text | 957$a: "ונכתב על שם ... יהודה בן מש' בן סעדיה אלצנעאני אללוי" |
+| 700 heading | "אלצנעאני, יהודה בן משה בן סעדיה", role "בעלים קודמים" |
+| Independent source | G. Margoliouth, Catalogue of the Hebrew and Samaritan Manuscripts in the British Museum, part 2, no. 715. Q141175796 already has P528 = 715 and P973 to the archive.org copy of part 2 |
+| Not the same person | Q111719671 (Judah ben Saadia, Nagid of Egypt, died 1078) |
+
+Proposed item: P31 = Q5; he label "יהודה בן משה בן סעדיה אלצנעאני"; description "17th-century Yemenite Jew for whom British Library Or. 2417 was copied in 1650"; P1559 with the NLI record reference and the Margoliouth reference (with the page number).
+Proposed manuscript change on Q141175796: add P88 (commissioned by) or P127 (owned by, with the former-owner qualifier) = the new person. Decide which property the WikiProject Manuscripts model uses for "ונכתב על שם".
+
+**3. Isaac ben Moses Pasha (יצחק בן משה פשא), author of a poem, 1651 — only if step 4.2 confirms the NLI authority**
+
+| Evidence | Value |
+|---|---|
+| Manuscript | NLI 990000864590205171, "כתר תורה", 1651 |
+| Holder | Institute of Oriental Manuscripts, Russian Academy of Sciences, St. Petersburg, `Ms. C 82` |
+| Exact source text | 500$a: "בדף 278ב: ""זה השיר חברו כהר' יצחק בכהר' משה פשא נ""ע"" פותח: ""אנשי אמונים דרשו היטב""" |
+| 700 role | "בעלים קודמים" (former owner). The note shows that he wrote the poem; the builder must not use the former-owner role |
+| Independent source | NLI authority 987015168052505171, only after a person confirms it |
+| Context | The Pasha family is a Karaite family (for example Moses ben Elijah Pasha); this is not proof for Isaac |
+
+**Open checks before the test upload**
+
+1. Open each NLI record page by hand and copy its permalink.
+2. Find the page of Margoliouth no. 715 in the archive.org copy, and confirm that it names Judah ben Moses ben Saadia.
+3. Confirm 987015168052505171 for Isaac Pasha (step 4.2), or leave him out.
+4. Decide the property for "written for" on Q141175796.
+5. Check Q141953242 (the scribe on Q141175796). Geagea wrote on 2026-11-12 that it is a duplicate of Q8055907.
+
+**Builder path:** W-154 omits a person without an external identifier. W-383 and W-398 allow a reviewed published source as the identity, through `REVIEWED_OWNER_AUTHORITIES` in `converter/wikidata/reviewed_owner_authority.py` (exact URL, exact labels, exact manuscript records). Add one entry for each confirmed person, rebuild only the selected records, and run the test upload to test.wikidata.org with the curator session. W-403 does not block the test wiki.
+
 ### 4.2 Item 3 (Q141953231): the probable correct J9U ID
 
 1. Open https://www.nli.org.il/en/authorities/987015168052505171 by hand.
