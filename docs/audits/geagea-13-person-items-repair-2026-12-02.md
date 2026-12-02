@@ -112,8 +112,15 @@ Keep P2888 to the HMO item. After step 4.1, the item has a source that does not 
 The `AuthorityMatch` rows for these 13 people can still hold the wrong Mazal ID.
 The next HMO item upload can write that ID again in another HMO property (for example the Mazal ID), because the HMO merge does not read the Wikidata removal ledger.
 
-1. Read the `AuthorityMatch` rows for the 13 people (a read-only query on Heroku Postgres; needs approval).
-2. Mark each wrong match as rejected through the curator decision path, so that the `entity_event` log records it (W-21).
+1. Done 2026-12-02: a read-only query on `authority_matches` (in a `READ ONLY` transaction) found these rows:
+   - No row has a J9U ID in `viaf_id`. Each wrong J9U ID is in `mazal_id`.
+   - Run `48ba6c13` has an approved row with the wrong `mazal_id` for each of the 13 people. That run is the source of the HMO items.
+   - Run `48ba6c13` also has an approved row for יהודה בן משה בן סעדיה אלצנעאני with `wikidata_qid` = Q111719671. This row is the source of the Q1181 same-as link.
+   - Run `fcd47b6a` has approved rows for אמטו, אהרן and משריטי, מכיר with the wrong `mazal_id`.
+   - Run `fcd47b6a` also has an approved row for "אהרן בן יוסף," (author) with 987007257211705171. That ID belongs to Aaron ben Joseph ha-Levi, so this match can be correct. Review it separately; do not reject it with the 13 people.
+   - Runs `3494ebf5`, `47e03437`, `a8512d19`, and `f4e8e4b3` have the same wrong IDs in rows that are not approved. The canonical build reads only approved rows.
+   - The same wrong IDs also appear in rows for other names (for example צרפתי, יוסף בן אהרן). Those rows are not approved.
+2. Mark each wrong approved match (16 rows for the 13 people, and the Q111719671 row) as rejected through the curator decision path, so that the `entity_event` log records it (W-21).
 3. Add a guard to the HMO build: a J9U ID in `_REJECTED_MAZAL_MATCHES` must not reach the HMO item.
 4. Add a guard for the same-as link Q1181 → Q111719671, so that a new HMO upload does not write it again.
 
