@@ -113,6 +113,14 @@ export interface RebuildSelectedResponse {
   source: string;
 }
 
+/** A claim that the uploader did not write because another editor removed it (Rule W-402). */
+export interface LedgerSkip {
+  qid: string;
+  local_id: string;
+  property: string;
+  value: string;
+}
+
 export interface UploadOutcome {
   local_id: string;
   label: string;
@@ -121,6 +129,7 @@ export interface UploadOutcome {
   status: "success" | "updated" | "exists" | "skipped" | "failed" | "pending" | string;
   message: string;
   added_properties: string[];
+  ledger_skips?: LedgerSkip[];
 }
 
 export type WikidataUploadTarget = "dry_run" | "test" | "live";

@@ -4793,6 +4793,7 @@ The HMO items for the same people held the wrong J9U ID in the VIAF ID property 
   removes only the planned claim IDs, and stops an item that changed after the plan.
 
 The ledger reads edit summaries only. An edit through `wbeditentity` without claim details does not enter the ledger.
+- Each skip is in the upload receipt: `UploadResult.ledger_skips` and `UploadOutcome.ledger_skips` in the job result and the progress rows. A skipped connection in the second pass has the status `ledger_skipped`. The Studio upload table lists each skipped claim, and the count strip shows the total.
 
 ## Rule W-403 — A person that the community deleted stays blocked until a reviewed version passes
 

@@ -226,6 +226,8 @@ class UploadResult:
     status: str = "pending"  # "success" | "updated" | "exists" | "failed" | "skipped" | "blocked"
     message: str = ""
     added_properties: list[str] = field(default_factory=list)
+    #: Claims not written because another editor removed them (Rule W-402).
+    ledger_skips: list[dict[str, str]] = field(default_factory=list)
 
 
 class ClaimBuildError(Exception):
@@ -3517,14 +3519,24 @@ class WikidataUploader:
         created_qids: dict[str, str] | None = None,
         owner_only_qid: str | None = None,
     ) -> UploadResult:
+        start = len(self.removal_ledger_skips)
         try:
             if owner_only_qid is None:
                 result = self._upload_item(item, created_qids=created_qids)
             else:
                 result = self._upload_item(item, created_qids=created_qids, owner_only_qid=owner_only_qid)
+            result.ledger_skips = self._ledger_skips_for(item.local_id, start)
             return result
         finally:
             self._foreign_accept_qids.clear()
+
+    def _ledger_skips_for(self, local_id: str, start: int) -> list[dict[str, str]]:
+        """Return this item's removal-ledger skips once each; a retry builds the claims again."""
+        unique: dict[tuple[str, ...], dict[str, str]] = {}
+        for skip in self.removal_ledger_skips[start:]:
+            if skip.get("local_id") == local_id:
+                unique.setdefault(tuple(sorted(skip.items())), dict(skip))
+        return list(unique.values())
 
     def _upload_item(
         self,

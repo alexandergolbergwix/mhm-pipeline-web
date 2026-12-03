@@ -237,6 +237,13 @@ Store a J9U ID in HMO only after a person opens the NLI authority record and con
 
 The uploader records skipped claims in `removal_ledger_skips` and in the log. Add them to the upload job result, so that the curator sees each skipped claim.
 
+Done 2026-12-02:
+
+- `UploadResult.ledger_skips` holds the skips of one item, once each, also after a write retry.
+- `UploadOutcome.ledger_skips` carries them into the stored job result (`run_jobs.result.outcomes`) and into the live progress rows.
+- In the second pass, a connection that the ledger skipped gets the status `ledger_skipped`, not `linked`.
+- The Studio upload table lists each skipped claim under the item message ("Not re-added: P… = …"), and the count strip shows the total.
+
 ### 6.2 Ledger limits
 
 The ledger reads edit summaries only. A `wbeditentity` edit that does not name the claims does not enter the ledger.

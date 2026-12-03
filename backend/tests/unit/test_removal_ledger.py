@@ -82,9 +82,38 @@ def test_the_uploader_skips_a_removed_claim_and_records_it(monkeypatch):
     assert result.status == "updated" and len(payloads) == 1
     written = {claim["mainsnak"]["datavalue"]["value"] for claim in payloads[0][0]["claims"]["P973"]}
     assert written == {"https://example.org/kept"}
-    assert uploader.removal_ledger_skips == [{
-        "qid": "Q123", "local_id": "QDraft_MS_10001", "property": "P973", "value": "https://example.org/removed",
-    }]
+    skip = {"qid": "Q123", "local_id": "QDraft_MS_10001", "property": "P973", "value": "https://example.org/removed"}
+    assert uploader.removal_ledger_skips == [skip]
+    # The receipt of the item carries its own skips (plan step 6.1).
+    assert result.ledger_skips == [skip]
+
+
+def test_the_item_receipt_lists_each_skip_once_and_only_its_own(monkeypatch):
+    ledger = RemovalLedger(removed_values=frozenset({("P973", "https://example.org/removed")}))
+    uploader, _payloads = _uploader_with_ledger(monkeypatch, ledger)
+    other = {"qid": "Q9", "local_id": "other", "property": "P31", "value": "Q5"}
+    uploader.removal_ledger_skips.append(other)
+    start = len(uploader.removal_ledger_skips)
+    own = {"qid": "Q123", "local_id": "QDraft_MS_10001", "property": "P973", "value": "x"}
+    uploader.removal_ledger_skips += [own, dict(own), other]
+
+    assert uploader._ledger_skips_for("QDraft_MS_10001", start) == [own]
+
+
+def test_progress_rows_and_link_outcomes_read_the_skips():
+    from types import SimpleNamespace
+
+    from app.pipeline.wikidata_upload import UploadOutcome
+    from app.pipeline.wikidata_upload_job import ledger_skip_keys, slim_upload_progress_outcome
+
+    skip = {"qid": "Q1", "local_id": "m", "property": "P50", "value": "Q42"}
+    outcome = UploadOutcome("m", "M", "manuscript", "Q1", "updated", "", [], ledger_skips=[skip])
+
+    assert slim_upload_progress_outcome(outcome)["ledger_skips"] == [skip]
+    assert ledger_skip_keys(outcome) == {("P50", "Q42")}
+    assert ledger_skip_keys(SimpleNamespace()) == set()
+    assert ledger_skip_keys(None) == set()
+    assert UploadOutcome(**outcome.__dict__).ledger_skips == [skip]
 
 
 def test_a_blocked_claim_that_is_still_live_is_kept(monkeypatch):

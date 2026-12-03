@@ -1,6 +1,6 @@
 import {useMemo, useState} from "react";
 
-import type {UploadOutcome, UploadResponse} from "@/api/wikidataStudio";
+import type {LedgerSkip, UploadOutcome, UploadResponse} from "@/api/wikidataStudio";
 import {CuratorTableScroll} from "@/components/CuratorTableScroll";
 import {UploadOutcomeBadge} from "@/components/shared/UploadOutcomeBadge";
 import type {RunJobProgress} from "@/api/runJobs";
@@ -13,6 +13,7 @@ export type WikidataUploadOutcomeRow = {
   qid?: string | null;
   wikibase_id?: string | null;
   message?: string | null;
+  ledger_skips?: LedgerSkip[] | null;
 };
 
 export type WikidataUploadOutcomeCounts = {
@@ -93,6 +94,7 @@ export function liveUploadOutcomeRows(
       qid: o.qid,
       wikibase_id: o.qid,
       message: o.message,
+      ledger_skips: o.ledger_skips ?? [],
     }));
   }
   const recent = progress?.recent_item_outcomes ?? [];
@@ -109,12 +111,19 @@ export function liveUploadOutcomeRows(
   return Array.from(byId.values()).reverse();
 }
 
+/** Total claims that the removal ledger kept out of the upload (Rule W-402). */
+export function countLedgerSkips(rows: Array<{ledger_skips?: LedgerSkip[] | null}>): number {
+  return rows.reduce((total, row) => total + (row.ledger_skips?.length ?? 0), 0);
+}
+
 export function UploadOutcomeCountStrip({
   counts,
   dryRun = false,
+  ledgerSkips = 0,
 }: {
   counts: WikidataUploadOutcomeCounts;
   dryRun?: boolean;
+  ledgerSkips?: number;
 }) {
   const createLabel = dryRun ? "Would create" : "Created";
   const updateLabel = dryRun ? "Would update" : "Updated";
@@ -150,6 +159,18 @@ export function UploadOutcomeCountStrip({
         <>
           <span>·</span>
           <span className="text-danger">failed {counts.failed}</span>
+        </>
+      )}
+      {ledgerSkips > 0 && (
+        <>
+          <span>·</span>
+          <span
+            className="text-warn"
+            data-testid="wikidata-upload-ledger-skip-count"
+            title="Claims not written because another editor removed them (Rule W-402)"
+          >
+            not re-added (removed by another editor) {ledgerSkips}
+          </span>
         </>
       )}
     </p>
@@ -193,8 +214,24 @@ export function UploadOutcomeTable({
                 />
               </td>
               <td className="px-3 py-2 font-mono text-xs">{o.qid ?? o.wikibase_id ?? "—"}</td>
-              <td className="px-3 py-2 text-xs max-w-[20rem] truncate" title={o.message ?? ""}>
-                {o.message ?? "—"}
+              <td className="px-3 py-2 text-xs max-w-[20rem]">
+                <div className="truncate" title={o.message ?? ""}>{o.message ?? "—"}</div>
+                {o.ledger_skips && o.ledger_skips.length > 0 && (
+                  <ul
+                    className="mt-1 text-warn space-y-0.5"
+                    data-testid={`${testIdPrefix}-ledger-skips-${o.local_id}`}
+                  >
+                    {o.ledger_skips.map((skip) => (
+                      <li
+                        key={`${skip.property}=${skip.value}`}
+                        className="break-all"
+                        title="Another editor removed this claim, so the upload did not add it again (Rule W-402)"
+                      >
+                        Not re-added: {skip.property} = {skip.value}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </td>
             </tr>
           ))}
@@ -210,11 +247,12 @@ export function UploadResultSummary({result}: {result: UploadResponse}) {
     () => tallyWikidataUploadOutcomeCounts(result.outcomes),
     [result.outcomes],
   );
+  const ledgerSkips = useMemo(() => countLedgerSkips(result.outcomes), [result.outcomes]);
 
   return (
     <div className="border-t border-white/5 pt-3 space-y-2">
       <div className="flex items-baseline justify-between flex-wrap gap-2">
-        <UploadOutcomeCountStrip counts={counts} dryRun={result.dry_run} />
+        <UploadOutcomeCountStrip counts={counts} dryRun={result.dry_run} ledgerSkips={ledgerSkips} />
         <button onClick={() => setExpand((v) => !v)} className="button-ghost text-xs">
           {expand ? "Hide details" : "Show details"}
         </button>
@@ -229,6 +267,7 @@ export function UploadResultSummary({result}: {result: UploadResponse}) {
             qid: o.qid,
             wikibase_id: o.qid,
             message: o.message,
+            ledger_skips: o.ledger_skips ?? [],
           }))}
         />
       )}

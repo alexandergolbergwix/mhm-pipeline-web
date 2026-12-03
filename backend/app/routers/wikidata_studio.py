@@ -1994,6 +1994,8 @@ class UploadOutcomeDto(BaseModel):
     status: str
     message: str
     added_properties: list[str]
+    #: Claims not written because another editor removed them (Rule W-402).
+    ledger_skips: list[dict[str, str]] = Field(default_factory=list)
 
 
 class UploadResponse(BaseModel):

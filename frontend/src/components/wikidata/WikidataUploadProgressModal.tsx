@@ -8,6 +8,7 @@ import {WikidataUploadSteps} from "@/components/wikidata/WikidataUploadSteps";
 import {OwnerPreviewLinks, type LinkOutcome} from "@/components/wikidata/WikidataOwnerPreview";
 import {isJobActive, useRunJobs} from "@/stores/runJobs";
 import {
+  countLedgerSkips,
   liveUploadOutcomeRows,
   progressOutcomeCounts,
   tallyWikidataUploadOutcomeCounts,
@@ -149,7 +150,7 @@ export function WikidataUploadProgressModal({
           <p className="muted text-sm">Loading job…</p>
         )}
 
-        <UploadOutcomeCountStrip counts={counts} dryRun={dryRun} />
+        <UploadOutcomeCountStrip counts={counts} dryRun={dryRun} ledgerSkips={countLedgerSkips(rows)} />
 
         <UploadOutcomeTable rows={rows} />
 

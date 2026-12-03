@@ -1,4 +1,5 @@
 import {api} from "@/api/client";
+import type {LedgerSkip} from "@/api/wikidataStudio";
 
 export type RunJobStatus =
   | "queued"
@@ -83,6 +84,7 @@ export interface RunJobProgress {
     qid?: string | null;
     message?: string | null;
     source_uri?: string;
+    ledger_skips?: LedgerSkip[];
   };
   /** Rolling window of recent item outcomes for mid-run table patches. */
   recent_item_outcomes?: Array<{
@@ -94,6 +96,7 @@ export interface RunJobProgress {
     qid?: string | null;
     message?: string | null;
     source_uri?: string;
+    ledger_skips?: LedgerSkip[];
   }>;
   /** Live upload aggregate counts (Wikidata upload modal). */
   outcome_counts?: {

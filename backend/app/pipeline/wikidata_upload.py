@@ -41,7 +41,7 @@ import os
 import re
 import uuid
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, Literal
 
 from fastapi.concurrency import run_in_threadpool
@@ -150,6 +150,8 @@ class UploadOutcome:
     ownership: str = ""
     accepted_foreign_qid: str | None = None
     audit_status: str = ""
+    #: Claims the uploader did not write because another editor removed them (Rule W-402).
+    ledger_skips: list[dict[str, str]] = field(default_factory=list)
 
 
 @dataclass
@@ -1842,6 +1844,7 @@ def _upload_sync(
                         if p.allow_foreign_modify and result.qid == p.existing_qid
                         else None
                     ),
+                    ledger_skips=list(getattr(result, "ledger_skips", None) or []),
                 ),
             )
             if status == "failed" and _is_auth_failure_message(result.message):
@@ -1954,7 +1957,8 @@ def _owner_only_upload_sync(
             out.append(blocked("Owner-only: uploader returned a different target."))
             continue
         out.append(UploadOutcome(local_id, row.label, row.entity_type, result.qid, status,
-                                 result.message, list(result.added_properties or []), ownership="own"))
+                                 result.message, list(result.added_properties or []), ownership="own",
+                                 ledger_skips=list(getattr(result, "ledger_skips", None) or [])))
     return out
 
 

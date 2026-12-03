@@ -1,6 +1,7 @@
 import {describe, expect, it} from "vitest";
 
 import {
+  countLedgerSkips,
   liveUploadOutcomeRows,
   tallyWikidataUploadOutcomeCounts,
 } from "@/utils/wikidataUploadOutcomes";
@@ -62,5 +63,18 @@ describe("wikidataUploadOutcomes", () => {
         upload_outcome: "skip",
       }),
     ).toBe("reference_only");
+  });
+
+  it("keeps the removal-ledger skips of each terminal outcome (Rule W-402)", () => {
+    const skip = {qid: "Q1", local_id: "b", property: "P973", value: "https://example.org/removed"};
+    const rows = liveUploadOutcomeRows(
+      null,
+      [{local_id: "b", label: "B", entity_type: "work", status: "updated", qid: "Q1",
+        message: "", added_properties: [], ledger_skips: [skip]}],
+      true,
+    );
+    expect(rows[0]?.ledger_skips).toEqual([skip]);
+    expect(countLedgerSkips(rows)).toBe(1);
+    expect(countLedgerSkips([{ledger_skips: null}, {}])).toBe(0);
   });
 });

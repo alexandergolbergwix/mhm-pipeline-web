@@ -82,6 +82,18 @@ def slim_upload_progress_outcome(outcome: Any) -> dict[str, Any]:
         "wikibase_id": outcome.qid,
         "message": outcome.message,
         "audit_status": getattr(outcome, "audit_status", ""),
+        "ledger_skips": list(getattr(outcome, "ledger_skips", None) or []),
+    }
+
+
+LEDGER_SKIP_MESSAGE = "Not written: another editor removed this claim (Rule W-402)."
+
+
+def ledger_skip_keys(outcome: Any) -> set[tuple[str, str]]:
+    """Property/value pairs that the uploader skipped for the removal ledger."""
+    return {
+        (str(skip.get("property")), str(skip.get("value")))
+        for skip in (getattr(outcome, "ledger_skips", None) or [])
     }
 
 
@@ -1380,6 +1392,7 @@ async def run_wikidata_upload_job(job_id: uuid.UUID) -> None:
         if status in {"blocked", "failed", "skipped"}:
             link_status = "failed" if status == "failed" else status
         pids = ", ".join(s.property_id for s in src_resolved)
+        skipped_keys = ledger_skip_keys(last)
         patch = {
             "local_id": src_id,
             "label": src_label or None,
@@ -1388,14 +1401,18 @@ async def run_wikidata_upload_job(job_id: uuid.UUID) -> None:
             "qid": qid,
             "wikibase_id": qid,
             "message": f"+{pids} {message}",
+            "ledger_skips": list(getattr(last, "ledger_skips", None) or []),
         }
         for stmt, target in zip(src_resolved, src_targets, strict=True):
+            # A link that the removal ledger skipped was not written (Rule W-402).
+            ledger_skipped = (stmt.property_id, str(stmt.value)) in skipped_keys
             link_outcomes.append(wikidata_upload.DeferredLinkOutcome(
                 source_local_id=src_id,
                 property_id=stmt.property_id,
                 target_local_id=target,
-                status=link_status if link_status != "updated" else "linked",
-                message=message,
+                status="ledger_skipped" if ledger_skipped
+                else link_status if link_status != "updated" else "linked",
+                message=LEDGER_SKIP_MESSAGE if ledger_skipped else message,
                 qid=qid,
             ))
             link_done += 1
